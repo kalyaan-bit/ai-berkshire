@@ -207,6 +207,61 @@ def gate_inputs(symbol: str, prices) -> dict:
     return out
 
 
+def dossier(symbol: str, prices) -> str:
+    """Numbers sheet for one company (user decision 22 Dec 2026): what the cached NSE price store and Yahoo
+    fundamentals say, so the agent need not run quote / marketcap and counts this as source 1 (Screener is
+    source 2). Every line is unverified until cross-checked."""
+    import india_data
+    import india_fundamentals
+    px = prices.get(symbol)
+    L = [f"Numbers sheet (source 1: NSE price store + Yahoo annual statements; unverified, cross-check against Screener):"]
+    if px is None or px.empty:
+        return "\n".join(L + ["- no rows in the NSE price store: take price and market cap from Screener and say so"])
+    last = px.iloc[-1]
+    ld, close = last["date"], float(last["close"])
+    yr = px[px["date"] > ld - pd.Timedelta(days=365)]
+    rets = []
+    for y in (1, 3, 5):
+        start = india_data.price_on_or_before(px, ld - pd.DateOffset(years=y))
+        c = india_data.cagr(start, float(last["adj_close"]), y) if start else None
+        rets.append(f"{y}y {'n/a' if c is None else f'{c:+.1%}'}")
+    L.append(f"- Close {ld:%d %b %Y}: ₹{close:,.2f}; 52-week ₹{yr['adj_low'].min():,.2f}–₹{yr['adj_high'].max():,.2f}; "
+             f"adjusted price CAGR {', '.join(rets)}; avg turnover (20 sessions) ₹{px.tail(20)['turnover'].mean() / 1e7:,.1f} Cr; "
+             f"history from {px['date'].iloc[0]:%b %Y}")
+    acts = px[(px["ca_factor"] != 1.0) & (px["date"] > ld - pd.Timedelta(days=5 * 365))]
+    if not acts.empty:
+        L.append("- Corporate actions adjusted (5 yrs): " + ", ".join(f"{r.date:%Y-%m-%d} x{r.ca_factor:.4g}" for r in acts.itertuples()))
+    if px["jump"].any() or px["ca_suspect"].any():
+        L.append("- ⚠️ unexplained one-day moves or suspect corporate actions in the price history: distrust long-run returns and the PE band")
+    c = india_fundamentals.company(symbol)
+    if c is None:
+        return "\n".join(L + ["- no Yahoo fundamentals cached: Screener is your only financial source; find a second (stockanalysis)"])
+    a = c.annual.tail(5)
+    L.append("- Yahoo annual (₹ Cr; FY = year to March):")
+    L.append("  | FY | Revenue | Net income | OCF | Capex | Equity | Debt | Shares (Cr) |")
+    L.append("  |---|---|---|---|---|---|---|---|")
+    cr = lambda v: "n/a" if pd.isna(v) else f"{v / 1e7:,.0f}"  # noqa: E731
+    for d, r in a.iterrows():
+        L.append(f"  | {india_data.fy_of(d)} | {cr(r['revenue'])} | {cr(r['net_income'])} | {cr(r['ocf'])} | {cr(r['capex'])} | "
+                 f"{cr(r['equity'])} | {cr(r['debt'])} | {'n/a' if pd.isna(r['shares']) else f'{r.shares / 1e7:,.2f}'} |")
+    if c.currency_note:
+        L.append(f"- Yahoo reported in {c.currency_note}")
+    x = gate_inputs(symbol, prices)
+    sh = c.info.get("sharesOutstanding")
+    if sh:
+        mc = close * sh
+        ymc = c.info.get("marketCap")
+        gap = f"; Yahoo says ₹{ymc / 1e7:,.0f} Cr ({mc / ymc - 1:+.1%})" if ymc else ""
+        L.append(f"- Market cap = ₹{close:,.2f} × {sh / 1e7:,.2f} Cr shares (Yahoo) = ₹{mc / 1e7:,.0f} Cr{gap}; reconcile the share count with Screener")
+    if x["eps"]:
+        pes = ", ".join(f"{v:.1f}x" for v in x["fy_pes"]) or "n/a"
+        med = f"; median {float(pd.Series(x['fy_pes']).median()):.1f}x" if x["fy_pes"] else ""
+        L.append(f"- Latest-FY EPS (Yahoo net income / shares) ₹{x['eps']:,.2f} => PE {close / x['eps']:.1f}x; FY-end PEs {pes}{med} "
+                 "(only ~4 years: extend with `india_data.py pe-band` using Screener's 10-year EPS)")
+    L.append(f"- Yahoo dividend yield {x['yld']:.2%} (may include specials: use regular dividends only)")
+    return "\n".join(L)
+
+
 def folder_name(company: str) -> str:
     """Report folder for a new company: NSE name without Ltd./Limited and a trailing Company/Co., apostrophes dropped,
     '&' -> 'and', everything else non-alphanumeric -> '-', ASCII only. "Dr. Reddy's Laboratories Ltd." ->
@@ -300,7 +355,7 @@ def status(b: dict, results_dir: Path = RESULTS, repo: Path = REPO) -> list[dict
     return rows
 
 
-def prompt(b: dict, symbol: str, asof: str | None = None) -> str:
+def prompt(b: dict, symbol: str, asof: str | None = None, sheet: str | None = None) -> str:
     c = next((x for x in b["companies"] if x["symbol"] == symbol.upper()), None)
     if c is None:
         raise KeyError(f"{symbol} is not in batch {b['name']}")
@@ -323,6 +378,8 @@ def prompt(b: dict, symbol: str, asof: str | None = None) -> str:
              f"- Screen track: {c['track']} (Yahoo industry: {c['industry']}). Stage-1 verdict: {stage1}",
              f"- Stage-1 numbers (Yahoo, re-verify): {nums}",
              "", "Known traps:"] + [f"- {t}" for t in traps_for(c)]
+    if sheet:
+        lines += ["", sheet]
     return "\n".join(lines)
 
 
@@ -392,9 +449,15 @@ def cmd_prompt(a) -> None:
         asof = f"{pd.read_parquet(india_prices.store_path(), columns=['date'])['date'].max():%d %b %Y}"
     except Exception:
         asof = None
-    syms = [c["symbol"] for c in b["companies"]] if a.all else [a.symbol]
+    syms = [c["symbol"] for c in b["companies"]] if a.all else [a.symbol.upper()]
     try:
-        print("\n\n---\n\n".join(prompt(b, s, asof) for s in syms))
+        import india_prices
+        prices = india_prices.load_prices(syms)
+    except Exception:
+        prices = None
+    sheet = (lambda s: dossier(s, prices)) if prices is not None else (lambda s: None)
+    try:
+        print("\n\n---\n\n".join(prompt(b, s, asof, sheet(s)) for s in syms))
     except KeyError as e:
         sys.exit(e.args[0])
 

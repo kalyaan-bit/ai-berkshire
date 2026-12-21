@@ -176,5 +176,31 @@ class TestGate(unittest.TestCase):
         self.assertEqual(rows, {"AAA": "gated", "BBB": "not started"})
 
 
+class TestDossier(unittest.TestCase):
+    class NoPrices:
+        def get(self, symbol):
+            return None
+
+    def test_no_price_rows_says_use_screener(self):
+        self.assertIn("take price and market cap from Screener", S.dossier("NOPE", self.NoPrices()))
+
+    def test_prompt_appends_sheet_only_when_given(self):
+        b = dict(name="t", date="2026-12-22", companies=[dict(symbol="AAA", company="Aaa Ltd", folder="Aaa", track="standard",
+                 industry="Auto Parts", stage1="PASS", review="", fails="", roe=.2, ocf_ni=1.1, profit_cagr=.15,
+                 pe_last_fy=30.0, mcap_cr=5000.0)])
+        self.assertTrue(S.prompt(b, "AAA", sheet="Numbers sheet X").endswith("Numbers sheet X"))
+        self.assertNotIn("Numbers sheet", S.prompt(b, "AAA"))
+
+    def test_real_sheet_for_a_cached_company(self):
+        import india_prices
+        try:
+            prices = india_prices.load_prices(["TITAN"])
+        except Exception as e:  # price store not on this machine
+            self.skipTest(str(e))
+        text = S.dossier("TITAN", prices)
+        for want in ("Close ", "Yahoo annual", "Market cap = ", "FY-end PEs"):
+            self.assertIn(want, text)
+
+
 if __name__ == "__main__":
     unittest.main()
