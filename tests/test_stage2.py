@@ -32,7 +32,7 @@ SCREEN = screen(("AAA", "Aaa Industries Ltd.", "PASS", "standard", "Specialty Ch
 
 
 def result(sym, folder, ymd):
-    r = copy.deepcopy(checklist_result.EXAMPLE)
+    r = copy.deepcopy(checklist_result.EXAMPLE_V1)
     r["symbol"], r["report"] = sym, f"reports/{folder}/{folder}-checklist-{ymd}.md"
     return r
 

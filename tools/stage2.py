@@ -140,7 +140,8 @@ def build_pack(repo: Path = REPO, brief: Path = BRIEF) -> str:
              "", _without_skip(brief.read_text(encoding="utf-8")).strip()]
     for fname, heading in PACK_SOURCES:
         parts += ["", f"---\n\n<!-- from {fname}: {heading} -->", "", section((repo / fname).read_text(encoding="utf-8"), heading)]
-    heads = [ln for ln in (repo / PACK_OUTLINE).read_text(encoding="utf-8").splitlines() if _level(ln) in (1, 2)]
+    heads = [("## Verdict   <- then the four generated blocks (Output, step 4)" if ln.startswith("## Verdict") else ln)
+             for ln in (repo / PACK_OUTLINE).read_text(encoding="utf-8").splitlines() if _level(ln) in (1, 2)]
     parts += ["", "---", "", f"## Report skeleton (headings of {PACK_OUTLINE}; fill each, aim for 120–220 lines)", "",
               "```", *heads, "```"]
     return "\n".join(parts) + "\n"

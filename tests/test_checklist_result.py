@@ -33,8 +33,11 @@ class TestValidate(Base):
         self.assertEqual(self.check(self.good), [])
 
     def test_examples_are_valid_in_the_real_repo(self):
-        self.assertEqual(C.validate(C.EXAMPLE, filename="CANFINHOME.json"), [])
+        # the real Can Fin report is schema 1 (no generated blocks): only that is wrong with the v2 example there
         self.assertEqual(C.validate(C.EXAMPLE_V1, filename="CANFINHOME.json"), [])
+        probs = C.validate(C.EXAMPLE, filename="CANFINHOME.json")
+        self.assertEqual(len(probs), 1)
+        self.assertIn("report lacks generated blocks", probs[0])
 
     def test_missing_field_is_reported(self):
         d = dict(self.good)
@@ -208,11 +211,19 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(C.apply_verdict(d)["verdict"], "PASS")
 
 
+MARKERS = "".join(f"<!-- render:{b} --><!-- /render -->\n" for b in C.RENDER_BLOCKS)
+
+
 class TestSchema2(Base):
     def setUp(self):
         super().setUp()
         self.v2 = copy.deepcopy(C.EXAMPLE)
-        self.v2.update(symbol="XYZ", report="reports/X/X-checklist-20261220.md")
+        self.v2.update(symbol="XYZ", report="reports/X/X-v2-checklist-20261222.md")
+        self.write_report(self.v2)
+
+    def write_report(self, d, body="# X\n\n## Verdict\n" + MARKERS + "\n## Gate 1\nprose\n"):
+        text, missing = C.render_report(body, d)
+        (self.repo / d["report"]).write_text(text)
 
     def test_example_shape_is_valid(self):
         self.assertEqual(self.check(self.v2), [])
@@ -225,7 +236,22 @@ class TestSchema2(Base):
         d = copy.deepcopy(self.v2)
         d["facts"]["price"] = 1100.0
         self.assertTrue(any("does not match the facts" in p for p in self.check(d)))
-        self.assertEqual(self.check(C.apply_verdict(d)), [])
+        d = C.apply_verdict(d)
+        self.assertTrue(any("blocks are out of date" in p for p in self.check(d)))   # report still says the old verdict
+        self.write_report(d)
+        self.assertEqual(self.check(d), [])
+
+    def test_report_without_markers_rejected(self):
+        (self.repo / self.v2["report"]).write_text("# X\nall prose\n")
+        self.assertTrue(any("lacks generated blocks: verdict, price, redflags, stars" in p for p in self.check(self.v2)))
+
+    def test_render_is_idempotent_and_keeps_prose(self):
+        text = (self.repo / self.v2["report"]).read_text()
+        again, missing = C.render_report(text, self.v2)
+        self.assertEqual((again, missing), (text, []))
+        self.assertIn("## Gate 1\nprose", text)
+        self.assertIn("**Verdict: ✅ PASS**", text)
+        self.assertIn("not verified", C.render_block("redflags", dict(self.v2, facts=dict(self.v2["facts"], auditor=None))))
 
     def test_facts_shape_checked(self):
         d = copy.deepcopy(self.v2)
@@ -240,7 +266,9 @@ class TestSchema2(Base):
         d["facts"]["eps_base_3y"] = None
         self.assertTrue(any("price_note must say why" in p for p in self.check(C.apply_verdict(d))))
         d["facts"]["price_note"] = "trough earnings"
-        self.assertEqual(self.check(C.apply_verdict(d)), [])
+        d = C.apply_verdict(d)
+        self.write_report(d)
+        self.assertEqual(self.check(d), [])
 
     def test_missing_facts_and_bad_schema(self):
         d = dict(self.v2)
@@ -257,6 +285,7 @@ class TestSchema2(Base):
         d["facts"]["encumbrance"] = {"pct_promoter": 30.0, "secures": "promoter_borrowing", "detail": "x"}
         a = C.audit(d, "filings", "2026-12-22")
         self.assertEqual((a["verdict"], a["audit"]["outcome"]), ("FAIL", "downgraded"))
+        self.write_report(a)
         self.assertEqual(self.check(a), [])
 
     def test_cli_verdict_write(self):

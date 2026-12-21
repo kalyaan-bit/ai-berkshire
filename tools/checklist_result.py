@@ -6,6 +6,7 @@ Single source of truth for the stage-2 contract between research agents and the 
     python3 tools/checklist_result.py example                 # print a valid, filled-in (schema 2) result
     python3 tools/checklist_result.py verdict FILE [--write]  # compute the verdict from the result's facts
     python3 tools/checklist_result.py audit FILE --source S [--date D]   # after an audit corrected the facts
+    python3 tools/checklist_result.py render FILE             # refresh the report's generated blocks from the result
     python3 tools/checklist_result.py validate FILE [FILE...]  # exit 1 and list problems if any file is invalid
 
 Library use:
@@ -26,6 +27,8 @@ Schema 2 ("schema": 2): the agent records Checklist facts and the verdict is com
   auditor, other_vetoes, downgrade (see FACT_KEYS and compute_verdict()).
 - verdict(), veto and computed are derived from facts + target_base by compute_verdict(); validate rejects a schema-2 result
   whose stored verdict, veto or computed block differs from a fresh computation.
+- report blocks: a schema-2 report carries `<!-- render:NAME -->...<!-- /render -->` for each of RENDER_BLOCKS
+  (verdict, price, redflags, stars), filled by render(); validate rejects a report whose blocks are missing or stale.
 Results without "schema" are schema 1 (legacy): verdict and veto as the agent recorded them, checked as before.
 """
 from __future__ import annotations
@@ -201,6 +204,74 @@ def compute_verdict(facts: dict, target_base) -> dict:
     return dict(verdict=v, veto=veto, computed=dict(base_return=base, flat_return=flat, ceiling=ceiling, reasons=reasons))
 
 
+RENDER_BLOCKS = ("verdict", "price", "redflags", "stars")
+ICON = {"PASS": "✅ PASS", "GREY": "❓ GREY", "FAIL": "❌ FAIL"}
+_BLOCK_RE = re.compile(r"<!-- render:(\w+) -->.*?<!-- /render -->", re.S)
+
+
+def _pct(x) -> str:
+    return "n/a" if x is None else f"{x:.1%}"
+
+
+def render_block(name: str, d: dict) -> str:
+    """The markdown for one generated report block of a schema-2 result."""
+    f, c = d.get("facts") or {}, d.get("computed") or {}
+    if name == "verdict":
+        L = [f"**Verdict: {ICON[d['verdict']]}** (computed by `tools/checklist_result.py` from the recorded facts)", "",
+             f"- Base-case return {_pct(c.get('base_return'))}/yr · flat-multiple return {_pct(c.get('flat_return'))}/yr · "
+             f"price ceiling {c.get('ceiling')}"]
+        L += [f"- {r}" for r in c.get("reasons", [])]
+        v = d.get("veto")
+        L.append("- Veto: none" if v is None else f"- Veto ({v['status']}): {v['rule']}: {v['detail']}")
+        return "\n".join(L)
+    if name == "price":
+        price = f.get("price")
+        mv = lambda t: "" if not (t and price) else f" ({t / price - 1:+.0%})"  # noqa: E731
+        tgt = lambda k: "n/a" if d.get(k) is None else f"₹{d[k]:,.0f}{mv(d[k])}"  # noqa: E731
+        y = f.get("dividend_yield")
+        return "\n".join([
+            "| Price | Regular yield | PE (basis) | Entry (basis) | Bear (3y) | Base (3y) | Bull (3y) |",
+            "|---|---|---|---|---|---|---|",
+            f"| {'n/a' if price is None else f'₹{price:,.2f}'} | {'n/a' if y is None else f'{y:.1%}'} | "
+            f"{'n/a' if d.get('pe_ttm') is None else f'{d['pe_ttm']:.1f}x ({d['pe_basis']})'} | "
+            f"{'n/a' if d.get('entry_price') is None else f'₹{d['entry_price']:,.0f} ({d['entry_basis']})'} | "
+            f"{tgt('target_bear')} | {tgt('target_base')} | {tgt('target_bull')} |"]
+            + ([f"", f"Price note: {f['price_note']}"] if f.get("price_note") else []))
+    if name == "redflags":
+        def row(check, val, fmt):
+            return f"| {check} | {'not verified' if val is None else fmt(val)} |"
+        L = ["| Check | Finding |", "|---|---|",
+             row("Promoter pledge / encumbrance", f.get("encumbrance"),
+                 lambda e: f"{e['pct_promoter']:g}% of promoter shares, secures {e['secures']}: {e['detail']}"),
+             row("Receivables vs revenue", f.get("receivables"),
+                 lambda r: f"{'outgrowing' if r['outgrow_revenue'] else 'not outgrowing'} revenue; 5-yr OCF/PAT "
+                           f"{'n/a' if r.get('ocf_pat_5y') is None else f'{r['ocf_pat_5y']:.2f}x'}: {r['detail']}"),
+             row("Auditor", f.get("auditor"), lambda a: f"{a['finding']}: {a['detail']}")]
+        L += [f"| {v['rule']} | {v['status']}: {v['detail']} |" for v in f.get("other_vetoes") or []]
+        dg = f.get("downgrade")
+        if dg:
+            L.append(f"| Downgrade | to {dg['to']}: {dg['reason']} |")
+        return "\n".join(L)
+    if name == "stars":
+        st = d.get("stars") or {}
+        return " · ".join(f"{k.capitalize()} {'★' * st[k]}{'☆' * (5 - st[k])}" for k in STAR_KEYS if k in st)
+    raise KeyError(name)
+
+
+def render_report(text: str, d: dict) -> tuple[str, list[str]]:
+    """Fill every `<!-- render:NAME -->` block in a report from the result: (new text, blocks missing from it)."""
+    found = set()
+
+    def fill(m):
+        name = m.group(1)
+        found.add(name)
+        if name not in RENDER_BLOCKS:
+            return m.group(0)
+        return f"<!-- render:{name} -->\n{render_block(name, d)}\n<!-- /render -->"
+    out = _BLOCK_RE.sub(fill, text)
+    return out, [b for b in RENDER_BLOCKS if b not in found]
+
+
 def _facts_problems(f: object) -> list[str]:
     if not isinstance(f, dict):
         return ["facts must be an object"]
@@ -353,6 +424,13 @@ def validate(d: object, filename: str | None = None, repo: Path = REPO) -> list[
                 if d.get(k) != want[k]:
                     p.append(f"{k} does not match the facts (computed: {json.dumps(want[k], ensure_ascii=False)}); "
                              "run `python3 tools/checklist_result.py verdict FILE --write`")
+            if not p and isinstance(rep, str) and (repo / rep).is_file():
+                text = (repo / rep).read_text(encoding="utf-8")
+                new, missing = render_report(text, d)
+                if missing:
+                    p.append(f"report lacks generated blocks: {', '.join(missing)} (add <!-- render:NAME --><!-- /render -->)")
+                elif new != text:
+                    p.append("report's generated blocks are out of date: run `python3 tools/checklist_result.py render FILE`")
     return p
 
 
@@ -400,6 +478,8 @@ def main(argv=None) -> int:
     vd = sub.add_parser("verdict", help="compute verdict, veto and computed from a schema-2 result's facts")
     vd.add_argument("file")
     vd.add_argument("--write", action="store_true", help="store them in the file")
+    rn = sub.add_parser("render", help="refresh the report's generated blocks from a schema-2 result")
+    rn.add_argument("file")
     au = sub.add_parser("audit", help="recompute after an audit corrected the facts; record the audit")
     au.add_argument("file")
     au.add_argument("--source", required=True)
@@ -408,6 +488,18 @@ def main(argv=None) -> int:
     if a.cmd == "example":
         print(json.dumps(EXAMPLE, ensure_ascii=False, indent=2))
         return 0
+    if a.cmd == "render":
+        f = Path(a.file)
+        d = json.loads(f.read_text(encoding="utf-8"))
+        rp = REPO / d.get("report", "")
+        if d.get("schema") != 2 or not rp.is_file():
+            print(f"{f.name}: needs a schema-2 result whose report exists")
+            return 1
+        new, missing = render_report(rp.read_text(encoding="utf-8"), d)
+        rp.write_text(new, encoding="utf-8")
+        print(f"rendered {', '.join(b for b in RENDER_BLOCKS if b not in missing) or 'no'} block(s) in {d['report']}"
+              + (f"; MISSING markers: {', '.join(missing)}" if missing else ""))
+        return 1 if missing else 0
     if a.cmd in ("verdict", "audit"):
         f = Path(a.file)
         d = json.loads(f.read_text(encoding="utf-8"))
