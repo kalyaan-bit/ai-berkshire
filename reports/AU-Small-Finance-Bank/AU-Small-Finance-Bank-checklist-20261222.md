@@ -7,31 +7,35 @@ Data cut-off: NSE close 21 Dec 2026. Latest filed results: Q2 FY27 (quarter to 3
 <!-- render:verdict -->
 **Verdict: ✅ Pass** (computed by `tools/checklist_result.py` from the recorded facts)
 
-- Base-case return 14.2%/yr · flat-multiple return 15.1%/yr · price ceiling PASS
-- base-case return 14.2%/yr >= 12%
-- flat-multiple return 15.1%/yr >= 12%
+- Base-case return 12.7%/yr · flat-multiple return 13.6%/yr · price ceiling PASS
+- base-case return 12.7%/yr >= 12%
+- flat-multiple return 13.6%/yr >= 12%
 - Veto: none
 <!-- /render -->
 
 <!-- render:price -->
 | Price | Regular yield | PE (basis) | Entry (basis) | Bear (3y) | Base (3y) | Bull (3y) |
 |---|---|---|---|---|---|---|
-| ₹953.90 | 0.1% | 24.6x (reported) | ₹1,009 (price-only) | ₹832 (-13%) | ₹1,417 (+49%) | ₹2,013 (+111%) |
+| ₹953.90 | 0.1% | 24.6x (reported) | ₹970 (price-only) | ₹832 (-13%) | ₹1,362 (+43%) | ₹2,013 (+111%) |
 
-Exit PE 24x × base-case EPS ₹59.06 = base target; cap PE-band median 33.2x (screener-10y, 9 yrs)
+Exit PE 24x × base-case EPS ₹56.77 = base target; cap PE-band median 33.2x (screener-10y, 9 yrs)
+
+Base-case EPS growth 13.5%/yr; cap 13.5% (lower of 5-yr EPS CAGR 13.5% and 20%)
 <!-- /render -->
 
 <!-- render:redflags -->
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0% pledged (MarketsMojo SHP Dec-26); promoters' Reg 31(4) declaration of no encumbrance for FY26 (2 Apr 2026) |
-| Receivables vs revenue | not verified |
+| Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 joint auditors MSKA & Associates LLP and Mukund M Chitale & Co.; AGM 5 Sep 2026: no adverse remark or qualification |
 <!-- /render -->
 
 <!-- render:stars -->
 Competence ★★★★☆ · Business ★★★☆☆ · Moat ★★★☆☆ · Management ★★★★☆ · Safety ★★★☆☆
 <!-- /render -->
+
+> **Back-fill note (22 Dec 2026):** under the growth-cap ruling, base-case EPS growth is capped at the 5-year EPS CAGR (13.5%, Screener FY21–FY26). The generated blocks above use 13.5%; the agent's 15% growth case in Gate 5 below is above the cap and no longer sets the target or the entry price (now ₹970, was ₹1,009).
 
 ## Information richness: Grade A
 

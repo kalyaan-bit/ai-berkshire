@@ -18,13 +18,15 @@ Data cut-off: NSE close 21 Dec 2026 (₹1,085.00). Latest filed results: Q2 FY27
 | ₹1,085.00 | 0.5% | 31.7x (reported) | ₹1,053 (price-only) | ₹905 (-17%) | ₹1,480 (+36%) | ₹2,051 (+89%) |
 
 Exit PE 27x × base-case EPS ₹54.81 = base target; cap PE-band median 43.5x (screener-10y, 11 yrs)
+
+Base-case EPS growth 17.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 33.0% and 20%)
 <!-- /render -->
 
 <!-- render:redflags -->
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged, Dec-24 to Sep-26 SHPs (Trendlyne, NSE data); 0.46% shown as locked-in (not a loan); NDUs not shown on the page |
-| Receivables vs revenue | not verified |
+| Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 consolidated opinion unmodified; joint auditors Price Waterhouse LLP and Kirtane & Pandit LLP, signed 29 Apr 2026; KAMs incl. ECL impairment; no emphasis of matter found |
 <!-- /render -->
 

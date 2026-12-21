@@ -104,7 +104,7 @@ class TestStatus(Repo):
             {k: v for k, v in checklist_result.EXAMPLE_V1.items() if k not in ("verdict", "veto", "audit")},
             symbol="AAA", report="reports/Aaa-Industries/Aaa-Industries-checklist-20261222.md", schema=3,
             track="financial", verdict=None, veto=None, computed=None,
-            facts=dict(checklist_result.EXAMPLE_FACTS, exit_pe=11.0, listing=None,
+            facts=dict(checklist_result.EXAMPLE_FACTS, exit_pe=11.0, listing=None, eps_history=None,
                        pe_band=dict(median=13.4, source="screener-10y", years=10))))
         rp = self.repo / r["report"]
         rp.parent.mkdir(parents=True, exist_ok=True)

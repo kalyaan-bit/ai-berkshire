@@ -19,13 +19,15 @@ Data cut-off: NSE close 21 Dec 2026 (₹4,119.90). Latest filed results: Q2 FY27
 | ₹4,119.90 | 1.0% | 20.4x (reported) | ₹4,047 (price-only) | ₹3,615 (-12%) | ₹5,686 (+38%) | ₹8,213 (+99%) |
 
 Exit PE 20x × base-case EPS ₹284.32 = base target; cap PE-band median 23.6x (screener-10y, 11 yrs)
+
+Base-case EPS growth 12.0%/yr; cap 12.1% (lower of 5-yr EPS CAGR 12.1% and 20%)
 <!-- /render -->
 
 <!-- render:redflags -->
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged/encumbered Dec-24 to Sep-26 (Trendlyne SHP history); NDUs not separately checked |
-| Receivables vs revenue | not verified |
+| Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 standalone opinion unmodified, joint auditors Brahmayya & Co. and R.G.N. Price & Co., report dated 25 May 2026 (indiainfoline); May 2026 results filing states unmodified opinion on standalone and consolidated FY26 results (NSE filing, via search snippet) |
 <!-- /render -->
 

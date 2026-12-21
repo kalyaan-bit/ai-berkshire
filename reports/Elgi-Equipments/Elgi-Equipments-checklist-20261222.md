@@ -5,12 +5,13 @@ Data cut-off: 22 Dec 2026 (NSE close 21 Dec 2026). Latest filed results: Q2 FY27
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ✅ Pass** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 12.6%/yr · flat-multiple return 12.5%/yr · price ceiling PASS
 - base-case return 12.6%/yr >= 12%
 - flat-multiple return 12.5%/yr >= 12%
-- Veto: none
+- contested veto: Receivables outgrowing revenue => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 0.83x; full year receivables +16.0% vs revenue +12.6%; latest half-year +6.1% vs +19.7%: Mar-26 receivables +16.0% vs FY26 revenue +12.6%; Sep-26 receivables +6.1% YoY vs H1 FY27 revenue +19.7% (stockanalysis, agent's calc); FY22-26 OCF ₹1,365 Cr vs PAT ₹1,641 Cr (Screener); debtor days 68 (FY22) to 67 (FY26), 10-yr range 63-78; FY26 uptick 63->67 reversed: Sep-26 receivables ₹662 Cr +6.1% YoY vs H1 FY27 revenue +19.7% (stockanalysis)
 <!-- /render -->
 
 <!-- render:price -->
@@ -19,13 +20,15 @@ Data cut-off: 22 Dec 2026 (NSE close 21 Dec 2026). Latest filed results: Q2 FY27
 | ₹543.95 | 0.5% | 37.9x (reported) | ₹545 (price-only) | ₹470 (-14%) | ₹766 (+41%) | ₹1,103 (+103%) |
 
 Exit PE 38x × base-case EPS ₹20.16 = base target; cap PE-band median 50.2x (screener-10y, 10 yrs)
+
+Base-case EPS growth 12.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 33.3% and 20%)
 <!-- /render -->
 
 <!-- render:redflags -->
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0.88% of promoter shares, secures promoter_borrowing: 869,144 of 98,854,180 promoter shares pledged (Trendlyne, Sep-26 SHP); Elgi Rubber Co (promoter group) pledge to RBL Bank for its own ₹42.31 Cr loan (Aug 2025); 0.67% to Sep-25, 0.88% since Dec-25, flat |
-| Receivables vs revenue | not outgrowing revenue; 5-yr OCF/PAT 0.83x: FY22-26 OCF ₹1,365 Cr vs PAT ₹1,641 Cr (Screener); debtor days 68 (FY22) to 67 (FY26), 10-yr range 63-78; FY26 uptick 63->67 reversed: Sep-26 receivables ₹662 Cr +6.1% YoY vs H1 FY27 revenue +19.7% (stockanalysis) |
+| Receivables vs revenue | full year outgrowing, half-year reverses revenue (full year receivables +16.0% vs revenue +12.6%; latest half-year +6.1% vs +19.7%); 5-yr OCF/PAT 0.83x: Mar-26 receivables +16.0% vs FY26 revenue +12.6%; Sep-26 receivables +6.1% YoY vs H1 FY27 revenue +19.7% (stockanalysis, agent's calc); FY22-26 OCF ₹1,365 Cr vs PAT ₹1,641 Cr (Screener); debtor days 68 (FY22) to 67 (FY26), 10-yr range 63-78; FY26 uptick 63->67 reversed: Sep-26 receivables ₹662 Cr +6.1% YoY vs H1 FY27 revenue +19.7% (stockanalysis) |
 | Auditor | clean: Price Waterhouse Chartered Accountants LLP, unmodified opinion on FY26 standalone and consolidated (company declaration, May 2026); report text not read |
 <!-- /render -->
 

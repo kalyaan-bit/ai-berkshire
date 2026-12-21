@@ -18,13 +18,15 @@ Data cut-off: 22 Dec 2026 (NSE close 21 Dec 2026, ₹547.50). Latest filed resul
 | ₹547.50 | 0.5% | 20.0x (reported) | ₹491 (price-only) | ₹300 (-45%) | ₹690 (+26%) | ₹1,028 (+88%) |
 
 Exit PE 20x × base-case EPS ₹34.52 = base target; cap PE-band median 42.8x (screener-10y, 7 yrs)
+
+Base-case EPS growth 8.0%/yr; cap 16.8% (lower of 5-yr EPS CAGR 16.8% and 20%)
 <!-- /render -->
 
 <!-- render:redflags -->
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: Jun-26 SHP: promoter (State Bank of India group) 68.86%; pledge, NDU and other encumbrance all answered No; Sep-25 SHP also No |
-| Receivables vs revenue | not verified |
+| Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 annual opinion unmodified (CAG-appointed joint auditors V.K. Dhingra & Co., S.P. Chopra & Co.); emphasis on ₹220 Cr ECL overlay and ₹76.57 Cr GST reversal, opinion not modified; per press summaries, filing PDF not read |
 <!-- /render -->
 

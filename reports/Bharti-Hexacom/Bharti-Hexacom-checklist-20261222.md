@@ -18,13 +18,15 @@ Data cut-off: NSE close 21 Dec 2026 (₹1,475.20). Latest filed results: Q2 FY27
 | ₹1,475.20 | 1.2% | 37.5x (reported) | ₹1,334 (price-only) | ₹1,003 (-32%) | ₹1,875 (+27%) | ₹2,522 (+71%) |
 
 Exit PE 33x × base-case EPS ₹56.81 = base target; cap PE-band median 59.3x (screener-10y, 3 yrs)
+
+Base-case EPS growth 13.0%/yr; cap none (facts.eps_history lacks six positive-ended years)
 <!-- /render -->
 
 <!-- render:redflags -->
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: Bharti Airtel 70.00% (35.0 Cr shares); Dec-25 SHP filed by company shows no pledge/NDU/other encumbrance; Sep-26 0% per aggregators |
-| Receivables vs revenue | not outgrowing revenue; 5-yr OCF/PAT 3.18x: debtor days 5 (FY25) to 4 (FY26); FY22-26 OCF ₹18,959 Cr vs PAT ₹5,955 Cr (Screener) |
+| Receivables vs revenue | not outgrowing revenue (full year receivables -12.5% vs revenue +9.4%; half-year n/a); 5-yr OCF/PAT 3.18x: FY26 receivables est. from Screener debtor days 5 -> 4 on revenue +9.4% (back-fill, 22 Dec 2026); debtor days 5 (FY25) to 4 (FY26); FY22-26 OCF ₹18,959 Cr vs PAT ₹5,955 Cr (Screener) |
 | Auditor | clean: Deloitte Haskins & Sells LLP, FY26 opinion unmodified; KAMs: prepaid revenue recognition, regulatory provisions/contingencies |
 <!-- /render -->
 

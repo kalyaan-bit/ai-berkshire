@@ -228,7 +228,8 @@ class TestVerdict(unittest.TestCase):
 LENDER = C.apply_verdict(dict(
     {k: v for k, v in C.EXAMPLE_V1.items() if k not in ("verdict", "veto", "audit")},
     schema=3, track="financial", verdict=None, veto=None, computed=None,
-    facts=dict(C.EXAMPLE_FACTS, exit_pe=11.0, pe_band=dict(median=13.4, source="screener-10y", years=10), listing=None)))
+    facts=dict(C.EXAMPLE_FACTS, exit_pe=11.0, pe_band=dict(median=13.4, source="screener-10y", years=10), listing=None,
+               eps_history=[dict(period=f"FY{y}", eps=e) for y, e in zip(range(21, 27), (45, 52, 60, 68, 76, 84))])))
 
 MARKERS = "".join(f"<!-- render:{b} --><!-- /render -->\n" for b in C.RENDER_BLOCKS)
 
@@ -508,6 +509,54 @@ class TestHistory(Base):
         old = list((folder / "history").glob("XYZ-*.json"))
         self.assertEqual(len(old), 1)
         self.assertEqual(json.loads(old[0].read_text())["verdict"], "PASS")
+
+
+class TestReceivablesAndGrowth(Base):
+    """Schema 3 (22 Dec 2026): the code calls 'receivables outgrowing revenue' from growth rates and caps EPS growth."""
+
+    def rec(self, fy, rev, h1=None, rh1=None, ocf=0.83):
+        return dict(ocf_pat_5y=ocf, recv_growth_fy=fy, rev_growth_fy=rev, recv_growth_h1=h1, rev_growth_h1=rh1, detail="x")
+
+    def test_trend_calls(self):
+        self.assertIsNone(C.receivables_trend(self.rec(0.10, 0.12)))                 # full year does not outgrow
+        self.assertEqual(C.receivables_trend(self.rec(0.16, 0.126)), "outgrows")     # no half-year: full year decides
+        self.assertEqual(C.receivables_trend(self.rec(0.16, 0.126, 0.25, 0.10)), "outgrows")
+        self.assertEqual(C.receivables_trend(self.rec(0.16, 0.126, 0.061, 0.197)), "conflict")   # ELGIEQUIP
+        self.assertEqual(C.receivables_trend(dict(outgrow_revenue=True, ocf_pat_5y=1.0, detail="x")), "outgrows")
+
+    def test_conflict_is_contested_and_confirmed_trend_fires_below_one(self):
+        base = dict(C.EXAMPLE_FACTS)
+        got = C.compute_verdict(dict(base, receivables=self.rec(0.16, 0.126, 0.061, 0.197)), 1287.0, "standard")
+        self.assertEqual((got["verdict"], got["veto"]["status"]), ("GREY", "contested"))
+        got = C.compute_verdict(dict(base, receivables=self.rec(0.29, 0.177, ocf=0.94)), 1287.0, "standard")
+        self.assertEqual((got["verdict"], got["veto"]["status"]), ("FAIL", "fired"))
+        got = C.compute_verdict(dict(base, receivables=self.rec(0.29, 0.177, ocf=1.2)), 1287.0, "standard")
+        self.assertEqual(got["veto"]["status"], "contested")
+
+    def test_eps_cagr_and_cap(self):
+        h = [dict(period=f"FY{y}", eps=e) for y, e in zip(range(21, 27), (18.75, 17.94, 21.42, 22.93, 28.29, 35.30))]
+        self.assertEqual(C.eps_cagr_5y(h), 0.135)                                       # AUBANK
+        self.assertEqual(C.growth_cap(dict(eps_history=h))[0], 0.135)
+        fast = [dict(period=str(i), eps=e) for i, e in enumerate((1, 2, 3, 4, 5, 9))]
+        self.assertEqual(C.growth_cap(dict(eps_history=fast))[0], C.GROWTH_CAP_MAX)
+        self.assertIsNone(C.eps_cagr_5y(h[1:]))                                          # five years only
+        loss = [dict(period=str(i), eps=e) for i, e in enumerate((-2, 1, 2, 3, 4, 5))]
+        self.assertIsNone(C.growth_cap(dict(eps_history=loss))[0])
+
+    def test_validate_rejects_growth_above_cap(self):
+        d = copy.deepcopy(LENDER)
+        d.update(symbol="XYZ", report="reports/X/X-v3-checklist-20261222.md")
+        d["facts"]["eps_history"] = [dict(period=str(i), eps=e) for i, e in enumerate((60, 62, 64, 66, 68, 70))]  # 3.1%
+        d = C.apply_verdict(d)
+        TestSchema2.write_report(self, d)
+        self.assertTrue(any("above the cap 3.1%" in p for p in self.check(d)))
+
+    def test_unanchored_growth_caps_a_pass(self):
+        f = dict(C.EXAMPLE_FACTS, eps_history=None)
+        got = C.compute_verdict(f, 1287.0, "financial")
+        self.assertEqual(got["verdict"], "GREY")
+        self.assertTrue(any("growth not anchored" in r for r in got["computed"]["reasons"]))
+        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS), 1287.0, "financial")["verdict"], "PASS")  # schema 2
 
 
 if __name__ == "__main__":

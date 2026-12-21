@@ -19,13 +19,15 @@ Data cut-off: NSE close 21 Dec 2026 (₹780.15). Latest filed results: Q2 FY27 (
 | ₹780.15 | 1.9% | 9.0x (reported) | ₹881 (price-only) | ₹658 (-16%) | ₹1,237 (+59%) | ₹1,751 (+124%) |
 
 Exit PE 11x × base-case EPS ₹112.47 = base target; cap PE-band median 15.8x (screener-10y, 11 yrs)
+
+Base-case EPS growth 11.0%/yr; cap 18.9% (lower of 5-yr EPS CAGR 18.9% and 20%)
 <!-- /render -->
 
 <!-- render:redflags -->
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: Canara Bank 29.99%, 0 shares pledged or locked (Arthneeti Sep-2026 SHP, Trendlyne holding history); filing not read directly |
-| Receivables vs revenue | not verified |
+| Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 joint auditors Rao & Emmar and V.K. Ladha & Associates: unmodified opinion (24 Apr 2026); EoM on Note 5.1 (DSA commission / loan fee amortisation, +₹5.01 Cr profit) and Other Matter on reliance on 172 branch auditors (39.6% of advances) |
 <!-- /render -->
 
