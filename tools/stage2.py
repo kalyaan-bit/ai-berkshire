@@ -155,14 +155,13 @@ def write_pack() -> str:
     return text
 
 
-def gate_return(price: float, eps: float, fy_pes: list[float], growth: float, yld: float) -> float:
-    """Generous 3-year return: EPS x (1 + growth)^3 at the median FY-end PE, vs today's price, plus yield."""
-    exit_pe = float(pd.Series(fy_pes).median())
+def gate_return(price: float, eps: float, exit_pe: float, growth: float, yld: float) -> float:
+    """Generous 3-year return: EPS x (1 + growth)^3 at the company's PE-band median, vs today's price, plus yield."""
     g = min(growth, GATE_GROWTH_CAP)
     return round((exit_pe * eps * (1 + g) ** 3 / price) ** (1 / 3) - 1 + yld, 3)
 
 
-def gate(track: str | None, price: float | None, eps: float | None, fy_pes: list[float], growth: float | None,
+def gate(track: str | None, price: float | None, eps: float | None, band_median: float | None, growth: float | None,
          yld: float, history_days: int | None) -> dict:
     """Price-gate decision for one company: {state: gated|launch, reason, return}."""
     def launch(why):
@@ -171,40 +170,35 @@ def gate(track: str | None, price: float | None, eps: float | None, fy_pes: list
         return launch(f"track {track}: lenders/insurers always get an agent")
     if history_days is None or history_days < GATE_MIN_HISTORY_DAYS:
         return launch("listed under 2 years")
-    if not (price and eps and eps > 0 and fy_pes):
+    if not (price and eps and eps > 0 and band_median):
         return launch("price, EPS or PE history missing")
     if growth is None or pd.isna(growth) or growth <= 0:
         return launch("profits not growing (possible trough): needs a full look")
-    r = gate_return(price, eps, fy_pes, growth, yld)
+    r = gate_return(price, eps, band_median, growth, yld)
     if r < GATE_SKIP_BELOW:
         return dict(state="gated", ret=r, reason=f"generous return {r:.1%}/yr < {GATE_SKIP_BELOW:.0%} "
-                    f"(growth {min(growth, GATE_GROWTH_CAP):.0%}, exit {float(pd.Series(fy_pes).median()):.1f}x FY-end median)")
+                    f"(growth {min(growth, GATE_GROWTH_CAP):.0%}, exit {band_median:.1f}x PE-band median)")
     return dict(state="launch", ret=r, reason=f"generous return {r:.1%}/yr")
 
 
 def gate_inputs(symbol: str, prices) -> dict:
-    """Cached inputs for gate(): latest close, latest-FY EPS, FY-end PEs (adjusted price x today's shares / net
-    income), dividend yield (fraction) and trading history in days. Missing pieces come back as None / []."""
+    """Cached inputs for gate(): latest close, latest-period EPS, PE-band median (india_valuation), dividend yield
+    (fraction) and trading history in days. Missing pieces come back as None."""
     import india_fundamentals
+    import india_valuation
     px = prices.get(symbol)
     c = india_fundamentals.company(symbol)
-    out = dict(price=None, eps=None, fy_pes=[], yld=0.0, history_days=None)
+    out = dict(price=None, eps=None, band_median=None, yld=0.0, history_days=None)
     if px is None or px.empty:
         return out
     out["price"] = float(px["close"].iloc[-1])
     out["history_days"] = int((px["date"].iloc[-1] - px["date"].iloc[0]).days)
     if c is None:
         return out
-    a = c.annual.dropna(subset=["net_income"])
-    sh = c.info.get("sharesOutstanding") or (a["shares"].dropna().iloc[-1] if a["shares"].notna().any() else None)
     out["yld"] = float(c.info.get("dividendYield") or 0) / 100          # Yahoo gives percent
-    if not sh or a.empty or a["net_income"].iloc[-1] <= 0:
-        return out
-    out["eps"] = float(a["net_income"].iloc[-1] / sh)
-    for d, ni in a["net_income"].items():
-        h = px[px["date"] <= d]
-        if ni > 0 and len(h) and (d - h["date"].iloc[-1]).days < 10:
-            out["fy_pes"].append(float(h["adj_close"].iloc[-1] * sh / ni))
+    v = india_valuation.valuation(px, c)
+    if v.latest_eps and v.latest_eps > 0:
+        out["eps"], out["band_median"] = v.latest_eps, v.band.median
     return out
 
 
@@ -249,22 +243,29 @@ def dossier(symbol: str, prices) -> str:
                  f"{cr(r['equity'])} | {cr(r['debt'])} | {'n/a' if pd.isna(r['shares']) else f'{r.shares / 1e7:,.2f}'} |")
     if c.currency_note:
         L.append(f"- Yahoo reported in {c.currency_note}")
-    x = gate_inputs(symbol, prices)
-    sh = c.info.get("sharesOutstanding")
-    if sh:
-        mc = close * sh
+    import india_valuation
+    v = india_valuation.valuation(px, c)
+    if v.mcap:
         ymc = c.info.get("marketCap")
-        gap = f"; Yahoo says ₹{ymc / 1e7:,.0f} Cr ({mc / ymc - 1:+.1%})" if ymc else ""
-        L.append(f"- Market cap = ₹{close:,.2f} × {sh / 1e7:,.2f} Cr shares (Yahoo) = ₹{mc / 1e7:,.0f} Cr{gap}; reconcile the share count with Screener")
-    if x["eps"] and close / x["eps"] > 300:
-        L.append(f"- ⚠️ PE {close / x['eps']:,.0f}x from these figures: Yahoo's numbers are probably off by a unit factor "
+        gap = f"; Yahoo says ₹{ymc / 1e7:,.0f} Cr ({v.mcap / ymc - 1:+.1%})" if ymc else ""
+        L.append(f"- Market cap = ₹{close:,.2f} × {v.shares / 1e7:,.2f} Cr shares ({v.shares_source}) = ₹{v.mcap / 1e7:,.0f} Cr{gap}; "
+                 "reconcile the share count with Screener")
+    if v.pe and v.pe > 300:
+        L.append(f"- ⚠️ PE {v.pe:,.0f}x from these figures: Yahoo's numbers are probably off by a unit factor "
                  "(seen: 10x on INDOMIM). Rebuild from Screener and treat this sheet's money lines as unusable.")
-    if x["eps"]:
-        pes = ", ".join(f"{v:.1f}x" for v in x["fy_pes"]) or "n/a"
-        med = f"; median {float(pd.Series(x['fy_pes']).median()):.1f}x" if x["fy_pes"] else ""
-        L.append(f"- Latest-FY EPS (Yahoo net income / shares) ₹{x['eps']:,.2f} => PE {close / x['eps']:.1f}x; FY-end PEs {pes}{med} "
-                 "(only ~4 years: extend with `india_data.py pe-band` using Screener's 10-year EPS)")
-    L.append(f"- Yahoo dividend yield {x['yld']:.2%} (may include specials: use regular dividends only)")
+    if v.pe:
+        b = v.band
+        yrs = ", ".join(f"{y.period_end:%b %Y} {y.median:.1f}x" + (" (part)" if y.partial else "")
+                        for y in b.years if y.median is not None) or "n/a"
+        left = "; ".join(f"{y.period_end:%b %Y}: {y.note}" for y in b.years if y.note and "loss" not in y.note)
+        pct = b.percentile(v.pe)
+        band = (f"; whole band median {b.median:.1f}x ({len(b.daily)} sessions), today at the {pct * 100:.0f}th percentile"
+                if b.median else "")
+        L.append(f"- Latest-period EPS (Yahoo net income / today's shares) ₹{v.latest_eps:,.2f} => PE {v.pe:.1f}x. "
+                 f"Daily trailing PE band, median by year priced over the next 12 months: {yrs}{band}"
+                 + (f"; {left}" if left else "")
+                 + " (only ~4 years: extend with `india_data.py pe-band` using Screener's 10-year EPS)")
+    L.append(f"- Yahoo dividend yield {float(c.info.get('dividendYield') or 0) / 100:.2%} (may include specials: use regular dividends only)")
     return "\n".join(L)
 
 
@@ -433,7 +434,7 @@ def cmd_gate(a) -> None:
     n = {"gated": 0, "launch": 0}
     for c in b["companies"]:
         x = gate_inputs(c["symbol"], prices)
-        g = gate(c.get("track"), x["price"], x["eps"], x["fy_pes"], c.get("profit_cagr"), x["yld"], x["history_days"])
+        g = gate(c.get("track"), x["price"], x["eps"], x["band_median"], c.get("profit_cagr"), x["yld"], x["history_days"])
         c["gate"] = dict(state=g["state"], reason=g["reason"], ret=g["ret"], price=x["price"], date=today)
         n[g["state"]] += 1
     batch_path(a.name).write_text(json.dumps(b, ensure_ascii=False, indent=1))

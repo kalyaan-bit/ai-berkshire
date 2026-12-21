@@ -39,6 +39,7 @@ sys.path.insert(0, str(REPO / "tools"))
 import india_data  # noqa: E402
 import india_prices  # noqa: E402
 import india_fundamentals as F  # noqa: E402
+import india_valuation  # noqa: E402
 
 CR = 1e7
 FIN_INDUSTRY = ("Banks", "Credit Services", "Mortgage Finance", "Insurance",
@@ -106,20 +107,10 @@ def measure(c: "F.Company | None", nse_industry: str = "", px: pd.DataFrame | No
     else:
         out["listed_lt_10y"] = None
     if shares is not None and shares.notna().sum() >= 2:
-        sh = shares.dropna()
-        growth = sh.iloc[-1] / sh.iloc[0]
-        if px is not None:
-            # undo splits/bonuses between the two balance-sheet dates: adj/raw = product of all later factors
-            ratio = (px["adj_close"] / px["close"]).set_axis(px["date"])
-            at = lambda d: float(ratio[ratio.index <= pd.Timestamp(d)].iloc[-1]) if (ratio.index <= pd.Timestamp(d)).any() else 1.0  # noqa: E731
-            f = at(sh.index[0]) / at(sh.index[-1])
-            std = (1, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 6, 1 / 8, 1 / 10, 1 / 20, 2 / 3, 2 / 5, 3 / 5)
-            # Use f only if it is a standard split/bonus ratio (not a demerger factor) AND it explains the change
-            # (Yahoo sometimes restates old share counts for a later bonus, sometimes not).
-            if any(abs(f / x - 1) < 0.01 for x in std) and abs(np.log(growth * f)) < abs(np.log(growth)):
-                out["split_bonus_factor"] = round(f, 4)
-                growth *= f
-        out["share_growth"] = growth - 1
+        growth, f = india_valuation.share_growth(shares, px)
+        if f is not None:
+            out["split_bonus_factor"] = f
+        out["share_growth"] = growth
     sh_out = info.get("sharesOutstanding")
     if out.get("close") and sh_out:
         mcap = out["close"] * sh_out

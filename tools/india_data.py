@@ -8,9 +8,9 @@ rebuilds that store; refresh it from btag_app itself.
 What this covers: prices, 52-week range, adjusted returns, liquidity, delivery %,
 historical PE band (with EPS you supply), market-cap check (with shares you supply),
 Nifty 50 / 500 / other index constituents (official NSE CSVs).
-What it does NOT cover: fundamentals (EPS, balance sheet, cash flow, share count,
-shareholding/pledge). Those still come from Screener.in + NSE/BSE filings, per the
-India section of skills/financial-data.md.
+Fundamentals in bulk come from tools/india_fundamentals.py (Yahoo cache) and share count, EPS, market cap and
+the PE band from tools/india_valuation.py; this CLI's pe-band is a thin wrapper over the latter for EPS you supply
+(e.g. Screener's 10-year EPS). Shareholding/pledge still come from NSE/BSE filings (skills/financial-data.md).
 
 Usage (run from the repository root):
     python3 tools/india_data.py quote TITAN
@@ -191,48 +191,38 @@ def _parse_eps(items: list[str]) -> dict[int, float]:
 
 
 def cmd_pe_band(a) -> None:
+    """Thin CLI over india_valuation.pe_band: EPS by fiscal year (label = year the FY ends) from any source."""
+    import india_valuation
     df = load_eq(a.symbol)
     eps = _parse_eps(a.eps)
-    df["fy"] = df["date"].map(fy_of)
-    rows, all_pe = [], []
-    for fy, e in sorted(eps.items()):
-        if e <= 0:
-            rows.append((fy, e, None))
-            continue
-        # Trailing PE: prices during FY+1 against FY's EPS (results lag of ~2 months ignored).
-        px = df[df["fy"] == fy + 1]
-        if px.empty:
-            rows.append((fy, e, None))
-            continue
-        pe = px["adj_close"] / e
-        all_pe.append(pe)
-        rows.append((fy, e, (pe.min(), pe.median(), pe.max(), px["date"].iloc[0], px["date"].iloc[-1])))
+    m = a.year_end
+    end = lambda fy: pd.Timestamp(year=fy, month=m, day=1) + pd.offsets.MonthEnd(0)  # noqa: E731
+    band = india_valuation.pe_band(df, {end(fy): e for fy, e in eps.items()})
     print(f"# {a.symbol.upper()} — historical trailing PE band")
-    print("Method: daily adjusted close during FY(N+1) ÷ EPS of FY N. EPS must be on today's share basis "
-          "(adjusted for any later split/bonus). EPS source: whatever you passed in (state it in the report).\n")
+    print(f"Method: daily adjusted close in the 12 months after each fiscal-year end ({pd.Timestamp(2000, m, 1):%B}) ÷ that "
+          "year's EPS. EPS must be on today's share basis (adjusted for any later split/bonus). EPS source: whatever you "
+          "passed in (state it in the report).\n")
     print("| EPS year | EPS (₹) | Priced over | PE min | PE median | PE max |\n|---|---|---|---|---|---|")
-    for fy, e, r in rows:
-        if r is None:
-            print(f"| FY{fy} | {e:,.2f} | n/a | n/a | n/a | n/a |")
+    for y in band.years:
+        fy = y.period_end.year
+        if y.median is None:
+            print(f"| FY{fy} | {y.eps:,.2f} | n/a | n/a | n/a | n/a |")
         else:
-            full_start = pd.Timestamp(year=fy, month=4, day=10)
-            full_end = pd.Timestamp(year=fy + 1, month=3, day=25)
-            part = " (partial window)" if r[3] > full_start or r[4] < full_end else ""
-            print(f"| FY{fy} | {e:,.2f} | {r[3]:%Y-%m-%d} → {r[4]:%Y-%m-%d}{part} | {r[0]:.1f}x | {r[1]:.1f}x | {r[2]:.1f}x |")
-    if all_pe:
-        s = pd.concat(all_pe)
-        q = s.quantile([0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0])
-        print(f"\nWhole period ({len(s)} sessions): min {q[0.0]:.1f}x · p10 {q[0.1]:.1f}x · p25 {q[0.25]:.1f}x · "
+            part = " (partial window)" if y.partial else ""
+            print(f"| FY{fy} | {y.eps:,.2f} | {y.first:%Y-%m-%d} → {y.last:%Y-%m-%d}{part} | {y.lo:.1f}x | {y.median:.1f}x | {y.hi:.1f}x |")
+    q = band.quantiles()
+    if q:
+        print(f"\nWhole period ({len(band.daily)} sessions): min {q[0.0]:.1f}x · p10 {q[0.1]:.1f}x · p25 {q[0.25]:.1f}x · "
               f"median {q[0.5]:.1f}x · p75 {q[0.75]:.1f}x · p90 {q[0.9]:.1f}x · max {q[1.0]:.1f}x")
         px_now = float(df.iloc[-1]["adj_close"])
-        last_fy = max(e for e in eps)
+        last_fy = max(eps)
         if eps[last_fy] > 0:
             same = px_now / eps[last_fy]
             print(f"Current on the band's own basis: ₹{px_now:,.2f} ÷ FY{last_fy} EPS {eps[last_fy]} = {same:.1f}x → "
-                  f"{(s < same).mean() * 100:.0f}th percentile")
+                  f"{band.percentile(same) * 100:.0f}th percentile")
         if a.current_eps:
             cur = px_now / a.current_eps
-            print(f"Current on --current-eps: ₹{px_now:,.2f} ÷ {a.current_eps} = {cur:.1f}x → {(s < cur).mean() * 100:.0f}th percentile "
+            print(f"Current on --current-eps: ₹{px_now:,.2f} ÷ {a.current_eps} = {cur:.1f}x → {band.percentile(cur) * 100:.0f}th percentile "
                   "(note: the band uses last-FY EPS, which lags; a TTM EPS makes today look cheaper than a like-for-like comparison)")
 
 
@@ -373,6 +363,7 @@ def main(argv=None) -> int:
     pb.add_argument("symbol")
     pb.add_argument("--eps", nargs="+", required=True, help="FYYEAR:EPS pairs, e.g. 2025:37.59 2026:57.14")
     pb.add_argument("--current-eps", type=float, help="current (TTM / underlying) EPS to place today's PE in the band")
+    pb.add_argument("--year-end", type=int, default=3, help="month the fiscal year ends (default 3 = March; e.g. 6 for June)")
     mc = sub.add_parser("marketcap", help="price × shares, optional check vs reported")
     mc.add_argument("symbol")
     mc.add_argument("--shares", type=float, required=True, help="shares outstanding (absolute count, e.g. 8.8779e8)")
