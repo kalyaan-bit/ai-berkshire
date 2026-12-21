@@ -6,10 +6,12 @@
 Reads Checklist results (tools/checklist_result.py) and the latest NSE close (tools/india_data.py), writes
 local/alerts/price-watch-YYYYMMDD.md and prints a one-line summary (used by scripts/india_weekly.sh).
 A company is listed when price <= entry x (1 + near). Compare only like with like: entries carry a basis.
+Also lists price-gated batch companies (tools/stage2.py gate) whose price fell 15% from the gate price: re-check them.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from datetime import date
 from pathlib import Path
@@ -19,6 +21,24 @@ sys.path.insert(0, str(REPO / "tools"))
 import checklist_result  # noqa: E402
 import india_data  # noqa: E402
 import india_prices  # noqa: E402
+import stage2  # noqa: E402
+
+
+def gated_recheck(results: dict) -> list[dict]:
+    """Price-gated companies without a Checklist result whose price fell GATE_RECHECK_DROP from the gate price."""
+    gated = {}
+    for p in sorted(stage2.BATCHES.glob("*.json")):
+        for c in json.loads(p.read_text()).get("companies", []):
+            g = c.get("gate") or {}
+            if g.get("state") == "gated" and g.get("price") and c["symbol"] not in results:
+                gated[c["symbol"]] = dict(symbol=c["symbol"], gate_price=g["price"], gate_date=g["date"], batch=p.stem)
+    prices = india_prices.load_prices(gated)
+    out = []
+    for sym, g in gated.items():
+        eq = prices.get(sym)
+        if eq is not None and float(eq.iloc[-1]["close"]) <= g["gate_price"] * (1 - stage2.GATE_RECHECK_DROP):
+            out.append(dict(g, price=float(eq.iloc[-1]["close"])))
+    return out
 
 
 def watch(near: float) -> tuple[list[dict], str | None]:
@@ -59,9 +79,15 @@ def main(argv=None) -> int:
                  + f"{veto} | {r['report']} |")
     if not rows:
         L.append("| — | none | | | | | | | | |")
+    results, _ = checklist_result.load_dir(REPO / "local" / "stage2_results", repo=REPO)
+    re = gated_recheck(results)
+    L += ["", f"## Price-gated companies down {stage2.GATE_RECHECK_DROP:.0%}+ since gating: give them a full checklist", "",
+          "| Symbol | Batch | Gated at | Price now |", "|---|---|---|---|"]
+    L += [f"| {g['symbol']} | {g['batch']} | ₹{g['gate_price']:,.2f} ({g['gate_date']}) | ₹{g['price']:,.2f} |" for g in re] or ["| — | | | |"]
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     below = [r["symbol"] for r in rows if r["gap"] <= 0]
-    print(f"{len(rows)} near entry ({len(below)} below: {', '.join(below) or 'none'}); prices to {asof}; {out.relative_to(REPO)}")
+    print(f"{len(rows)} near entry ({len(below)} below: {', '.join(below) or 'none'}); {len(re)} price-gated to re-check; "
+          f"prices to {asof}; {out.relative_to(REPO)}")
     return 0
 
 

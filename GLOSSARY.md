@@ -8,6 +8,8 @@ Domain terms used in code, skills and reports. Keep entries short; link to the m
 
 **Price ceiling**: the highest verdict price allows when no veto fires, from the base-case return (price CAGR to `target_base` plus regular dividend yield, 3 years): below 8%/yr FAIL, 8% to under 12% GREY, 12% or more PASS, and a PASS also needs the flat-multiple return (today's PE on reported EPS) at 12% or more. Vetoes and a downgrade can only lower it. Thresholds are constants in `tools/checklist_result.py`, each tied to a dated user ruling.
 
+**Price gate**: a deliberately generous, cached-data price test run on a Stage-2 batch before agents launch (`tools/stage2.py gate`): EPS at the stage-1 profit CAGR (capped at 30%) for 3 years, exit at the company's FY-end PE median, plus dividend yield. Below 5%/yr the company is *price-gated* and gets no checklist until its price falls 15% (`tools/india_watch.py`). Lenders, insurers, falling profits and listings under 2 years always get an agent. A gated company has no Checklist result and no verdict. _Avoid_: "pre-FAIL", "auto-fail".
+
 **Entry price**: the price at which the base case returns about 12% a year over three years (an estimate). Always paired with an **entry basis**: `price-only` or `incl-dividends`. Comparisons between companies use the same basis.
 
 **Contested veto**: a veto rule that fires as written but whose application is disputed on substance (e.g. a non-disposal undertaking counted as encumbrance). The verdict stays GREY until the user decides; a *fired* veto always means FAIL.

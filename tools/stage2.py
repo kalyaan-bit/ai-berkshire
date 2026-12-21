@@ -19,6 +19,12 @@ as done for a batch when it validates and its report is dated on or after the ba
 Agents read one Stage-2 pack (local/stage2/pack.md), rebuilt by `prompt` from the brief and named sections of the
 skills (PACK_SOURCES); the prompt adds the company, file names, date, stage-1 numbers and known traps.
     python3 tools/stage2.py pack               # rebuild the pack and print its size
+    python3 tools/stage2.py gate 2027-03-01-nifty50   # price gate: mark companies not worth a full agent
+Price gate (user decision 22 Dec 2026, backtested on 289 results: skipped 36, of which 30 FAIL, 6 GREY, 0 PASS): a
+deliberately generous return from cached data (Yahoo EPS, adjusted NSE prices): EPS grows at the stage-1 profit
+CAGR (capped at 30%) for 3 years, exit at the company's own FY-end PE median, plus Yahoo's dividend yield. Below 5%/yr
+the company is `gated` (no agent). Lenders/insurers, falling or loss-making earnings, listings under 2 years and
+missing data always get an agent. A gated company is re-checked when its price falls 15% (tools/india_watch.py).
 """
 from __future__ import annotations
 
@@ -61,6 +67,11 @@ PACK_SOURCES = [
 ]
 PACK_OUTLINE = "reports/Titan/Titan-checklist-20261220.md"   # its headings become the report skeleton
 PACK_SKIP = ("<!-- pack:skip -->", "<!-- /pack:skip -->")       # brief lines between these stay out of the pack
+
+GATE_SKIP_BELOW = 0.05        # generous return below this => gated, no agent (22 Dec 2026)
+GATE_GROWTH_CAP = 0.30
+GATE_MIN_HISTORY_DAYS = 730   # listings under 2 years always get an agent
+GATE_RECHECK_DROP = 0.15      # a gated company is re-checked after a 15% fall from its gate price
 
 # Known traps, matched on symbol or on Yahoo industry (prefix). Each matching trap goes into the agent prompt.
 TRAPS = [
@@ -143,6 +154,59 @@ def write_pack() -> str:
     return text
 
 
+def gate_return(price: float, eps: float, fy_pes: list[float], growth: float, yld: float) -> float:
+    """Generous 3-year return: EPS x (1 + growth)^3 at the median FY-end PE, vs today's price, plus yield."""
+    exit_pe = float(pd.Series(fy_pes).median())
+    g = min(growth, GATE_GROWTH_CAP)
+    return round((exit_pe * eps * (1 + g) ** 3 / price) ** (1 / 3) - 1 + yld, 3)
+
+
+def gate(track: str | None, price: float | None, eps: float | None, fy_pes: list[float], growth: float | None,
+         yld: float, history_days: int | None) -> dict:
+    """Price-gate decision for one company: {state: gated|launch, reason, return}."""
+    def launch(why):
+        return dict(state="launch", reason=why, ret=None)
+    if track != "standard":
+        return launch(f"track {track}: lenders/insurers always get an agent")
+    if history_days is None or history_days < GATE_MIN_HISTORY_DAYS:
+        return launch("listed under 2 years")
+    if not (price and eps and eps > 0 and fy_pes):
+        return launch("price, EPS or PE history missing")
+    if growth is None or pd.isna(growth) or growth <= 0:
+        return launch("profits not growing (possible trough): needs a full look")
+    r = gate_return(price, eps, fy_pes, growth, yld)
+    if r < GATE_SKIP_BELOW:
+        return dict(state="gated", ret=r, reason=f"generous return {r:.1%}/yr < {GATE_SKIP_BELOW:.0%} "
+                    f"(growth {min(growth, GATE_GROWTH_CAP):.0%}, exit {float(pd.Series(fy_pes).median()):.1f}x FY-end median)")
+    return dict(state="launch", ret=r, reason=f"generous return {r:.1%}/yr")
+
+
+def gate_inputs(symbol: str, prices) -> dict:
+    """Cached inputs for gate(): latest close, latest-FY EPS, FY-end PEs (adjusted price x today's shares / net
+    income), dividend yield (fraction) and trading history in days. Missing pieces come back as None / []."""
+    import india_fundamentals
+    px = prices.get(symbol)
+    c = india_fundamentals.company(symbol)
+    out = dict(price=None, eps=None, fy_pes=[], yld=0.0, history_days=None)
+    if px is None or px.empty:
+        return out
+    out["price"] = float(px["close"].iloc[-1])
+    out["history_days"] = int((px["date"].iloc[-1] - px["date"].iloc[0]).days)
+    if c is None:
+        return out
+    a = c.annual.dropna(subset=["net_income"])
+    sh = c.info.get("sharesOutstanding") or (a["shares"].dropna().iloc[-1] if a["shares"].notna().any() else None)
+    out["yld"] = float(c.info.get("dividendYield") or 0) / 100          # Yahoo gives percent
+    if not sh or a.empty or a["net_income"].iloc[-1] <= 0:
+        return out
+    out["eps"] = float(a["net_income"].iloc[-1] / sh)
+    for d, ni in a["net_income"].items():
+        h = px[px["date"] <= d]
+        if ni > 0 and len(h) and (d - h["date"].iloc[-1]).days < 10:
+            out["fy_pes"].append(float(h["adj_close"].iloc[-1] * sh / ni))
+    return out
+
+
 def folder_name(company: str) -> str:
     """Report folder for a new company: NSE name without Ltd./Limited and a trailing Company/Co., apostrophes dropped,
     '&' -> 'and', everything else non-alphanumeric -> '-', ASCII only. "Dr. Reddy's Laboratories Ltd." ->
@@ -218,7 +282,9 @@ def status(b: dict, results_dir: Path = RESULTS, repo: Path = REPO) -> list[dict
     for c in b["companies"]:
         f = results_dir / f"{c['symbol']}.json"
         if not f.exists():
-            rows.append(dict(symbol=c["symbol"], state="not started", problems=[]))
+            gated = (c.get("gate") or {}).get("state") == "gated"
+            rows.append(dict(symbol=c["symbol"], state="gated" if gated else "not started",
+                             problems=[c["gate"]["reason"]] if gated else []))
             continue
         try:
             d = json.loads(f.read_text())
@@ -286,14 +352,31 @@ def cmd_select(a) -> None:
 def cmd_status(a) -> None:
     b = load_batch(a.name)
     rows = status(b)
-    by = {k: [r for r in rows if r["state"] == k] for k in ("done", "invalid", "not started")}
+    by = {k: [r for r in rows if r["state"] == k] for k in ("done", "invalid", "not started", "gated")}
     print(f"{b['name']} ({b['date']}): {len(by['done'])} done, {len(by['invalid'])} invalid, "
-          f"{len(by['not started'])} not started, of {len(rows)}")
+          f"{len(by['not started'])} not started, {len(by['gated'])} price-gated, of {len(rows)}")
     for r in by["invalid"]:
         print(f"  INVALID {r['symbol']}: " + "; ".join(r["problems"]))
     todo = [r["symbol"] for r in by["invalid"] + by["not started"]]
     if todo:
         print(f"next {min(LAUNCH_AT_ONCE, len(todo))} to launch: {' '.join(todo[:LAUNCH_AT_ONCE])}")
+
+
+def cmd_gate(a) -> None:
+    import india_prices
+    b = load_batch(a.name)
+    prices = india_prices.load_prices(c["symbol"] for c in b["companies"])
+    today = date.today().isoformat()
+    n = {"gated": 0, "launch": 0}
+    for c in b["companies"]:
+        x = gate_inputs(c["symbol"], prices)
+        g = gate(c.get("track"), x["price"], x["eps"], x["fy_pes"], c.get("profit_cagr"), x["yld"], x["history_days"])
+        c["gate"] = dict(state=g["state"], reason=g["reason"], ret=g["ret"], price=x["price"], date=today)
+        n[g["state"]] += 1
+    batch_path(a.name).write_text(json.dumps(b, ensure_ascii=False, indent=1))
+    gated = [c["symbol"] for c in b["companies"] if c["gate"]["state"] == "gated"]
+    print(f"{b['name']}: {n['gated']} price-gated, {n['launch']} to launch (est. saving ${2 * n['gated']}-{4 * n['gated']})")
+    print("gated: " + " ".join(gated))
 
 
 def cmd_pack(a) -> None:
@@ -356,10 +439,12 @@ def main(argv=None) -> int:
     r.add_argument("--date", default=None)
     sub.add_parser("list")
     sub.add_parser("pack")
+    gp = sub.add_parser("gate")
+    gp.add_argument("name")
     a = ap.parse_args(argv)
     if a.cmd == "prompt" and not (a.all or a.symbol):
         ap.error("prompt needs a SYMBOL or --all")
-    {"select": cmd_select, "status": cmd_status, "prompt": cmd_prompt, "redate": cmd_redate, "list": cmd_list, "pack": cmd_pack}[a.cmd](a)
+    {"select": cmd_select, "status": cmd_status, "prompt": cmd_prompt, "redate": cmd_redate, "list": cmd_list, "pack": cmd_pack, "gate": cmd_gate}[a.cmd](a)
     return 0
 
 

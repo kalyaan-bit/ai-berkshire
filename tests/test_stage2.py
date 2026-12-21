@@ -147,5 +147,34 @@ class TestPack(unittest.TestCase):
         self.assertNotIn("### 第七步：最终结论与写入文件", text)            # and its ~/ file path
 
 
+class TestGate(unittest.TestCase):
+    ARGS = dict(track="standard", price=100.0, eps=2.0, fy_pes=[40.0, 30.0, 20.0], growth=0.10, yld=0.0,
+                history_days=3000)
+
+    def g(self, **kw):
+        return S.gate(**dict(self.ARGS, **kw))
+
+    def test_generous_return(self):
+        # 2 x 1.1^3 x 30 = 79.86 vs 100 => -7.2%/yr
+        self.assertEqual(S.gate_return(100.0, 2.0, [40, 30, 20], 0.10, 0.0), -0.072)
+        self.assertEqual(S.gate_return(100.0, 2.0, [40, 30, 20], 0.90, 0.0), S.gate_return(100.0, 2.0, [40, 30, 20], 0.30, 0.0))
+
+    def test_gated_below_5_percent_only(self):
+        self.assertEqual(self.g()["state"], "gated")
+        self.assertEqual(self.g(price=60.0)["state"], "launch")      # (79.86/60)^(1/3)-1 = 10%
+
+    def test_always_launch_cases(self):
+        for kw in (dict(track="financial"), dict(history_days=500), dict(growth=-0.05), dict(growth=None),
+                   dict(eps=-1.0), dict(fy_pes=[]), dict(price=None)):
+            self.assertEqual(self.g(**kw)["state"], "launch", kw)
+
+    def test_status_reports_gated_companies(self):
+        b = dict(name="t", date="2026-12-22", companies=[dict(symbol="AAA", folder="Aaa", gate=dict(
+            state="gated", reason="generous return 1%", ret=0.01, price=100.0, date="2026-12-22")), dict(symbol="BBB", folder="Bbb")])
+        with tempfile.TemporaryDirectory() as d:
+            rows = {r["symbol"]: r["state"] for r in S.status(b, results_dir=Path(d), repo=Path(d))}
+        self.assertEqual(rows, {"AAA": "gated", "BBB": "not started"})
+
+
 if __name__ == "__main__":
     unittest.main()
