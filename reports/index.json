@@ -1,8 +1,19 @@
 {
-  "count": 2857,
-  "published": 2645,
+  "count": 2858,
+  "published": 2646,
   "drafts": 212,
   "reports": [
+    {
+      "title": "Fine Organic Industries — Buffett Pre-Purchase Checklist",
+      "path": "reports/Fine-Organic-Industries/Fine-Organic-Industries-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Fine-Organic-Industries",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
     {
       "title": "Sundram Fasteners — Buffett Pre-Purchase Checklist",
       "path": "reports/Sundram-Fasteners/Sundram-Fasteners-checklist-20261222.md",

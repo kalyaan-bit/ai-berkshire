@@ -4,7 +4,7 @@
 > 新增报告先 `git add`，再运行 `python3 tools/reports_index.py`，将报告与索引一并提交。
 > 只收录成品报告；证据、审计、复算、底稿等中间产物不在此列，完整清单见 `index.json`。
 
-**2645 份报告** · **414 家公司** · **29 个专题** · 最近更新 2026-12-22
+**2646 份报告** · **415 家公司** · **29 个专题** · 最近更新 2026-12-22
 
 [最近更新](#最近更新) · [按公司](#按公司) · [专题研究](#专题研究) · [大师研究](#大师研究) · [筛选池](#筛选池)
 
@@ -14,6 +14,7 @@
 
 | 日期 | 报告 | 归属 | 类型 |
 |------|------|------|------|
+| 2026-12-22 | [Fine Organic Industries — Buffett Pre-Purchase Checklist](Fine-Organic-Industries/Fine-Organic-Industries-checklist-20261222.md) | Fine-Organic-Industries | 研究 |
 | 2026-12-22 | [Sundram Fasteners — Buffett Pre-Purchase Checklist](Sundram-Fasteners/Sundram-Fasteners-checklist-20261222.md) | Sundram-Fasteners | 研究 |
 | 2026-12-22 | [Procter & Gamble Hygiene and Health Care — Buffett Pre-Purchase Checklist](Procter-and-Gamble-Hygiene-and-Health-Care/Procter-and-Gamble-Hygiene-and-Health-Care-checklist-20261222.md) | Procter-and-Gamble-Hygiene-and-Health-Care | 研究 |
 | 2026-12-22 | [Metro Brands — Buffett Pre-Purchase Checklist](Metro-Brands/Metro-Brands-checklist-20261222.md) | Metro-Brands | 研究 |
@@ -53,7 +54,6 @@
 | 2026-12-21 | [Chambal Fertilisers & Chemicals — Buffett Pre-Purchase Checklist](Chambal-Fertilizers-and-Chemicals/Chambal-Fertilizers-and-Chemicals-checklist-20261221.md) | Chambal-Fertilizers-and-Chemicals | 研究 |
 | 2026-12-21 | [Ceat Ltd — Buffett Pre-Purchase Checklist](Ceat/Ceat-checklist-20261221.md) | Ceat | 研究 |
 | 2026-12-21 | [CarTrade Tech — Buffett Pre-Purchase Checklist](Cartrade-Tech/Cartrade-Tech-checklist-20261221.md) | Cartrade-Tech | 研究 |
-| 2026-12-21 | [CCL Products (India) — Buffett Pre-Purchase Checklist](CCL-Products-I/CCL-Products-I-checklist-20261221.md) | CCL-Products-I | 研究 |
 
 ---
 
@@ -2545,6 +2545,13 @@
 <summary><b>Federal-Bank</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Federal Bank — Buffett Pre-Purchase Checklist](Federal-Bank/Federal-Bank-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Fine-Organic-Industries</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Fine Organic Industries — Buffett Pre-Purchase Checklist](Fine-Organic-Industries/Fine-Organic-Industries-checklist-20261222.md) — 研究
 
 </details>
 

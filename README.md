@@ -20,7 +20,7 @@
 
 > 📖 **想读报告，用 [阅读站](https://xbtlin.github.io/ai-berkshire/)**：成品报告按公司、专题、时间整理，电脑和手机都好读，可搜索、记住阅读进度。
 >
-> 📊 全部 2645 份报告（含底稿）· 414 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
+> 📊 全部 2646 份报告（含底稿）· 415 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
 
 <!-- REPORTS-BANNER:END -->
 
@@ -703,18 +703,18 @@ REM 可选：安装 Codex slash prompts
 
 <!-- REPORTS-INDEX:START 由 tools/reports_index.py 自动更新，勿手改 -->
 
-**📊 [全部研究索引 →](reports/README.md)** ｜ 2645 份报告 · 414 家公司 · 29 个专题 · 更新至 2026-12-22
+**📊 [全部研究索引 →](reports/README.md)** ｜ 2646 份报告 · 415 家公司 · 29 个专题 · 更新至 2026-12-22
 
 最近更新：
 
 | 日期 | 报告 | 归属 |
 |------|------|------|
+| 2026-12-22 | [Fine Organic Industries — Buffett Pre-Purchase Checklist](reports/Fine-Organic-Industries/Fine-Organic-Industries-checklist-20261222.md) | Fine-Organic-Industries |
 | 2026-12-22 | [Sundram Fasteners — Buffett Pre-Purchase Checklist](reports/Sundram-Fasteners/Sundram-Fasteners-checklist-20261222.md) | Sundram-Fasteners |
 | 2026-12-22 | [Procter & Gamble Hygiene and Health Care — Buffett Pre-Purchase Checklist](reports/Procter-and-Gamble-Hygiene-and-Health-Care/Procter-and-Gamble-Hygiene-and-Health-Care-checklist-20261222.md) | Procter-and-Gamble-Hygiene-and-Health-Care |
 | 2026-12-22 | [Metro Brands — Buffett Pre-Purchase Checklist](reports/Metro-Brands/Metro-Brands-checklist-20261222.md) | Metro-Brands |
 | 2026-12-22 | [Mahanadi Coalfields — Buffett Pre-Purchase Checklist](reports/Mahanadi-Coalfields/Mahanadi-Coalfields-checklist-20261222.md) | Mahanadi-Coalfields |
 | 2026-12-22 | [INDO-MIM — Buffett Pre-Purchase Checklist](reports/INDO-MIM/INDO-MIM-checklist-20261222.md) | INDO-MIM |
-| 2026-12-22 | [Gujarat Energy Ltd — Buffett Pre-Purchase Checklist](reports/GUJARAT-ENERGY/GUJARAT-ENERGY-checklist-20261222.md) | GUJARAT-ENERGY |
 
 <!-- REPORTS-INDEX:END -->
 
