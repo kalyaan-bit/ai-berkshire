@@ -25,20 +25,11 @@ import stage2  # noqa: E402
 
 
 def gated_recheck(results: dict) -> list[dict]:
-    """Price-gated companies without a Checklist result whose price fell GATE_RECHECK_DROP from the gate price."""
-    gated = {}
-    for p in sorted(stage2.BATCHES.glob("*.json")):
-        for c in json.loads(p.read_text()).get("companies", []):
-            g = c.get("gate") or {}
-            if g.get("state") == "gated" and g.get("price") and c["symbol"] not in results:
-                gated[c["symbol"]] = dict(symbol=c["symbol"], gate_price=g["price"], gate_date=g["date"], batch=p.stem)
-    prices = india_prices.load_prices(gated)
-    out = []
-    for sym, g in gated.items():
-        eq = prices.get(sym)
-        if eq is not None and float(eq.iloc[-1]["close"]) <= g["gate_price"] * (1 - stage2.GATE_RECHECK_DROP):
-            out.append(dict(g, price=float(eq.iloc[-1]["close"])))
-    return out
+    """Price-gated companies without a Checklist result whose price fell enough since gating (stage2.recheck)."""
+    batches = [stage2.load_batch(p.stem) for p in sorted(stage2.BATCHES.glob("*.json"))]
+    gated = [c["symbol"] for b in batches for c in b["companies"] if (c.get("gate") or {}).get("state") == "gated"]
+    prices = india_prices.load_prices(gated) if gated else {}
+    return [g for b in batches for g in stage2.recheck(b, prices, results)]
 
 
 def watch(near: float) -> tuple[list[dict], str | None]:

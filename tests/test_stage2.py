@@ -8,7 +8,7 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import pandas as pd
@@ -204,3 +204,42 @@ class TestDossier(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestWave(unittest.TestCase):
+    """next_wave / recheck / close: the batch runner (22 Dec 2026)."""
+
+    def batch(self, **launched):
+        cs = [dict(symbol=s, folder=s.title()) for s in ("AAA", "BBB", "CCC", "DDD")]
+        cs.append(dict(symbol="GGG", folder="Ggg", gate=dict(state="gated", price=100.0, date="2026-12-22", reason="r")))
+        for c in cs:
+            if c["symbol"] in launched:
+                c["launched_at"] = launched[c["symbol"]]
+        return dict(name="t", date="2026-12-22", companies=cs)
+
+    ROWS = [dict(symbol="AAA", state="done"), dict(symbol="BBB", state="not started"),
+            dict(symbol="CCC", state="invalid"), dict(symbol="DDD", state="not started"), dict(symbol="GGG", state="gated")]
+    NOW = datetime(2026, 12, 22, 12, 0)
+
+    def test_invalid_first_then_not_started_then_rechecked(self):
+        self.assertEqual(S.next_wave(self.batch(), self.ROWS, now=self.NOW, rechecked=("GGG",)), ["CCC", "BBB", "DDD", "GGG"])
+        self.assertEqual(S.next_wave(self.batch(), self.ROWS, n=2, now=self.NOW), ["CCC", "BBB"])
+
+    def test_lease_skips_recent_launches_only(self):
+        b = self.batch(BBB="2026-12-22T11:00:00", DDD="2026-12-22T09:00:00")
+        self.assertEqual(S.next_wave(b, self.ROWS, now=self.NOW), ["CCC", "DDD"])   # BBB launched 1h ago
+
+    def test_recheck_after_a_15_percent_fall(self):
+        class Px(dict):
+            pass
+        frame = lambda c: pd.DataFrame({"date": [pd.Timestamp("2026-12-21")], "close": [c]})  # noqa: E731
+        self.assertEqual([g["symbol"] for g in S.recheck(self.batch(), Px(GGG=frame(85.0)))], ["GGG"])
+        self.assertEqual(S.recheck(self.batch(), Px(GGG=frame(86.0))), [])
+        self.assertEqual(S.recheck(self.batch(), Px(GGG=frame(80.0)), results={"GGG": {}}), [])
+
+    def test_launch_line_and_close_summary(self):
+        self.assertEqual(S.launch_line(self.batch(), "BBB"), "Stage-2 checklist: batch t, symbol BBB")
+        res = {"AAA": dict(verdict="PASS", veto=None, computed=dict(base_return=0.153), report="reports/Aaa/Aaa-checklist-20261222.md")}
+        lines, unaudited, folders = S.close(self.batch(), self.ROWS, res)
+        self.assertIn("| AAA | PASS | 15.3% | none |", lines)
+        self.assertEqual((unaudited, folders), (["AAA"], ["reports/Aaa"]))

@@ -4,7 +4,9 @@
     python3 tools/stage2.py select --name 2027-03-01-nifty50 --index nifty50 niftysmallcap100 [--verdict PASS REVIEW]
                                    [--add SYM ...] [--stale-days 180] [--date 2027-03-01] [--screen CSV]
     python3 tools/stage2.py status 2027-03-01-nifty50          # done / invalid / not started, and what to launch next
-    python3 tools/stage2.py prompt 2027-03-01-nifty50 TITAN    # the exact per-company agent prompt (--all: every one)
+    python3 tools/stage2.py prompt 2027-03-01-nifty50 TITAN    # the exact per-company agent prompt (agents run this)
+    python3 tools/stage2.py next 2027-03-01-nifty50 [-n 9]     # launch lines for the next wave; records launched_at
+    python3 tools/stage2.py close 2027-03-01-nifty50 [--final] # after a wave: validate, summarise, index, git add
     python3 tools/stage2.py redate 2027-03-01-nifty50 [--date YYYY-MM-DD]   # move a not-yet-started batch to its run day
     python3 tools/stage2.py list
 
@@ -33,7 +35,7 @@ import json
 import re
 import sys
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -46,6 +48,7 @@ BATCHES = REPO / "local" / "stage2" / "batches"
 RESULTS = REPO / "local" / "stage2_results"
 SCREENS = REPO / "reports" / "India-screens"
 LAUNCH_AT_ONCE = 9
+LEASE_HOURS = 2               # `next` does not hand out a company launched in the last LEASE_HOURS (22 Dec 2026)
 BRIEF = REPO / "local" / "stage2_brief.md"
 PACK = REPO / "local" / "stage2" / "pack.md"
 
@@ -362,6 +365,41 @@ def status(b: dict, results_dir: Path = RESULTS, repo: Path = REPO) -> list[dict
     return rows
 
 
+def recheck(b: dict, prices, results: dict | None = None) -> list[dict]:
+    """Price-gated companies of a batch without a result whose close fell GATE_RECHECK_DROP or more from the gate
+    price: they get a full checklist after all."""
+    results = results or {}
+    out = []
+    for c in b["companies"]:
+        g = c.get("gate") or {}
+        if g.get("state") != "gated" or not g.get("price") or c["symbol"] in results:
+            continue
+        px = prices.get(c["symbol"])
+        if px is not None and not px.empty and float(px["close"].iloc[-1]) <= g["price"] * (1 - GATE_RECHECK_DROP):
+            out.append(dict(symbol=c["symbol"], gate_price=g["price"], gate_date=g.get("date"), batch=b["name"],
+                            price=float(px["close"].iloc[-1])))
+    return out
+
+
+def next_wave(b: dict, rows: list[dict], n: int = LAUNCH_AT_ONCE, now: datetime | None = None,
+              rechecked: tuple[str, ...] = ()) -> list[str]:
+    """The next companies to launch: invalid results first (re-runs), then not started in batch order, then gated
+    companies whose price has fallen enough (rechecked). A company launched in the last LEASE_HOURS is skipped."""
+    now = now or datetime.now()
+    lease = {c["symbol"]: c.get("launched_at") for c in b["companies"]}
+    def free(sym):
+        t = lease.get(sym)
+        return not t or now - datetime.fromisoformat(t) >= timedelta(hours=LEASE_HOURS)
+    by = {st: [r["symbol"] for r in rows if r["state"] == st] for st in ("invalid", "not started")}
+    order = by["invalid"] + by["not started"] + [s for s in rechecked if s not in by["not started"]]
+    return [s for s in order if free(s)][:n]
+
+
+def launch_line(b: dict, symbol: str) -> str:
+    """The whole launch message for a stage2-checklist agent: it fetches its own prompt."""
+    return f"Stage-2 checklist: batch {b['name']}, symbol {symbol}"
+
+
 def prompt(b: dict, symbol: str, asof: str | None = None, sheet: str | None = None) -> str:
     c = next((x for x in b["companies"] if x["symbol"] == symbol.upper()), None)
     if c is None:
@@ -456,7 +494,7 @@ def cmd_prompt(a) -> None:
         asof = f"{pd.read_parquet(india_prices.store_path(), columns=['date'])['date'].max():%d %b %Y}"
     except Exception:
         asof = None
-    syms = [c["symbol"] for c in b["companies"]] if a.all else [a.symbol.upper()]
+    syms = [a.symbol.upper()]
     try:
         import india_prices
         prices = india_prices.load_prices(syms)
@@ -467,6 +505,66 @@ def cmd_prompt(a) -> None:
         print("\n\n---\n\n".join(prompt(b, s, asof, sheet(s)) for s in syms))
     except KeyError as e:
         sys.exit(e.args[0])
+
+
+def cmd_next(a) -> None:
+    import india_prices
+    b = load_batch(a.name)
+    rows = status(b)
+    gated = [c["symbol"] for c in b["companies"] if (c.get("gate") or {}).get("state") == "gated"]
+    prices = india_prices.load_prices(gated) if gated else {}
+    re = [g["symbol"] for g in recheck(b, prices, load_results())]
+    wave = next_wave(b, rows, a.n, rechecked=tuple(re))
+    if not wave:
+        print(f"{b['name']}: nothing to launch")
+        return
+    stamp = datetime.now().isoformat(timespec="seconds")
+    for c in b["companies"]:
+        if c["symbol"] in wave:
+            c["launched_at"] = stamp
+    batch_path(a.name).write_text(json.dumps(b, ensure_ascii=False, indent=1))
+    for s in wave:
+        print(launch_line(b, s))
+
+
+def close(b: dict, rows: list[dict], results: dict) -> tuple[list[str], list[str], list[str]]:
+    """After a wave: (table lines for companies done in this batch, PASSes without an audit, report folders to stage)."""
+    done = [r["symbol"] for r in rows if r["state"] == "done"]
+    pct = lambda x: "n/a" if x is None else f"{x:.1%}"  # noqa: E731
+    lines = ["| Symbol | Verdict | Base return | Veto |", "|---|---|---|---|"]
+    for s in done:
+        d = results[s]
+        v = d.get("veto")
+        lines.append(f"| {s} | {d['verdict']} | {pct((d.get('computed') or {}).get('base_return'))} | "
+                     f"{'none' if not v else v['status'] + ': ' + v['rule']} |")
+    unaudited = [s for s in done if results[s]["verdict"] == "PASS" and "audit" not in results[s]]
+    folders = sorted({str(Path(results[s]["report"]).parent) for s in done})
+    return lines, unaudited, folders
+
+
+def cmd_close(a) -> None:
+    import subprocess
+    b = load_batch(a.name)
+    rows = status(b)
+    bad = [r for r in rows if r["state"] == "invalid"]
+    for r in bad:
+        print(f"INVALID {r['symbol']}: " + "; ".join(r["problems"]))
+    lines, unaudited, folders = close(b, rows, load_results())
+    print("\n".join(lines))
+    print(f"\nPASS without an audit: {' '.join(unaudited) or 'none'}")
+    sys.stdout.flush()
+    run = lambda *c: subprocess.run([sys.executable, *c], cwd=REPO, check=True)  # noqa: E731
+    if a.final:
+        for i in ("nifty50", "niftysmallcap100"):
+            run("tools/india_index_report.py", "--index", i)
+        run("tools/india_index_report.py", "--index", "nifty500", "--checked-only", "--notes", "local/stage2_notes.md")
+        run("tools/india_site.py")
+    run("tools/reports_index.py")
+    subprocess.run(["git", "add", *folders, "README.md", "reports/README.md", "reports/index.json"]
+                   + (["reports/India-screens"] if a.final else []), cwd=REPO, check=True)
+    run("tools/reports_index.py", "--check")
+    print(f"staged {len(folders)} report folder(s) and the index; review, then commit "
+          f"({len(bad)} invalid result(s) to re-run with `next`)")
 
 
 def cmd_redate(a) -> None:
@@ -502,8 +600,13 @@ def main(argv=None) -> int:
     t.add_argument("name")
     p = sub.add_parser("prompt")
     p.add_argument("name")
-    p.add_argument("symbol", nargs="?")
-    p.add_argument("--all", action="store_true")
+    p.add_argument("symbol")
+    nx = sub.add_parser("next", help="launch lines for the next wave (records launched_at)")
+    nx.add_argument("name")
+    nx.add_argument("-n", type=int, default=LAUNCH_AT_ONCE)
+    cl = sub.add_parser("close", help="after a wave: validate, summarise, refresh the index, git add")
+    cl.add_argument("name")
+    cl.add_argument("--final", action="store_true", help="end of batch: also rebuild index summaries and the site")
     r = sub.add_parser("redate")
     r.add_argument("name")
     r.add_argument("--date", default=None)
@@ -512,9 +615,8 @@ def main(argv=None) -> int:
     gp = sub.add_parser("gate")
     gp.add_argument("name")
     a = ap.parse_args(argv)
-    if a.cmd == "prompt" and not (a.all or a.symbol):
-        ap.error("prompt needs a SYMBOL or --all")
-    {"select": cmd_select, "status": cmd_status, "prompt": cmd_prompt, "redate": cmd_redate, "list": cmd_list, "pack": cmd_pack, "gate": cmd_gate}[a.cmd](a)
+    {"select": cmd_select, "status": cmd_status, "prompt": cmd_prompt, "redate": cmd_redate, "list": cmd_list,
+     "pack": cmd_pack, "gate": cmd_gate, "next": cmd_next, "close": cmd_close}[a.cmd](a)
     return 0
 
 
