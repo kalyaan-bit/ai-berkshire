@@ -10,7 +10,7 @@
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❓ GREY** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return n/a/yr · flat-multiple return 14.0%/yr · price ceiling GREY
 - price test not computable (target_base null: listed 28 Oct 2026, only 38 sessions of PE history, so no own-band median can discipline the exit multiple; eps_reported is reported TTM PAT on the post-IPO 920.9 Cr shares; eps_base_3y = 14%/yr growth (est.))

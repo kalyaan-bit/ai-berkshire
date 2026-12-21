@@ -10,7 +10,7 @@
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❓ GREY** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 15.5%/yr · flat-multiple return 9.4%/yr · price ceiling GREY
 - flat-multiple on underlying EPS 9.4%/yr is lower than on reported 21.1%/yr: the lower is used (one-offs can only make the test harder)

@@ -26,7 +26,6 @@ import checklist_result  # noqa: E402
 
 SITE_NAME = "AIB · India Value Research"
 EXTRA_REPORTS = ["reports/Titan/Titan-checklist-20261220.md"]
-ICON = {"PASS": "✅ Pass", "GREY": "❓ Grey", "FAIL": "❌ Fail"}
 
 CSS = """
 :root{--fg:#111;--mut:#555;--bg:#fafaf7;--card:#fff;--line:#ddd;--acc:#1a4fa0}
@@ -99,19 +98,21 @@ def build(out: Path) -> dict:
             pdf_link = f'<a class="pdf" href="{pdf.name}">Download PDF</a>'
         write(out, str(rel.with_suffix(".html")), page(title, pdf_link + md_to_html(text), depth))
 
+    try:
+        import india_prices
+        import pandas as pd
+        asof = f"{pd.read_parquet(india_prices.store_path(), columns=['date'])['date'].max():%d %b %Y}"
+    except Exception:
+        asof = "the latest store date"
     order = {"PASS": 0, "GREY": 1, "FAIL": 2}
     rows = []
     for r in sorted(results.values(), key=lambda r: (order[r["verdict"]], r["symbol"])):
-        st = r["stars"]
-        entry = f"₹{r['entry_price']:,.0f} · {r['entry_basis']}" if r["entry_price"] else "n/a"
-        pe = f"{r['pe_ttm']:.1f}x {r['pe_basis']}" if r["pe_ttm"] else "n/a"
-        veto = "" if r["veto"] is None else f"{r['veto']['status']}: {html.escape(r['veto']['rule'])}"
+        C, e = checklist_result, html.escape
         link = str(Path(r["report"]).with_suffix(".html"))
-        tb = r["target_base"]
-        tgt = f"₹{r['target_bear']:,.0f} / <b>₹{tb:,.0f}</b> / ₹{r['target_bull']:,.0f}" if tb else "n/a"
-        rows.append(f"<tr><td><a href=\"{link}\">{r['symbol']}</a></td><td>{ICON[r['verdict']]}{' 🔍' if 'audit' in r else ''}</td>"
-                    f"<td>{veto}</td><td>{' '.join(str(st[k]) for k in checklist_result.STAR_KEYS)}</td><td>{pe}</td>"
-                    f"<td>{entry}</td><td>{tgt}</td><td>{html.escape(r['one_line'])}</td></tr>")
+        rows.append(f"<tr><td><a href=\"{link}\">{r['symbol']}</a></td><td>{C.verdict_label(r)}</td>"
+                    f"<td>{e(C.veto_text(r))}</td><td>{C.stars_text(r)}</td><td>{e(C.pe_text(r))}</td>"
+                    f"<td>{e(C.entry_text(r))}</td><td>{e(C.targets_text(r, ('[[b]]', '[[/b]]'))).replace('[[b]]', '<b>').replace('[[/b]]', '</b>')}</td>"
+                    f"<td>{e(r['one_line'])}</td></tr>")
     table = ('<input class="q" id="q" placeholder="Filter: symbol, verdict or word…" oninput="f(this.value)">'
              "<table id=\"t\"><thead><tr><th>Symbol</th><th>Verdict</th><th>Veto</th><th>Stars*</th><th>PE</th>"
              "<th>Entry (est.)</th><th>3-yr target bear / base / bull (est.)</th><th>Why</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
@@ -129,7 +130,7 @@ def build(out: Path) -> dict:
                (latest("nifty50-consolidated"), "Nifty 50: consolidated screen"),
                (latest("niftysmallcap100-consolidated"), "Nifty Smallcap 100: consolidated screen"),
                (latest("nifty500-screen"), "Nifty 500: stage-1 numbers screen (all 500)")]
-    home = (f"<h1>India value research</h1><p class=\"meta\">Buffett/Munger-style checklists on Indian listed companies · prices to 18 Dec 2026</p>"
+    home = (f"<h1>India value research</h1><p class=\"meta\">Buffett/Munger-style checklists on Indian listed companies · prices to {asof}</p>"
             f"<div class=\"cards\"><a class=\"card\" href=\"companies.html\"><b>{len(results)}</b>companies fully checklisted</a>"
             f"<div class=\"card\"><b>{n['PASS']}</b>✅ Pass</div><div class=\"card\"><b>{n['GREY']}</b>❓ Grey zone</div>"
             f"<div class=\"card\"><b>{n['FAIL']}</b>❌ Fail</div></div><h2 id=\"reports\">Index reports</h2><ul>"
@@ -144,7 +145,7 @@ def build(out: Path) -> dict:
              "value-investing checklist (business quality, moat, management, margin of safety) and India-specific red flags.</p>"
              "<p>The method and tools are adapted from the open-source <a href=\"https://github.com/xbtlin/ai-berkshire\">AI Berkshire</a> "
              "project (MIT licence, © 2026 xbtlin). The India data pipeline, screens and reports on this site are separate work.</p>"
-             "<h2>Limits</h2><ul><li>Prices are NSE closes to 18 Dec 2026; fundamentals from company filings, Screener.in and "
+             f"<h2>Limits</h2><ul><li>Prices are NSE closes to {asof}; fundamentals from company filings, Screener.in and "
              "other public sources, cross-checked where possible.</li><li>Estimates are marked (est.). Star ratings are not "
              "calibrated across companies.</li><li>Nothing here is investment advice.</li></ul>")
     write(out, "about.html", page("About", about, 0))

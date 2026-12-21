@@ -10,7 +10,7 @@
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❓ GREY** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 8.9%/yr · flat-multiple return 12.7%/yr · price ceiling GREY
 - base-case return 8.9%/yr: 8% to <12% caps at GREY

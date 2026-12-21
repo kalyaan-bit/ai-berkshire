@@ -303,6 +303,10 @@ def _num(x, nd=3):
     return None if x is None or pd.isna(x) else round(float(x), nd)
 
 
+SELECTION_RULE = ("numbers-screen verdict Pass or Review, not checklisted in the last 180 days, then the price gate "
+                  "(companies whose generous 3-year return is below 5%/yr wait for a 15% price fall)")
+
+
 def select(screen: pd.DataFrame, members: set, verdicts=("PASS", "REVIEW"), results: dict | None = None,
            add=(), stale_days: int = 180, today: date | None = None) -> list[dict]:
     """Companies for a batch, largest market cap first. screen: a numbers-screen CSV (india_screen.py)."""

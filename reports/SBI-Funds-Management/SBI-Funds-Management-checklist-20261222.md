@@ -10,7 +10,7 @@
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❌ FAIL** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❌ Fail** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 7.2%/yr · flat-multiple return 11.0%/yr · price ceiling FAIL
 - base-case return 7.2%/yr < 8%

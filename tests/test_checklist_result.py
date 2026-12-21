@@ -263,7 +263,7 @@ class TestSchema2(Base):
         again, missing = C.render_report(text, self.v2)
         self.assertEqual((again, missing), (text, []))
         self.assertIn("## Gate 1\nprose", text)
-        self.assertIn("**Verdict: ✅ PASS**", text)
+        self.assertIn("**Verdict: ✅ Pass**", text)
         self.assertIn("not verified", C.render_block("redflags", dict(self.v2, facts=dict(self.v2["facts"], auditor=None))))
 
     def test_facts_shape_checked(self):
@@ -379,3 +379,23 @@ class TestSchema3(Base):
             d["facts"].pop(k)
         self.assertTrue(any("unknown keys" in x for x in self.p(self.d | {"schema": 2})))
         self.assertFalse(any("exit" in x for x in self.p(d)))
+
+
+class TestDisplay(unittest.TestCase):
+    """One way to show a result (index summary, site, report blocks)."""
+
+    def test_helpers(self):
+        d = dict(C.EXAMPLE_V1, veto=dict(rule="Auditor opinion", status="contested", detail="x"))
+        self.assertEqual(C.verdict_label(d), "✅ Pass 🔍")
+        self.assertEqual(C.pe_text(d), "9.1x normalised")
+        self.assertEqual(C.entry_text(d), "₹868 · price-only")
+        self.assertEqual((C.veto_text(d), C.veto_text(d, detail=True)), ("contested: Auditor opinion", "contested: Auditor opinion (x)"))
+        self.assertEqual(C.targets_text(d), "₹648 / **₹1,219** / ₹1,726")
+        self.assertEqual(C.moves_text(d, 1000.0), "+22% · -35%")
+        self.assertEqual(C.stars_text(d), "4 4 3 3 4")
+
+    def test_missing_values(self):
+        d = dict(C.EXAMPLE_V1, pe_ttm=None, entry_price=None, target_bear=None, target_base=None, target_bull=None)
+        d.pop("audit")
+        self.assertEqual([C.verdict_label(d), C.pe_text(d), C.entry_text(d), C.targets_text(d), C.moves_text(d, 10.0)],
+                         ["✅ Pass", "n/a", "n/a", "n/a", "n/a"])

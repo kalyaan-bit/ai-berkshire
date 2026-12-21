@@ -5,7 +5,7 @@ Data cut-off: 22 Dec 2026 (NSE close 21 Dec 2026). Latest filed results: Q2 FY27
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❌ FAIL** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❌ Fail** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 5.3%/yr · flat-multiple return 12.2%/yr · price ceiling FAIL
 - base-case return 5.3%/yr < 8%

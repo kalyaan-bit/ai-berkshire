@@ -233,7 +233,46 @@ def compute_verdict(facts: dict, target_base) -> dict:
 
 
 RENDER_BLOCKS = ("verdict", "price", "redflags", "stars")
-ICON = {"PASS": "✅ PASS", "GREY": "❓ GREY", "FAIL": "❌ FAIL"}
+LABEL = {"PASS": "✅ Pass", "GREY": "❓ Grey", "FAIL": "❌ Fail"}   # the one verdict label (reports, index summary, site)
+
+
+# ---------------------------------------------------------------- display: plain text, callers escape for HTML
+
+def verdict_label(d: dict) -> str:
+    return LABEL[d["verdict"]] + (" 🔍" if "audit" in d else "")
+
+
+def pe_text(d: dict) -> str:
+    return f"{d['pe_ttm']:.1f}x {d['pe_basis']}" if d.get("pe_ttm") else "n/a"
+
+
+def entry_text(d: dict) -> str:
+    return f"₹{d['entry_price']:,.0f} · {d['entry_basis']}" if d.get("entry_price") else "n/a"
+
+
+def veto_text(d: dict, detail: bool = False) -> str:
+    v = d.get("veto")
+    if v is None:
+        return "none"
+    return f"{v['status']}: {v['rule']}" + (f" ({v['detail']})" if detail else "")
+
+
+def targets_text(d: dict, bold: tuple[str, str] = ("**", "**")) -> str:
+    if d.get("target_base") is None:
+        return "n/a"
+    return f"₹{d['target_bear']:,.0f} / {bold[0]}₹{d['target_base']:,.0f}{bold[1]} / ₹{d['target_bull']:,.0f}"
+
+
+def moves_text(d: dict, price: float | None) -> str:
+    """Move from today's price to the base and bear targets."""
+    if not price or d.get("target_base") is None:
+        return "n/a"
+    return f"{d['target_base'] / price - 1:+.0%} · {d['target_bear'] / price - 1:+.0%}"
+
+
+def stars_text(d: dict) -> str:
+    st = d.get("stars") or {}
+    return " ".join(str(st.get(k, "?")) for k in STAR_KEYS)
 _BLOCK_RE = re.compile(r"<!-- render:(\w+) -->.*?<!-- /render -->", re.S)
 
 
@@ -245,7 +284,7 @@ def render_block(name: str, d: dict) -> str:
     """The markdown for one generated report block of a schema-2 result."""
     f, c = d.get("facts") or {}, d.get("computed") or {}
     if name == "verdict":
-        L = [f"**Verdict: {ICON[d['verdict']]}** (computed by `tools/checklist_result.py` from the recorded facts)", "",
+        L = [f"**Verdict: {LABEL[d['verdict']]}** (computed by `tools/checklist_result.py` from the recorded facts)", "",
              f"- Base-case return {_pct(c.get('base_return'))}/yr · flat-multiple return {_pct(c.get('flat_return'))}/yr · "
              f"price ceiling {c.get('ceiling')}"]
         L += [f"- {r}" for r in c.get("reasons", [])]

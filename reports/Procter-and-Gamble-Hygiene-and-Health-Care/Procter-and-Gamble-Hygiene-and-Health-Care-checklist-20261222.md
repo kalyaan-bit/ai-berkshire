@@ -5,7 +5,7 @@ Data cut-off: 22 Dec 2026 (NSE close 21 Dec 2026). Latest filed: FY26 audited re
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❓ GREY** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 11.1%/yr · flat-multiple return 8.4%/yr · price ceiling GREY
 - base-case return 11.1%/yr: 8% to <12% caps at GREY
