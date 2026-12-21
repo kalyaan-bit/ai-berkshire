@@ -51,7 +51,10 @@ def main(argv=None) -> int:
     screen = Path(a.screen) if a.screen else shots[-1]
     t = pd.read_csv(screen).set_index("symbol")
     members = india_data.load_index(a.index, refresh=False)
-    res, rejects = checklist_result.load_dir(REPO / "local" / "stage2_results", repo=REPO)
+    loaded = checklist_result.load_dir(REPO / "local" / "stage2_results", repo=REPO)
+    res, rejects = loaded.results, loaded.rejects
+    if loaded.summary():
+        print(loaded.summary(), file=sys.stderr)
     prices = india_prices.load_prices(res)                               # one read of the price store
     title = TITLES.get(a.index, a.index)
     rows = []

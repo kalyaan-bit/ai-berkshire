@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Checklist result module: tests through its interface (validate, load_dir) with synthetic results."""
 import copy
+import io
+from contextlib import redirect_stdout
 import json
 import os
 import sys
@@ -25,7 +27,7 @@ class Base(unittest.TestCase):
         self.tmp.cleanup()
 
     def check(self, d, filename="XYZ.json"):
-        return C.validate(d, filename=filename, repo=self.repo)
+        return C.validate(d, history_days=3000, filename=filename, repo=self.repo)
 
 
 class TestValidate(Base):
@@ -33,11 +35,9 @@ class TestValidate(Base):
         self.assertEqual(self.check(self.good), [])
 
     def test_examples_are_valid_in_the_real_repo(self):
-        # the real Can Fin report is schema 1 (no generated blocks): only that is wrong with the v2 example there
-        self.assertEqual(C.validate(C.EXAMPLE_V1, filename="CANFINHOME.json"), [])
-        probs = C.validate(C.EXAMPLE, filename="CANFINHOME.json")
-        self.assertEqual(len(probs), 1)
-        self.assertIn("report lacks generated blocks", probs[0])
+        self.assertEqual(C.validate(C.EXAMPLE_V1, history_days=3000, filename="CANFINHOME.json"), [])
+        self.assertEqual(C.validate(C.EXAMPLE, history_days=1800, filename="METROBRAND.json"), [])
+        self.assertEqual((C.EXAMPLE["track"], C.EXAMPLE["verdict"]), ("standard", "GREY"))
 
     def test_missing_field_is_reported(self):
         d = dict(self.good)
@@ -87,7 +87,7 @@ class TestValidate(Base):
         self.assertTrue(any("audit.outcome" in p for p in self.check(d)))
 
     def test_non_object_never_raises(self):
-        self.assertEqual(C.validate([1, 2]), ["result is not a JSON object"])
+        self.assertEqual(C.validate([1, 2], history_days=None), ["result is not a JSON object"])
 
 
 class TestTargets(Base):
@@ -112,7 +112,7 @@ class TestLoadDir(Base):
         (folder / "XYZ.json").write_text(json.dumps(self.good))
         (folder / "BAD.json").write_text(json.dumps(dict(self.good, symbol="BAD", verdict="MAYBE")))
         (folder / "BROKEN.json").write_text("{not json")
-        results, rejects = C.load_dir(folder, repo=self.repo)
+        results, rejects, _ = C.load_dir(folder, repo=self.repo, history={})
         self.assertEqual(list(results), ["XYZ"])
         reasons = dict(rejects)
         self.assertEqual(set(reasons), {"BAD.json", "BROKEN.json"})
@@ -219,10 +219,16 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual((r["verdict"], r["veto"]["status"]), ("GREY", "contested"))
 
     def test_stars_have_no_effect(self):
-        d = copy.deepcopy(C.EXAMPLE)
+        d = copy.deepcopy(LENDER)
         d["stars"] = dict.fromkeys(C.STAR_KEYS, 1)
         self.assertEqual(C.apply_verdict(d)["verdict"], "PASS")
 
+
+# The schema-3 lender used by the numeric tests: price 740, yield 2%, EPS 86 -> 117, exit 11x, band 13.4x -> 1287.
+LENDER = C.apply_verdict(dict(
+    {k: v for k, v in C.EXAMPLE_V1.items() if k not in ("verdict", "veto", "audit")},
+    schema=3, track="financial", verdict=None, veto=None, computed=None,
+    facts=dict(C.EXAMPLE_FACTS, exit_pe=11.0, pe_band=dict(median=13.4, source="screener-10y", years=10), listing=None)))
 
 MARKERS = "".join(f"<!-- render:{b} --><!-- /render -->\n" for b in C.RENDER_BLOCKS)
 
@@ -230,7 +236,7 @@ MARKERS = "".join(f"<!-- render:{b} --><!-- /render -->\n" for b in C.RENDER_BLO
 class TestSchema2(Base):
     def setUp(self):
         super().setUp()
-        self.v2 = copy.deepcopy(C.EXAMPLE)
+        self.v2 = copy.deepcopy(LENDER)
         self.v2.update(symbol="XYZ", report="reports/X/X-v2-checklist-20261222.md")
         self.write_report(self.v2)
 
@@ -250,9 +256,17 @@ class TestSchema2(Base):
         d["facts"]["price"] = 1100.0
         self.assertTrue(any("does not match the facts" in p for p in self.check(d)))
         d = C.apply_verdict(d)
-        self.assertTrue(any("blocks are out of date" in p for p in self.check(d)))   # report still says the old verdict
+        self.assertEqual(self.check(d), [])                                     # valid: only the report's wording lags
+        self.assertIn("report's generated blocks out of date", C.stale(d, self.repo))
         self.write_report(d)
+        self.assertEqual(C.stale(d, self.repo), [])
+
+    def test_reason_wording_is_stale_not_invalid(self):
+        d = copy.deepcopy(self.v2)
+        d["computed"]["reasons"] = ["old wording"]
+        d["veto"] = d["veto"]
         self.assertEqual(self.check(d), [])
+        self.assertIn("reasons / veto wording out of date", C.stale(d, self.repo))
 
     def test_report_without_markers_rejected(self):
         (self.repo / self.v2["report"]).write_text("# X\nall prose\n")
@@ -305,11 +319,8 @@ class TestSchema2(Base):
         f = self.repo / "XYZ.json"
         f.write_text(json.dumps(dict(self.v2, verdict=None, veto=None, computed=None)))
         self.assertEqual(C.main(["verdict", str(f), "--write"]), 0)
-        self.assertEqual(C.validate(json.loads(f.read_text()), filename=f.name, repo=self.repo), [])
+        self.assertEqual(C.validate(json.loads(f.read_text()), history_days=3000, filename=f.name, repo=self.repo), [])
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestSchema3(Base):
@@ -317,7 +328,7 @@ class TestSchema3(Base):
 
     def setUp(self):
         super().setUp()
-        self.d = copy.deepcopy(C.EXAMPLE)                      # exit 11x, band median 13.4x, EPS 117 -> 1287
+        self.d = copy.deepcopy(LENDER)                      # exit 11x, band median 13.4x, EPS 117 -> 1287
         self.d.update(symbol="XYZ", report="reports/X/X-v3-checklist-20261222.md")
         TestSchema2.write_report(self, self.d)
 
@@ -399,3 +410,74 @@ class TestDisplay(unittest.TestCase):
         d.pop("audit")
         self.assertEqual([C.verdict_label(d), C.pe_text(d), C.entry_text(d), C.targets_text(d), C.moves_text(d, 10.0)],
                          ["✅ Pass", "n/a", "n/a", "n/a", "n/a"])
+
+
+
+class TestTrack(Base):
+    """Schema 3 names its screen track; on the standard track an unverified OCF/PAT caps a PASS (22 Dec 2026)."""
+
+    def pass_facts(self, **kw):
+        return dict(C.EXAMPLE_FACTS, receivables=dict(outgrow_revenue=False, ocf_pat_5y=1.2, detail="x"), **kw)
+
+    def test_standard_track_needs_cash_conversion_for_pass(self):
+        self.assertEqual(C.compute_verdict(self.pass_facts(), 1287.0, "standard")["verdict"], "PASS")
+        for r in (None, dict(outgrow_revenue=False, ocf_pat_5y=None, detail="x")):
+            got = C.compute_verdict(dict(C.EXAMPLE_FACTS, receivables=r), 1287.0, "standard")
+            self.assertEqual(got["verdict"], "GREY")
+            self.assertTrue(any("cash conversion" in x for x in got["computed"]["reasons"]))
+
+    def test_financial_track_ignores_ocf_pat(self):
+        low = dict(C.EXAMPLE_FACTS, receivables=dict(outgrow_revenue=False, ocf_pat_5y=0.2, detail="loan growth"))
+        self.assertEqual(C.compute_verdict(low, 1287.0, "financial")["verdict"], "PASS")
+        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS), 1287.0, "financial")["verdict"], "PASS")
+        self.assertEqual(C.compute_verdict(low, 1287.0, "standard")["verdict"], "FAIL")
+
+    def test_schema3_requires_track(self):
+        d = copy.deepcopy(LENDER)
+        del d["track"]
+        self.assertTrue(any("track" in p for p in C.validate(d, history_days=3000, filename="CANFINHOME.json")))
+
+    def test_schema2_unchanged_without_track(self):
+        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS), 1287.0)["verdict"], "PASS")
+
+
+class TestLoadAndRecompute(Base):
+    def setUp(self):
+        super().setUp()
+        self.dir = self.repo / "results"
+        self.dir.mkdir()
+        d = copy.deepcopy(LENDER)
+        d.update(symbol="XYZ", report="reports/X/X-v3-checklist-20261222.md")
+        TestSchema2.write_report(self, d)
+        self.d = d
+
+    def put(self, d):
+        (self.dir / "XYZ.json").write_text(json.dumps(d))
+
+    def test_load_dir_reports_stale_and_rejects(self):
+        d = copy.deepcopy(self.d)
+        d["computed"]["reasons"] = ["old"]
+        self.put(d)
+        (self.dir / "BAD.json").write_text("{")
+        got = C.load_dir(self.dir, repo=self.repo, history={})
+        self.assertEqual((list(got.results), len(got.rejects), len(got.stale)), (["XYZ"], 1, 1))
+        self.assertIn("1 result(s) rejected", got.summary())
+
+    def test_recompute_dry_run_then_write(self):
+        d = copy.deepcopy(self.d)
+        d["facts"]["price"] = 1500.0                      # base return now below 8%: verdict must change to FAIL
+        self.put(d)
+        with redirect_stdout(io.StringIO()) as out:
+            C.recompute(self.dir, write=False, repo=self.repo)
+        self.assertIn("XYZ: PASS -> FAIL", out.getvalue())
+        self.assertEqual(json.loads((self.dir / "XYZ.json").read_text())["verdict"], "PASS")
+        with redirect_stdout(io.StringIO()):
+            C.recompute(self.dir, write=True, repo=self.repo)
+        new = json.loads((self.dir / "XYZ.json").read_text())
+        self.assertEqual(new["verdict"], "FAIL")
+        self.assertEqual(C.validate(new, history_days=3000, filename="XYZ.json", repo=self.repo), [])
+        self.assertEqual(C.stale(new, self.repo), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -76,7 +76,10 @@ def write(out: Path, rel: str, text: str) -> None:
 
 
 def build(out: Path) -> dict:
-    results, rejects = checklist_result.load_dir(REPO / "local" / "stage2_results", repo=REPO)
+    loaded = checklist_result.load_dir(REPO / "local" / "stage2_results", repo=REPO)
+    results, rejects = loaded.results, loaded.rejects
+    if loaded.summary():
+        print(loaded.summary(), file=sys.stderr)
     sources = sorted({*(REPO / "reports" / "India-screens").glob("*.md"),
                       *(REPO / r["report"] for r in results.values()), *(REPO / p for p in EXTRA_REPORTS)})
     if out.exists():

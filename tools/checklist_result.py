@@ -9,9 +9,11 @@ Single source of truth for the stage-2 contract between research agents and the 
     python3 tools/checklist_result.py render FILE             # refresh the report's generated blocks from the result
     python3 tools/checklist_result.py validate FILE [FILE...]  # exit 1 and list problems if any file is invalid
 
+    python3 tools/checklist_result.py recompute [--write]    # after a ruling or wording change: every schema-2/3 result
+
 Library use:
-    results, rejects = load_dir(Path("local/stage2_results"))   # {symbol: dict}, [(filename, [problems])]
-    problems = validate(data, filename="BLS.json")              # [] when valid
+    loaded = load_dir(Path("local/stage2_results"))   # .results {symbol: dict}, .rejects, .stale [(file, [msgs])]
+    problems = validate(data, history_days=1800, filename="BLS.json")   # [] when valid; stale() for wording drift
 
 Invariants (enforced by validate):
 - verdict is PASS, GREY or FAIL; a FIRED veto forces FAIL; a CONTESTED veto allows GREY (never PASS).
@@ -34,6 +36,12 @@ years} and, for listings under 2 years of trading, listing {ipo_pe, peer_median_
 rising_quarters. target_base is computed (exit_pe x eps_base_3y), and validate rejects an exit PE above its cap
 (the band median, or for a recent listing the lower of the IPO PE and the listed-peer median: exit_cap()).
 The code also fires the cash-conversion veto (5-yr OCF/PAT < 0.5) and the contested rising-pledge veto itself.
+A schema-3 result names its screen track (standard | financial, copied from the batch): on the standard track a missing
+5-yr OCF/PAT caps a PASS at GREY; on the financial track OCF/PAT plays no part (22 Dec 2026).
+
+Invalid vs stale: a result is invalid when its facts are malformed or its stored verdict, veto (rule and status),
+target or computed figures differ from a fresh computation. It is stale (still valid and loaded) when only wording
+differs: the computed reasons, the veto detail or the report's generated blocks. `recompute --write` fixes both.
 
 Results without "schema" are schema 1 (legacy): verdict and veto as the agent recorded them, checked as before.
 """
@@ -44,6 +52,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from typing import NamedTuple
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -66,7 +75,9 @@ RECENT_LISTING_DAYS = 730  # under 2 years of trading: exit PE capped by the lis
 TARGET_TOLERANCE = 0.01    # schema 3: target_base must equal exit_pe x eps_base_3y within 1%
 RECEIVABLES_OCF_PAT = 1.0  # receivables outgrowing revenue: contested at 5-yr OCF/PAT >= 1.0x, fired below (21 Dec 2026)
 RETURN_DP = 3              # returns compared at 0.1 percentage point, as reports print them (22 Dec 2026)
-# A PASS needs encumbrance and auditor verified (non-null); null caps it at GREY (22 Dec 2026).
+# A PASS needs encumbrance and auditor verified (non-null); null caps it at GREY (22 Dec 2026). On the standard track
+# 5-yr OCF/PAT must be verified too; on the financial track it is ignored (22 Dec 2026).
+TRACKS = ("standard", "financial")
 
 SECURES = ("promoter_borrowing", "company_funding", "no_loan")
 AUDITOR_FINDINGS = ("clean", "annual_qualified", "resignation", "quarterly_only", "comparatives_only")
@@ -87,6 +98,7 @@ FIELDS = ("symbol", "verdict", "veto", "stars", "pe_ttm", "pe_basis", "pe_note",
           "entry_note") + TARGETS + ("one_line", "report", "data_issues")
 OPTIONAL = ("audit",)
 V2_FIELDS = ("schema", "facts", "computed")
+V3_FIELDS = V2_FIELDS + ("track",)
 
 EXAMPLE_V1 = {
     "symbol": "CANFINHOME",
@@ -124,6 +136,57 @@ EXAMPLE_FACTS = {
 }
 
 
+# ---------------------------------------------------------------- the agent-facing field docs (one source)
+# Each schema-3 field an agent records, in the order agents should fill them. `stage2.py pack` writes these lines
+# into the pack in place of the brief's `<!-- generated:facts -->` marker, so the docs cannot drift from the code.
+def facts_doc() -> list[str]:
+    """Markdown bullets describing every field an agent records, with the allowed values taken from the code."""
+    q = lambda xs: " | ".join(f"`{x}`" for x in xs)  # noqa: E731
+    return [
+        f"- `track` (top level, beside `facts`): {q(TRACKS)}, copied from your task prompt (`stage2.py status` rejects "
+        "a mismatch). Standard: a null `receivables` or `ocf_pat_5y` caps a PASS at GREY (cash conversion not "
+        "verified). Financial (lenders, insurers): OCF/PAT plays no part; record `receivables` null.",
+        "- `price`: today's close used in the report. `dividend_yield`: **regular** dividends only, as a fraction "
+        "(0.012 = 1.2%); mention specials in the report but leave them out. `eps_reported`: trailing EPS **as reported** "
+        "(no one-offs removed; may be ≤0). Optional `eps_underlying`: trailing EPS without one-offs (est.), when they are "
+        "material; the code then uses the **lower** flat-multiple return of the two (22 Dec 2026). `eps_base_3y`: your "
+        "base-case EPS three years out.",
+        f"- `exit_pe`: the base case's exit PE. The code sets `target_base` (top level) = exit_pe × eps_base_3y when you "
+        f"run `verdict --write` (within {TARGET_TOLERANCE:.0%}); use that figure in the scenario table. Base-case return = "
+        f"(target_base / price)^(1/{HORIZON_YEARS}) − 1 + yield; flat-multiple return = (eps_base_3y / "
+        f"eps_reported)^(1/{HORIZON_YEARS}) − 1 + yield.",
+        f"- `pe_band`: {{`median`, `source`: {q(PE_BAND_SOURCES)}, `years`: int}}. `screener-10y` = you ran "
+        "`india_data.py pe-band` with Screener's EPS; `sheet-4y` = the numbers sheet's band. `validate` rejects an "
+        "`exit_pe` above the median: lower the exit multiple, never edit the median.",
+        f"- `listing`: null for seasoned companies; under {RECENT_LISTING_DAYS} days of trading, {{`ipo_pe`, "
+        "`peer_median_pe` (at least one a number), `peers`: [{`name`, `pe`}]}: `exit_pe` is then capped at the lower "
+        "of the two, and `validate` decides \"recent\" itself from the price history.",
+        f"- `encumbrance`: null (not verified; caps a PASS at GREY), or {{`pct_promoter` (% of promoter shares pledged "
+        f"or under a non-disposal undertaking), `secures`: {q(SECURES)}, `detail`, `rising_quarters` (consecutive latest "
+        f"quarters the pledged % has risen; 0 if not)}}. Record it even when ≤{ENCUMBRANCE_LINE:g}%. Over "
+        f"{ENCUMBRANCE_LINE:g}%: fired when it secures `promoter_borrowing`, else contested. Rising "
+        f"{PLEDGE_RISING_QUARTERS}+ quarters at or under {ENCUMBRANCE_LINE:g}%: contested. `promoter_borrowing` = pledges "
+        "and NDUs securing the promoter group's or sponsor's own loans (e.g. Affle 3i, Sagility); `company_funding` = "
+        "covenants on the company's own refinance (e.g. NHB NDUs at Aadhar, Home First); `no_loan` = contractual "
+        "lock-ins, retention agreements (e.g. 360 ONE).",
+        f"- `receivables`: null, or {{`outgrow_revenue` (current trend: receivables or receivable days growing faster "
+        f"than revenue), `ocf_pat_5y` (5-yr cumulative OCF / PAT; null if unknown, and on the financial track), "
+        f"`detail`}}. Below {CASH_CONVERSION_LINE:g} the code fires the cash-conversion veto (standard track). Receivables "
+        f"outgrowing revenue: contested at OCF/PAT ≥ {RECEIVABLES_OCF_PAT:g}x, fired below.",
+        f"- `auditor`: null (not verified; caps a PASS at GREY), or {{`finding`: {q(AUDITOR_FINDINGS)}, `detail`}}. "
+        "`annual_qualified` (qualified/adverse annual opinion) and `resignation` (mid-term) fire the veto; "
+        "`quarterly_only` (Reg 33 / limited-review qualification, annual clean) and `comparatives_only` (an annual "
+        "qualification that only carries an earlier year's point into the comparatives) are contested.",
+        f"- `other_vetoes`: every other veto that applies, as {{`rule`, `detail`, `status`: {q(VETO_STATUS)}}} (e.g. "
+        "related-party loans, open enforcement). The cash-conversion, rising-pledge, encumbrance, receivables and "
+        "auditor vetoes are computed: leave them out.",
+        "- `downgrade`: null, or {`to`: `GREY` | `FAIL`, `reason`} when weak business, moat or management gates warrant "
+        "a lower verdict than price and vetoes allow. It can only lower. Stars never change the verdict.",
+        "- `price_note`: \"\" normally; when any of price, dividend_yield, eps_reported or eps_base_3y is null "
+        "(recent listing, loss or trough earnings), say why. Missing data gives GREY, never PASS or FAIL.",
+    ]
+
+
 def _num(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0
 
@@ -140,8 +203,9 @@ def _ret(end, start, yld) -> float | None:
     return round((end / start) ** (1 / HORIZON_YEARS) - 1 + yld, RETURN_DP)
 
 
-def _vetoes(f: dict) -> list[dict]:
-    """Veto findings ({rule, detail, status}) from the facts; rulings decide fired vs contested."""
+def _vetoes(f: dict, track: str | None = None) -> list[dict]:
+    """Veto findings ({rule, detail, status}) from the facts; rulings decide fired vs contested. The cash-conversion
+    veto does not apply on the financial track."""
     out = []
     e = f.get("encumbrance")
     if e and isinstance(e.get("pct_promoter"), (int, float)) and e["pct_promoter"] > ENCUMBRANCE_LINE:
@@ -154,7 +218,8 @@ def _vetoes(f: dict) -> list[dict]:
                         detail=f"pledged share rising {e['rising_quarters']} consecutive quarters to {e['pct_promoter']:g}%"))
     r = f.get("receivables")
     ocf5 = (r or {}).get("ocf_pat_5y")
-    if isinstance(ocf5, (int, float)) and not isinstance(ocf5, bool) and round(ocf5, 2) < CASH_CONVERSION_LINE:
+    if track != "financial" and isinstance(ocf5, (int, float)) and not isinstance(ocf5, bool) \
+            and round(ocf5, 2) < CASH_CONVERSION_LINE:
         out.append(dict(rule=RULE_CASH, status="fired", detail=f"5-yr OCF/PAT {ocf5:.2f}x"))
     if r and r.get("outgrow_revenue") is True:
         ocf = r.get("ocf_pat_5y")
@@ -170,12 +235,12 @@ def _vetoes(f: dict) -> list[dict]:
     return out
 
 
-def compute_verdict(facts: dict, target_base) -> dict:
+def compute_verdict(facts: dict, target_base, track: str | None = None) -> dict:
     """The verdict from Checklist facts: {verdict, veto, computed}. Rules, in order:
     1. a fired veto => FAIL;
     2. price ceiling from the base-case return: not computable => GREY, < FAIL_BELOW => FAIL, < PASS_FROM => GREY,
        else PASS; a PASS whose flat-multiple return is not computable or < FLAT_PASS_FROM, or whose encumbrance or
-       auditor fact is null (not verified), is capped at GREY;
+       auditor fact is null (not verified), or on the standard track whose 5-yr OCF/PAT is null, is capped at GREY;
     3. a contested veto caps at GREY; 4. the agent's downgrade (never an upgrade) lowers it further.
     Returns are rounded to 0.1 percentage point before comparing. Stars play no part."""
     f = facts or {}
@@ -209,11 +274,13 @@ def compute_verdict(facts: dict, target_base) -> dict:
         else:
             reasons.append(f"flat-multiple return {flat:.1%}/yr >= {FLAT_PASS_FROM:.0%}")
     unverified = [k for k in ("encumbrance", "auditor") if f.get(k) is None]
+    if track == "standard" and (f.get("receivables") or {}).get("ocf_pat_5y") is None:
+        unverified.append("cash conversion (receivables.ocf_pat_5y)")
     if ceiling == "PASS" and unverified:
         ceiling = "GREY"
         reasons.append(f"not verified: {', '.join(unverified)}: PASS capped at GREY")
     v = ceiling
-    vetoes = _vetoes(f)
+    vetoes = _vetoes(f, track)
     fired = [x for x in vetoes if x["status"] == "fired"]
     contested = [x for x in vetoes if x["status"] == "contested"]
     for x in fired:
@@ -468,20 +535,22 @@ def apply_verdict(d: dict) -> dict:
     out = dict(d)
     if d.get("schema") == 3 and target_from_facts(d.get("facts") or {}) is not None:
         out["target_base"] = target_from_facts(d["facts"])
-    out.update(compute_verdict(out.get("facts") or {}, out.get("target_base")))
+    out.update(compute_verdict(out.get("facts") or {}, out.get("target_base"), out.get("track")))
     return out
 
 
-def validate(d: object, filename: str | None = None, repo: Path = REPO, history_days: int | None = None) -> list[str]:
-    """Return every problem with one result (empty list = valid). Never raises on bad data. history_days (trading
-    history of the symbol; the CLI reads it from the price store) decides whether the recent-listing exit cap applies."""
+def validate(d: object, *, history_days: int | None, filename: str | None = None, repo: Path = REPO) -> list[str]:
+    """Return every problem that makes one result invalid (empty list = valid). Never raises on bad data.
+    history_days: days of trading history of the symbol (trading_days(); None when the price store has none). It is
+    required so that every caller judges the recent-listing exit cap the same way. Wording drift is not a problem
+    here: see stale()."""
     if not isinstance(d, dict):
         return ["result is not a JSON object"]
     p: list[str] = []
     v2 = "schema" in d
     if v2 and d["schema"] not in SCHEMAS:
         return [f"schema must be 2 or 3 (or absent for a legacy result), got {d['schema']!r}"]
-    required = FIELDS + (V2_FIELDS if v2 else ())
+    required = FIELDS + ((V3_FIELDS if d["schema"] == 3 else V2_FIELDS) if v2 else ())
     missing = [k for k in required if k not in d]
     if missing:
         p.append(f"missing fields: {', '.join(missing)}")
@@ -563,32 +632,69 @@ def validate(d: object, filename: str | None = None, repo: Path = REPO, history_
             if a["outcome"] not in AUDIT_OUTCOME:
                 p.append(f"audit.outcome must be one of {AUDIT_OUTCOME}")
 
+    if v2 and d["schema"] == 3 and d.get("track") not in TRACKS:
+        p.append(f"track must be one of {TRACKS} (the batch's screen track), got {d.get('track')!r}")
     if v2 and "facts" in d:
         fp = _facts_problems(d["facts"], d["schema"])
         if not fp and d["schema"] == 3:
             fp = exit_check(d, history_days)
         p += fp
         if not fp:
-            want = compute_verdict(d["facts"], d.get("target_base"))
-            for k in ("verdict", "veto", "computed"):
-                if d.get(k) != want[k]:
-                    p.append(f"{k} does not match the facts (computed: {json.dumps(want[k], ensure_ascii=False)}); "
-                             "run `python3 tools/checklist_result.py verdict FILE --write`")
+            want = compute_verdict(d["facts"], d.get("target_base"), d.get("track"))
+            fix = "run `python3 tools/checklist_result.py verdict FILE --write`"
+            if d.get("verdict") != want["verdict"]:
+                p.append(f"verdict does not match the facts (computed: {want['verdict']}); {fix}")
+            if _veto_key(d.get("veto")) != _veto_key(want["veto"]):
+                p.append(f"veto does not match the facts (computed: {json.dumps(want['veto'], ensure_ascii=False)}); {fix}")
+            c = d.get("computed") if isinstance(d.get("computed"), dict) else {}
+            if any(c.get(k) != want["computed"][k] for k in ("base_return", "flat_return", "ceiling")):
+                p.append(f"computed does not match the facts (computed: {json.dumps(want['computed'], ensure_ascii=False)}); {fix}")
             if not p and isinstance(rep, str) and (repo / rep).is_file():
-                text = (repo / rep).read_text(encoding="utf-8")
-                new, missing = render_report(text, d)
+                _, missing = render_report((repo / rep).read_text(encoding="utf-8"), d)
                 if missing:
                     p.append(f"report lacks generated blocks: {', '.join(missing)} (add <!-- render:NAME --><!-- /render -->)")
-                elif new != text:
-                    p.append("report's generated blocks are out of date: run `python3 tools/checklist_result.py render FILE`")
     return p
 
 
-EXAMPLE = apply_verdict(dict(
-    {k: v for k, v in EXAMPLE_V1.items() if k not in ("verdict", "veto", "audit")},
-    schema=3, verdict=None, veto=None, facts=dict(EXAMPLE_FACTS, exit_pe=11.0, pe_band=dict(median=13.4, source="screener-10y", years=10),
-                                                  listing=None), computed=None,
-    one_line="(illustrative schema-3 example) ~20% ROE home lender; risks: SMA pool, slower growth, two branch frauds."))
+def _veto_key(v) -> tuple | None:
+    return (v.get("rule"), v.get("status")) if isinstance(v, dict) else v
+
+
+def stale(d: dict, repo: Path = REPO) -> list[str]:
+    """Wording drift in a valid schema-2/3 result: stored reasons or veto detail, or the report's generated blocks,
+    differ from a fresh computation and render. Not a reason to reject the result; `recompute --write` fixes it."""
+    if d.get("schema") not in SCHEMAS:
+        return []
+    out = []
+    want = compute_verdict(d.get("facts") or {}, d.get("target_base"), d.get("track"))
+    if (d.get("computed") or {}).get("reasons") != want["computed"]["reasons"] or d.get("veto") != want["veto"]:
+        out.append("reasons / veto wording out of date")
+    rp = repo / d.get("report", "")
+    if rp.is_file():
+        text = rp.read_text(encoding="utf-8")
+        if render_report(text, dict(d, **want))[0] != text:
+            out.append("report's generated blocks out of date")
+    return out
+
+
+EXAMPLE = apply_verdict(dict(   # a standard-track company (lenders and insurers: track financial, receivables null)
+    symbol="METROBRAND", schema=3, track="standard", verdict=None, veto=None, computed=None,
+    stars=dict(competence=4, business=4, moat=3, management=4, safety=2),
+    pe_ttm=55.4, pe_basis="reported", pe_note="TTM EPS ₹15.21 (Screener, to Q2 FY27); 3rd pct of FY22-26 own band",
+    entry_price=760, entry_basis="price-only",
+    entry_note="price for 12%/yr in the base case (12% EPS growth, 50x exit), est.",
+    target_bear=616, target_base=None, target_bull=1583,
+    one_line="(illustrative schema-3 example) debt-free, 22%-ROE footwear retailer at 55x TTM; profit growth ~5%/yr.",
+    report="reports/Metro-Brands/Metro-Brands-checklist-20261222.md",
+    data_issues=["consolidated auditor's report not read"],
+    facts=dict(price=842.7, dividend_yield=0.0072, eps_reported=15.21, eps_base_3y=21.37, price_note="",
+               encumbrance=dict(pct_promoter=0.0, secures="no_loan", detail="0.0% pledged or encumbered, Sep-26 SHP",
+                                rising_quarters=0),
+               receivables=dict(outgrow_revenue=False, ocf_pat_5y=1.34,
+                                detail="debtor days 13 (FY22) to 13 (FY26); FY22-26 OCF ₹2,363 Cr vs PAT ₹1,764 Cr"),
+               auditor=dict(finding="clean", detail="FY26 standalone opinion unmodified"),
+               other_vetoes=[], downgrade=None,
+               exit_pe=50.0, pe_band=dict(median=81.7, source="sheet-4y", years=4), listing=None)))
 
 
 def audit(d: dict, source: str, when: str) -> dict:
@@ -602,22 +708,39 @@ def audit(d: dict, source: str, when: str) -> dict:
     return out
 
 
-def load_dir(folder: Path, repo: Path = REPO) -> tuple[dict[str, dict], list[tuple[str, list[str]]]]:
-    """Load every *.json result in a folder: (valid results by symbol, rejects as (file name, problems))."""
-    results: dict[str, dict] = {}
-    rejects: list[tuple[str, list[str]]] = []
-    for f in sorted(Path(folder).glob("*.json")):
+class Loaded(NamedTuple):
+    results: dict[str, dict]                  # valid results by symbol (stale ones included)
+    rejects: list[tuple[str, list[str]]]      # (file name, problems): invalid, left out of results
+    stale: list[tuple[str, list[str]]]        # (file name, wording drift): valid, fix with `recompute --write`
+
+    def summary(self) -> str | None:
+        """One line for callers to print, or None when nothing was rejected or stale."""
+        if not (self.rejects or self.stale):
+            return None
+        rj = "; ".join(f"{Path(n).stem} ({p[0]})" for n, p in self.rejects)
+        return (f"{len(self.rejects)} result(s) rejected" + (f": {rj}" if rj else "")
+                + (f"; {len(self.stale)} stale (run `python3 tools/checklist_result.py recompute --write`)" if self.stale else ""))
+
+
+def load_dir(folder: Path, repo: Path = REPO, history: dict[str, int] | None = None) -> Loaded:
+    """Load every *.json result in a folder. history: trading days by symbol (default: read from the price store)."""
+    files = sorted(Path(folder).glob("*.json"))
+    history = trading_days([f.stem for f in files]) if history is None else history
+    out = Loaded({}, [], [])
+    for f in files:
         try:
             d = json.loads(f.read_text(encoding="utf-8"))
         except (json.JSONDecodeError, UnicodeDecodeError) as e:
-            rejects.append((f.name, [f"not valid JSON: {e}"]))
+            out.rejects.append((f.name, [f"not valid JSON: {e}"]))
             continue
-        problems = validate(d, filename=f.name, repo=repo)
+        problems = validate(d, history_days=history.get(f.stem), filename=f.name, repo=repo)
         if problems:
-            rejects.append((f.name, problems))
-        else:
-            results[d["symbol"]] = d
-    return results, rejects
+            out.rejects.append((f.name, problems))
+            continue
+        out.results[d["symbol"]] = d
+        if s := stale(d, repo):
+            out.stale.append((f.name, s))
+    return out
 
 
 def trading_days(symbols: list[str]) -> dict[str, int]:
@@ -647,6 +770,9 @@ def main(argv=None) -> int:
     vd.add_argument("--write", action="store_true", help="store them in the file")
     rn = sub.add_parser("render", help="refresh the report's generated blocks from a schema-2 result")
     rn.add_argument("file")
+    rc = sub.add_parser("recompute", help="re-apply the rules and re-render every schema-2/3 result (dry run by default)")
+    rc.add_argument("--dir", default=str(REPO / "local" / "stage2_results"))
+    rc.add_argument("--write", action="store_true", help="store the results and re-render their reports")
     au = sub.add_parser("audit", help="recompute after an audit corrected the facts; record the audit")
     au.add_argument("file")
     au.add_argument("--source", required=True)
@@ -655,6 +781,8 @@ def main(argv=None) -> int:
     if a.cmd == "example":
         print(json.dumps(EXAMPLE, ensure_ascii=False, indent=2))
         return 0
+    if a.cmd == "recompute":
+        return recompute(Path(a.dir), write=a.write)
     if a.cmd == "render":
         f = Path(a.file)
         d = json.loads(f.read_text(encoding="utf-8"))
@@ -711,8 +839,46 @@ def main(argv=None) -> int:
             for x in problems:
                 print(f"  - {x}")
         else:
-            print(f"ok {f.name}")
+            drift = stale(json.loads(f.read_text(encoding="utf-8")))
+            print(f"ok {f.name}" + (f" (stale: {'; '.join(drift)}: run `render FILE` or `recompute --write`)" if drift else ""))
     return 1 if bad else 0
+
+
+def recompute(folder: Path, write: bool = False, repo: Path = REPO) -> int:
+    """After a ruling or wording change: re-apply the rules to every schema-2/3 result in a folder and re-render its
+    report. Prints verdict changes apart from wording-only changes; writes only with write=True. Schema 1 is skipped;
+    results whose facts are malformed are listed and left alone."""
+    changed, wording, same, broken = [], [], 0, []
+    for f in sorted(Path(folder).glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("schema") not in SCHEMAS:
+            continue
+        fp = _facts_problems(d.get("facts"), d["schema"])
+        if fp:
+            broken.append(f"{f.stem}: {fp[0]}")
+            continue
+        out = apply_verdict(d)
+        rp = repo / d.get("report", "")
+        text = rp.read_text(encoding="utf-8") if rp.is_file() else None
+        new_text = render_report(text, out)[0] if text is not None else None
+        if out["verdict"] != d.get("verdict") or out.get("target_base") != d.get("target_base"):
+            changed.append(f"{f.stem}: {d.get('verdict')} -> {out['verdict']}"
+                           + (f" (target_base {d.get('target_base')} -> {out['target_base']})"
+                              if out.get("target_base") != d.get("target_base") else ""))
+        elif out != d or new_text != text:
+            wording.append(f.stem)
+        else:
+            same += 1
+            continue
+        if write:
+            f.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if new_text is not None:
+                rp.write_text(new_text, encoding="utf-8")
+    print(f"verdict or target changes ({len(changed)}):" + "".join(f"\n  {x}" for x in changed))
+    print(f"wording only ({len(wording)}): {' '.join(wording) or 'none'}")
+    print(f"unchanged: {same}" + (f"; malformed facts, left alone ({len(broken)}):" + "".join(f"\n  {x}" for x in broken) if broken else ""))
+    print("written" if write else "dry run: add --write to store")
+    return 0
 
 
 if __name__ == "__main__":

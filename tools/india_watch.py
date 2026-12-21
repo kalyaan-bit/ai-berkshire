@@ -32,8 +32,7 @@ def gated_recheck(results: dict) -> list[dict]:
     return [g for b in batches for g in stage2.recheck(b, prices, results)]
 
 
-def watch(near: float) -> tuple[list[dict], str | None]:
-    results, _ = checklist_result.load_dir(REPO / "local" / "stage2_results", repo=REPO)
+def watch(near: float, results: dict) -> tuple[list[dict], str | None]:
     prices = india_prices.load_prices(results)                          # one read of the price store
     rows, last = [], None
     for r in results.values():
@@ -55,7 +54,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--near", type=float, default=0.10, help="list when price <= entry x (1 + near); default 0.10")
     a = ap.parse_args(argv)
-    rows, asof = watch(a.near)
+    loaded = checklist_result.load_dir(REPO / "local" / "stage2_results", repo=REPO)
+    if loaded.summary():
+        print(loaded.summary(), file=sys.stderr)
+    results = loaded.results
+    rows, asof = watch(a.near, results)
     out = REPO / "local" / "alerts" / f"price-watch-{date.today():%Y%m%d}.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     L = [f"# Price watch ({date.today():%d %b %Y}; NSE close {asof})", "",
@@ -64,13 +67,12 @@ def main(argv=None) -> int:
          "| Symbol | Verdict | Price | Entry (basis) | Price vs entry | 3-yr base target | To base | To bear | Veto | Report |",
          "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        veto = "" if r["veto"] is None else f"{r['veto']['status']}: {r['veto']['rule']}"
+        veto = "" if r["veto"] is None else checklist_result.veto_text(r)
         L.append(f"| {r['symbol']} | {r['verdict']} | ₹{r['price']:,.2f} | ₹{r['entry']:,.0f} ({r['basis']}) | {r['gap']:+.0%} | "
                  + (f"₹{r['base']:,.0f} | {r['base'] / r['price'] - 1:+.0%} | {r['bear'] / r['price'] - 1:+.0%} | " if r["base"] else "n/a | | | ")
                  + f"{veto} | {r['report']} |")
     if not rows:
         L.append("| — | none | | | | | | | | |")
-    results, _ = checklist_result.load_dir(REPO / "local" / "stage2_results", repo=REPO)
     re = gated_recheck(results)
     L += ["", f"## Price-gated companies down {stage2.GATE_RECHECK_DROP:.0%}+ since gating: give them a full checklist", "",
           "| Symbol | Batch | Gated at | Price now |", "|---|---|---|---|"]

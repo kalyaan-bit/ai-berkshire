@@ -18,8 +18,10 @@ Selection: members of --index whose screen verdict is in --verdict, plus --add, 
 valid Checklist result dated within --stale-days. Folders: a company with a result keeps its folder; a new one gets
 folder_name(company name). Results: local/stage2_results/{SYMBOL}.json (tools/checklist_result.py); a result counts
 as done for a batch when it validates and its report is dated on or after the batch date.
-Agents read one Stage-2 pack (local/stage2/pack.md), rebuilt by `prompt` from the brief and named sections of the
-skills (PACK_SOURCES); the prompt adds the company, file names, date, stage-1 numbers and known traps.
+Agents read one Stage-2 pack (local/stage2/pack.md), built by `next` (once per wave) or `pack` from the brief, the
+Checklist result field docs (checklist_result.facts_doc) and named sections of the skills (PACK_SOURCES); `prompt`
+refuses a pack older than its sources. The prompt adds the company, file names, date, track, stage-1 numbers, known
+traps and the numbers sheet (or says why the sheet is missing).
     python3 tools/stage2.py pack               # rebuild the pack and print its size
     python3 tools/stage2.py gate 2027-03-01-nifty50   # price gate: mark companies not worth a full agent
 Price gate (user decision 22 Dec 2026, backtested on 289 results: skipped 36, of which 30 FAIL, 6 GREY, 0 PASS): a
@@ -52,22 +54,26 @@ LEASE_HOURS = 2               # `next` does not hand out a company launched in t
 BRIEF = REPO / "local" / "stage2_brief.md"
 PACK = REPO / "local" / "stage2" / "pack.md"
 
-# The Stage-2 pack: what one checklist agent needs, cut from the sources that own it. Each entry is (file, heading);
-# a section runs from its heading to the next heading of the same or higher level. A missing heading is an error, so a
-# renamed skill section breaks the build instead of silently dropping out of the pack.
+# The Stage-2 pack: what one checklist agent needs, cut from the sources that own it. Each entry is (file, heading,
+# drop); a section runs from its heading to the next heading of the same or higher level, and `drop` lists line
+# prefixes whose block (that line up to the next blank line) is left out because the brief or the numbers sheet
+# covers it for one agent. A missing heading or prefix is an error, so a renamed skill section breaks the build
+# instead of silently changing the pack. Left out entirely (22 Dec 2026, they conflict with the brief or do not apply
+# to one agent): investment-checklist 输出格式要求 (multi-company output), financial-data 执行规范 (macrotrends
+# examples; the brief's two-source rule replaces it) and 股价与复权 (the numbers sheet is already adjusted).
+INDIA_DROP = ("**Local NSE price tool**", "```bash", "Use it for price", "**Price-store caveat", "For `/industry-funnel`",
+              "8. **Price adjustment:**", "10. **Cross-checking:**")
 PACK_SOURCES = [
-    ("AGENTS.md", "## 投研分析核心原则"),
-    ("AGENTS.md", "## 报告语言与风格"),
-    ("skills/investment-checklist.md", "### 第一步半"),
-    ("skills/investment-checklist.md", "### 第三步"),
-    ("skills/investment-checklist.md", "### 第四步"),
-    ("skills/investment-checklist.md", "### 第五步"),
-    ("skills/investment-checklist.md", "## 输出格式要求"),
-    ("skills/investment-checklist.md", "## 关键原则"),
-    ("skills/financial-data.md", "### 印度股"),
-    ("skills/financial-data.md", "## 执行规范"),
-    ("skills/financial-data.md", "## 股价与复权"),
+    ("AGENTS.md", "## 投研分析核心原则", ()),
+    ("AGENTS.md", "## 报告语言与风格", ()),
+    ("skills/investment-checklist.md", "### 第一步半", ()),
+    ("skills/investment-checklist.md", "### 第三步", ()),
+    ("skills/investment-checklist.md", "### 第四步", ()),
+    ("skills/investment-checklist.md", "### 第五步", ()),
+    ("skills/investment-checklist.md", "## 关键原则", ()),
+    ("skills/financial-data.md", "### 印度股", INDIA_DROP),
 ]
+FACTS_MARKER = "<!-- generated:facts -->"
 PACK_OUTLINE = "reports/Titan/Titan-checklist-20261220.md"   # its headings become the report skeleton
 
 GATE_SKIP_BELOW = 0.05        # generous return below this => gated, no agent (22 Dec 2026)
@@ -101,16 +107,41 @@ def section(text: str, heading: str) -> str:
     return "\n".join(lines[start:end]).strip().strip("-").strip()
 
 
+def without(text: str, prefixes: tuple[str, ...]) -> str:
+    """text minus every block (a line starting with one of prefixes, up to the next blank line or the next numbered
+    item). Raises KeyError for a prefix that matches nothing."""
+    lines, out, skip, seen = text.splitlines(), [], False, set()
+    for ln in lines:
+        hit = next((x for x in prefixes if ln.startswith(x)), None)
+        if hit:
+            seen.add(hit)
+            skip = True
+            continue
+        if skip and (not ln.strip() or re.match(r"\d+\. ", ln)):
+            skip = False
+        if not skip:
+            out.append(ln)
+    missing = [x for x in prefixes if x not in seen]
+    if missing:
+        raise KeyError(f"pack drop prefix not found: {missing[0]!r}")
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(out))
+
+
 def build_pack(repo: Path = REPO, brief: Path = BRIEF) -> str:
     """One self-contained instruction pack for a stage-2 checklist agent."""
+    btext = brief.read_text(encoding="utf-8").strip()
+    if FACTS_MARKER not in btext:
+        raise KeyError(f"{brief.name} lacks {FACTS_MARKER}")
+    btext = btext.replace(FACTS_MARKER, "\n".join(checklist_result.facts_doc()))
     parts = ["# Stage-2 pack: everything a checklist agent reads",
              "Built by `python3 tools/stage2.py pack` from local/stage2_brief.md and sections of AGENTS.md, "
              "skills/investment-checklist.md and skills/financial-data.md. Do not open those files: this pack is the "
              "relevant part of them. Where the brief and a skill section differ, the brief wins (it overrides the "
              "skill's multi-company, parallel-agent and file-path steps).",
-             "", brief.read_text(encoding="utf-8").strip()]
-    for fname, heading in PACK_SOURCES:
-        parts += ["", f"---\n\n<!-- from {fname}: {heading} -->", "", section((repo / fname).read_text(encoding="utf-8"), heading)]
+             "", btext]
+    for fname, heading, drop in PACK_SOURCES:
+        sec = section((repo / fname).read_text(encoding="utf-8"), heading)
+        parts += ["", f"---\n\n<!-- from {fname}: {heading} -->", "", without(sec, drop) if drop else sec]
     heads = [("## Verdict   <- then the four generated blocks (Output, step 4)" if ln.startswith("## Verdict") else ln)
              for ln in (repo / PACK_OUTLINE).read_text(encoding="utf-8").splitlines() if _level(ln) in (1, 2)]
     parts += ["", "---", "", f"## Report skeleton (headings of {PACK_OUTLINE}; fill each, aim for 120–220 lines)", "",
@@ -118,12 +149,32 @@ def build_pack(repo: Path = REPO, brief: Path = BRIEF) -> str:
     return "\n".join(parts) + "\n"
 
 
+def pack_sources(repo: Path = REPO) -> list[Path]:
+    """Every file the pack is built from (a newer one makes the pack out of date)."""
+    return [BRIEF, repo / "tools" / "checklist_result.py", repo / PACK_OUTLINE,
+            *sorted({repo / f for f, _, _ in PACK_SOURCES})]
+
+
 def write_pack() -> str:
+    """Build the pack and replace it atomically (agents running in parallel never read a half-written pack)."""
     text = build_pack()
     PACK.parent.mkdir(parents=True, exist_ok=True)
     if not PACK.exists() or PACK.read_text(encoding="utf-8") != text:
-        PACK.write_text(text, encoding="utf-8")
+        tmp = PACK.with_suffix(".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(PACK)
     return text
+
+
+def pack_problem() -> str | None:
+    """Why the current pack must not be handed to an agent, or None."""
+    if not PACK.exists():
+        return f"{PACK.relative_to(REPO)} is missing: run `python3 tools/stage2.py next` or `pack` first"
+    newer = [p for p in pack_sources() if p.exists() and p.stat().st_mtime > PACK.stat().st_mtime]
+    if newer:
+        return (f"{PACK.relative_to(REPO)} is older than {newer[0].relative_to(REPO)}: rebuild it with "
+                "`python3 tools/stage2.py pack` before launching agents")
+    return None
 
 
 def gate_return(price: float, eps: float, exit_pe: float, growth: float, yld: float) -> float:
@@ -257,8 +308,11 @@ def result_date(r: dict) -> date | None:
 
 
 def load_results(folder: Path = RESULTS) -> dict:
-    results, _ = checklist_result.load_dir(folder, repo=REPO)
-    return results
+    """Valid results by symbol; rejected and stale results are reported on stderr, never dropped silently."""
+    loaded = checklist_result.load_dir(folder, repo=REPO)
+    if loaded.summary():
+        print(loaded.summary(), file=sys.stderr)
+    return loaded.results
 
 
 def traps_for(c: dict) -> list[str]:
@@ -311,9 +365,15 @@ def report_file(b: dict, c: dict) -> str:
     return f"reports/{c['folder']}/{c['folder']}-checklist-{b['date'].replace('-', '')}.md"
 
 
-def status(b: dict, results_dir: Path = RESULTS, repo: Path = REPO) -> list[dict]:
-    """Per company: 'done' (valid result dated on/after the batch), 'invalid' (problems listed) or 'not started'."""
+def status(b: dict, results_dir: Path = RESULTS, repo: Path = REPO, history: dict[str, int] | None = None) -> list[dict]:
+    """Per company: 'done' (valid result dated on/after the batch), 'invalid' (problems listed), 'not started' or
+    'gated'. A done row lists wording drift under 'stale'. history: trading days by symbol (default: price store),
+    so the recent-listing exit cap is judged as the agent's own `validate` judged it. A schema-3 result whose track
+    differs from the batch's is invalid."""
     start = date.fromisoformat(b["date"])
+    if history is None:
+        history = checklist_result.trading_days([c["symbol"] for c in b["companies"]
+                                                 if (results_dir / f"{c['symbol']}.json").exists()])
     rows = []
     for c in b["companies"]:
         f = results_dir / f"{c['symbol']}.json"
@@ -327,12 +387,15 @@ def status(b: dict, results_dir: Path = RESULTS, repo: Path = REPO) -> list[dict
         except ValueError as e:
             rows.append(dict(symbol=c["symbol"], state="invalid", problems=[f"not JSON: {e}"]))
             continue
-        problems = checklist_result.validate(d, filename=f.name, repo=repo)
-        when = result_date(d)
+        problems = checklist_result.validate(d, history_days=history.get(c["symbol"]), filename=f.name, repo=repo)
+        if isinstance(d, dict) and d.get("schema") == 3 and c.get("track") and d.get("track") != c["track"]:
+            problems.append(f"track {d.get('track')!r} differs from the batch's {c['track']!r}: copy it from the prompt")
+        when = result_date(d) if isinstance(d, dict) else None
         if not problems and (when is None or when < start):
             rows.append(dict(symbol=c["symbol"], state="not started", problems=[f"only an older result ({when})"]))
         else:
-            rows.append(dict(symbol=c["symbol"], state="invalid" if problems else "done", problems=problems))
+            rows.append(dict(symbol=c["symbol"], state="invalid" if problems else "done", problems=problems,
+                             stale=[] if problems else checklist_result.stale(d, repo)))
     return rows
 
 
@@ -391,7 +454,8 @@ def prompt(b: dict, symbol: str, asof: str | None = None, sheet: str | None = No
              f"- Result: local/stage2_results/{c['symbol']}.json (a Checklist result, schema 3: you record the facts, "
              f"`python3 tools/checklist_result.py verdict local/stage2_results/{c['symbol']}.json --write` decides the "
              f"verdict, then it must pass `python3 tools/checklist_result.py validate local/stage2_results/{c['symbol']}.json`)",
-             f"- Screen track: {c['track']} (Yahoo industry: {c['industry']}). Stage-1 verdict: {stage1}",
+             f"- Screen track: {c['track']} (Yahoo industry: {c['industry']}): record `\"track\": \"{c['track']}\"` in the "
+             f"result. Stage-1 verdict: {stage1}",
              f"- Stage-1 numbers (Yahoo, re-verify): {nums}",
              "", "Known traps:"] + [f"- {t}" for t in traps_for(c)]
     if sheet:
@@ -457,23 +521,28 @@ def cmd_pack(a) -> None:
     print(f"wrote {PACK.relative_to(REPO)}: {len(text.encode()):,} bytes, {len(text.splitlines())} lines")
 
 
+def numbers_sheet(symbol: str) -> tuple[str | None, str]:
+    """(latest store date, the numbers sheet or a line saying why it is missing). Never raises."""
+    try:
+        import india_prices
+        prices = india_prices.load_prices([symbol])
+        asof = f"{prices.asof:%d %b %Y}" if getattr(prices, "asof", None) is not None else None
+    except Exception as e:  # noqa: BLE001 - any failure becomes a visible line in the prompt
+        return None, f"Numbers sheet unavailable ({type(e).__name__}: {e}); take all figures from Screener and the filings."
+    try:
+        return asof, dossier(symbol, prices)
+    except Exception as e:  # noqa: BLE001
+        return asof, f"Numbers sheet unavailable ({type(e).__name__}: {e}); take all figures from Screener and the filings."
+
+
 def cmd_prompt(a) -> None:
     b = load_batch(a.name)
-    write_pack()
+    bad = pack_problem()
+    if bad:
+        sys.exit(bad)
+    asof, sheet = numbers_sheet(a.symbol.upper())
     try:
-        import india_prices
-        asof = f"{pd.read_parquet(india_prices.store_path(), columns=['date'])['date'].max():%d %b %Y}"
-    except Exception:
-        asof = None
-    syms = [a.symbol.upper()]
-    try:
-        import india_prices
-        prices = india_prices.load_prices(syms)
-    except Exception:
-        prices = None
-    sheet = (lambda s: dossier(s, prices)) if prices is not None else (lambda s: None)
-    try:
-        print("\n\n---\n\n".join(prompt(b, s, asof, sheet(s)) for s in syms))
+        print(prompt(b, a.symbol.upper(), asof, sheet))
     except KeyError as e:
         sys.exit(e.args[0])
 
@@ -489,6 +558,8 @@ def cmd_next(a) -> None:
     if not wave:
         print(f"{b['name']}: nothing to launch")
         return
+    text = write_pack()                                  # one pack for the whole wave, built before any agent starts
+    print(f"pack: {PACK.relative_to(REPO)} ({len(text.encode()):,} bytes)", file=sys.stderr)
     stamp = datetime.now().isoformat(timespec="seconds")
     for c in b["companies"]:
         if c["symbol"] in wave:
@@ -505,9 +576,8 @@ def close(b: dict, rows: list[dict], results: dict) -> tuple[list[str], list[str
     lines = ["| Symbol | Verdict | Base return | Veto |", "|---|---|---|---|"]
     for s in done:
         d = results[s]
-        v = d.get("veto")
-        lines.append(f"| {s} | {d['verdict']} | {pct((d.get('computed') or {}).get('base_return'))} | "
-                     f"{'none' if not v else v['status'] + ': ' + v['rule']} |")
+        lines.append(f"| {s} | {checklist_result.verdict_label(d)} | {pct((d.get('computed') or {}).get('base_return'))} | "
+                     f"{checklist_result.veto_text(d)} |")
     unaudited = [s for s in done if results[s]["verdict"] == "PASS" and "audit" not in results[s]]
     folders = sorted({str(Path(results[s]["report"]).parent) for s in done})
     return lines, unaudited, folders
@@ -523,6 +593,9 @@ def cmd_close(a) -> None:
     lines, unaudited, folders = close(b, rows, load_results())
     print("\n".join(lines))
     print(f"\nPASS without an audit: {' '.join(unaudited) or 'none'}")
+    drift = [r["symbol"] for r in rows if r.get("stale")]
+    if drift:
+        print(f"stale wording (valid; fix with `python3 tools/checklist_result.py recompute --write`): {' '.join(drift)}")
     sys.stdout.flush()
     run = lambda *c: subprocess.run([sys.executable, *c], cwd=REPO, check=True)  # noqa: E731
     if a.final:

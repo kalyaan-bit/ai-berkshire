@@ -92,15 +92,31 @@ class TestStatus(Repo):
         self.write("AAA", "Aaa-Industries", "20261222")
         self.write("BBB", "Bbb-Bank", "20261223", verdict="PASS", entry_price=None)
         self.write("DDD", "Ddd-and-Sons", "20261101")
-        st = {r["symbol"]: r for r in S.status(self.batch, self.results, repo=self.repo)}
+        st = {r["symbol"]: r for r in S.status(self.batch, self.results, repo=self.repo, history={})}
         self.assertEqual(st["AAA"]["state"], "done")
         self.assertEqual(st["BBB"]["state"], "invalid")
         self.assertTrue(any("entry_price" in p for p in st["BBB"]["problems"]))
         self.assertEqual(st["DDD"]["state"], "not started")
         self.assertIn("older result", st["DDD"]["problems"][0])
 
+    def test_schema3_track_must_match_the_batch(self):
+        r = checklist_result.apply_verdict(dict(
+            {k: v for k, v in checklist_result.EXAMPLE_V1.items() if k not in ("verdict", "veto", "audit")},
+            symbol="AAA", report="reports/Aaa-Industries/Aaa-Industries-checklist-20261222.md", schema=3,
+            track="financial", verdict=None, veto=None, computed=None,
+            facts=dict(checklist_result.EXAMPLE_FACTS, exit_pe=11.0, listing=None,
+                       pe_band=dict(median=13.4, source="screener-10y", years=10))))
+        rp = self.repo / r["report"]
+        rp.parent.mkdir(parents=True, exist_ok=True)
+        rp.write_text(checklist_result.render_report(
+            "".join(f"<!-- render:{x} --><!-- /render -->\n" for x in checklist_result.RENDER_BLOCKS), r)[0])
+        (self.results / "AAA.json").write_text(json.dumps(r))
+        st = {x["symbol"]: x for x in S.status(self.batch, self.results, repo=self.repo, history={"AAA": 3000})}
+        self.assertEqual(st["AAA"]["state"], "invalid")
+        self.assertIn("differs from the batch's 'standard'", st["AAA"]["problems"][0])
+
     def test_nothing_written_yet(self):
-        self.assertTrue(all(r["state"] == "not started" for r in S.status(self.batch, self.results, repo=self.repo)))
+        self.assertTrue(all(r["state"] == "not started" for r in S.status(self.batch, self.results, repo=self.repo, history={})))
 
 
 class TestPrompt(Repo):
@@ -134,12 +150,26 @@ class TestPack(unittest.TestCase):
         with self.assertRaises(KeyError):
             S.section(self.MD, "## Gone")
 
+    def test_without_drops_blocks_and_rejects_unknown_prefixes(self):
+        text = "keep\n\n**Tool** list:\n\n```bash\ncmd\n```\n\n1. one\n2. two\nmore of two\n3. three\n"
+        got = S.without(text, ("**Tool**", "```bash", "2. "))
+        self.assertEqual(got, "keep\n\n1. one\n3. three")
+        with self.assertRaises(KeyError):
+            S.without(text, ("**Gone**",))
+
 
     def test_real_pack_builds_from_every_source(self):
         text = S.build_pack()
-        for fname, heading in S.PACK_SOURCES:
+        for fname, heading, _ in S.PACK_SOURCES:
             self.assertIn(f"<!-- from {fname}: {heading} -->", text)
         self.assertIn("## Report skeleton", text)
+        self.assertNotIn(S.FACTS_MARKER, text)                        # the field docs replaced the marker
+        for field in checklist_result.FACT_KEYS_V3 + ("track",):     # every recorded field is documented
+            self.assertIn(f"`{field}`", text)
+        for value in checklist_result.SECURES + checklist_result.AUDITOR_FINDINGS + checklist_result.TRACKS:
+            self.assertIn(f"`{value}`", text)
+        for gone in ("python3 tools/india_data.py quote TITAN", "macrotrends", "多公司时在最后附总览对比表"):
+            self.assertNotIn(gone, text)
         self.assertIn("record the facts, the code decides", text)
         self.assertNotIn("### 第二步：并行数据收集", text)            # the skill's launch-parallel-agents step stays out
         self.assertNotIn("### 第七步：最终结论与写入文件", text)            # and its ~/ file path
@@ -170,7 +200,7 @@ class TestGate(unittest.TestCase):
         b = dict(name="t", date="2026-12-22", companies=[dict(symbol="AAA", folder="Aaa", gate=dict(
             state="gated", reason="generous return 1%", ret=0.01, price=100.0, date="2026-12-22")), dict(symbol="BBB", folder="Bbb")])
         with tempfile.TemporaryDirectory() as d:
-            rows = {r["symbol"]: r["state"] for r in S.status(b, results_dir=Path(d), repo=Path(d))}
+            rows = {r["symbol"]: r["state"] for r in S.status(b, results_dir=Path(d), repo=Path(d), history={})}
         self.assertEqual(rows, {"AAA": "gated", "BBB": "not started"})
 
 
@@ -199,9 +229,6 @@ class TestDossier(unittest.TestCase):
         for want in ("Close ", "Yahoo annual", "Market cap = ", "Daily trailing PE band"):
             self.assertIn(want, text)
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestWave(unittest.TestCase):
@@ -239,5 +266,9 @@ class TestWave(unittest.TestCase):
         self.assertEqual(S.launch_line(self.batch(), "BBB"), "Stage-2 checklist: batch t, symbol BBB")
         res = {"AAA": dict(verdict="PASS", veto=None, computed=dict(base_return=0.153), report="reports/Aaa/Aaa-checklist-20261222.md")}
         lines, unaudited, folders = S.close(self.batch(), self.ROWS, res)
-        self.assertIn("| AAA | PASS | 15.3% | none |", lines)
+        self.assertIn("| AAA | ✅ Pass | 15.3% | none |", lines)
         self.assertEqual((unaudited, folders), (["AAA"], ["reports/Aaa"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

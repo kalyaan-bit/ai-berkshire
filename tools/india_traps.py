@@ -58,7 +58,7 @@ TRAPS = (
 )
 
 GENERAL = (
-    "Bonus / split history: check it before trusting a PE band or multi-year CAGR (caveat in skills/financial-data.md).",
+    "Bonus / split history: check it before trusting a PE band or multi-year CAGR; the numbers sheet is adjusted, but Screener's per-share history may not be.",
     "Promoter encumbrance: record pledges AND non-disposal undertakings in facts.encumbrance with what they secure "
     "(promoter_borrowing | company_funding | no_loan); the verdict command applies the >25% rulings (21 Dec 2026).",
 )
