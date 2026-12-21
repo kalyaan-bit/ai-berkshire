@@ -119,7 +119,7 @@ def build(out: Path) -> dict:
     table = ('<input class="q" id="q" placeholder="Filter: symbol, verdict or word…" oninput="f(this.value)">'
              "<table id=\"t\"><thead><tr><th>Symbol</th><th>Verdict</th><th>Veto</th><th>Stars*</th><th>PE</th>"
              "<th>Entry (est.)</th><th>3-yr target bear / base / bull (est.)</th><th>Why</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
-             "<p class=\"meta\">*competence · business · moat · management · margin of safety (1–5). 🔍 = verdict independently audited. "
+             "<p class=\"meta\">*competence · business · moat · management · margin of safety (1–5). 🔍 = verdict independently audited. (legacy) = verdict judged by the research agent before 22 Dec 2026, not computed from recorded facts. "
              "Entry = price for ~12%/yr in the base case. Targets are the report's 3-year share-price scenarios, ex-dividends.</p>"
              "<script>function f(q){q=q.toLowerCase();document.querySelectorAll('#t tbody tr').forEach("
              "function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)<0?'none':''})}</script>")

@@ -110,7 +110,7 @@ def main(argv=None) -> int:
               "Stars: competence · business · moat · management · margin of safety (★1–5). "
               "Entry = price for ~12%/yr in the base case (est.), with its basis (price-only or incl. dividends). "
               "Price vs entry: negative = trading below the estimated entry. 3-yr targets are the report's bear / base / bull "
-              "share-price scenarios (est., ex-dividends); 'to base · to bear' = move from today's price. 🔍 = verdict independently audited.", "",
+              "share-price scenarios (est., ex-dividends); 'to base · to bear' = move from today's price. 🔍 = verdict independently audited; (legacy) = verdict judged by the research agent before 22 Dec 2026, not computed from recorded facts.", "",
               f"| Symbol | Verdict | Veto | Stars | PE used | Entry | Price {asof:%d %b} | Price vs entry | "
               "3-yr target bear / base / bull | To base · to bear | Why | Report |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]

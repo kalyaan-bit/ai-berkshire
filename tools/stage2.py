@@ -23,6 +23,10 @@ Checklist result field docs (checklist_result.facts_doc) and named sections of t
 refuses a pack older than its sources. The prompt adds the company, file names, date, track, stage-1 numbers, known
 traps and the numbers sheet (or says why the sheet is missing).
     python3 tools/stage2.py pack               # rebuild the pack and print its size
+Run history (22 Dec 2026): the brief is in git (tools/stage2_brief.md); each pack carries a content-hash version and
+is kept in local/stage2/packs/{version}.md; `next` records launched_at and the pack version on each company and keeps
+any earlier result in local/stage2_results/history/ before the agent replaces it; `close` stamps run = {batch,
+launched_at, pack} on each done result.
     python3 tools/stage2.py gate 2027-03-01-nifty50   # price gate: mark companies not worth a full agent
 Price gate (user decision 22 Dec 2026, backtested on 289 results: skipped 36, of which 30 FAIL, 6 GREY, 0 PASS): a
 deliberately generous return from cached data (Yahoo EPS, adjusted NSE prices): EPS grows at the stage-1 profit
@@ -51,8 +55,9 @@ RESULTS = REPO / "local" / "stage2_results"
 SCREENS = REPO / "reports" / "India-screens"
 LAUNCH_AT_ONCE = 9
 LEASE_HOURS = 2               # `next` does not hand out a company launched in the last LEASE_HOURS (22 Dec 2026)
-BRIEF = REPO / "local" / "stage2_brief.md"
+BRIEF = REPO / "tools" / "stage2_brief.md"      # in git: every ruling's wording has a history (22 Dec 2026)
 PACK = REPO / "local" / "stage2" / "pack.md"
+PACKS = REPO / "local" / "stage2" / "packs"      # every pack handed to a wave, by version: {version}.md
 
 # The Stage-2 pack: what one checklist agent needs, cut from the sources that own it. Each entry is (file, heading,
 # drop); a section runs from its heading to the next heading of the same or higher level, and `drop` lists line
@@ -134,7 +139,7 @@ def build_pack(repo: Path = REPO, brief: Path = BRIEF) -> str:
         raise KeyError(f"{brief.name} lacks {FACTS_MARKER}")
     btext = btext.replace(FACTS_MARKER, "\n".join(checklist_result.facts_doc()))
     parts = ["# Stage-2 pack: everything a checklist agent reads",
-             "Built by `python3 tools/stage2.py pack` from local/stage2_brief.md and sections of AGENTS.md, "
+             "Built by `python3 tools/stage2.py pack` from tools/stage2_brief.md and sections of AGENTS.md, "
              "skills/investment-checklist.md and skills/financial-data.md. Do not open those files: this pack is the "
              "relevant part of them. Where the brief and a skill section differ, the brief wins (it overrides the "
              "skill's multi-company, parallel-agent and file-path steps).",
@@ -146,13 +151,15 @@ def build_pack(repo: Path = REPO, brief: Path = BRIEF) -> str:
              for ln in (repo / PACK_OUTLINE).read_text(encoding="utf-8").splitlines() if _level(ln) in (1, 2)]
     parts += ["", "---", "", f"## Report skeleton (headings of {PACK_OUTLINE}; fill each, aim for 120–220 lines)", "",
               "```", *heads, "```"]
-    return "\n".join(parts) + "\n"
+    body = "\n".join(parts) + "\n"
+    return f"<!-- pack version {pack_version(body)} -->\n" + body
 
 
-def pack_sources(repo: Path = REPO) -> list[Path]:
-    """Every file the pack is built from (a newer one makes the pack out of date)."""
-    return [BRIEF, repo / "tools" / "checklist_result.py", repo / PACK_OUTLINE,
-            *sorted({repo / f for f, _, _ in PACK_SOURCES})]
+def pack_version(text: str) -> str:
+    """A short content hash: the same instructions always get the same version."""
+    import hashlib
+    body = re.sub(r"^<!-- pack version \w+ -->\n", "", text)
+    return hashlib.sha256(body.encode()).hexdigest()[:12]
 
 
 def write_pack() -> str:
@@ -163,16 +170,24 @@ def write_pack() -> str:
         tmp = PACK.with_suffix(".tmp")
         tmp.write_text(text, encoding="utf-8")
         tmp.replace(PACK)
+    PACKS.mkdir(parents=True, exist_ok=True)
+    keep = PACKS / f"{pack_version(text)}.md"         # the exact instructions a result was produced under
+    if not keep.exists():
+        keep.write_text(text, encoding="utf-8")
     return text
 
 
 def pack_problem() -> str | None:
-    """Why the current pack must not be handed to an agent, or None."""
+    """Why the current pack must not be handed to an agent, or None: it is missing, or its sources (brief, field
+    docs, skills, outline) would now build a different pack."""
     if not PACK.exists():
         return f"{PACK.relative_to(REPO)} is missing: run `python3 tools/stage2.py next` or `pack` first"
-    newer = [p for p in pack_sources() if p.exists() and p.stat().st_mtime > PACK.stat().st_mtime]
-    if newer:
-        return (f"{PACK.relative_to(REPO)} is older than {newer[0].relative_to(REPO)}: rebuild it with "
+    try:
+        current = build_pack()
+    except (OSError, KeyError) as e:
+        return f"the pack no longer builds ({e}): fix its sources first"
+    if PACK.read_text(encoding="utf-8") != current:
+        return (f"{PACK.relative_to(REPO)} is out of date (its sources changed): rebuild it with "
                 "`python3 tools/stage2.py pack` before launching agents")
     return None
 
@@ -560,13 +575,39 @@ def cmd_next(a) -> None:
         return
     text = write_pack()                                  # one pack for the whole wave, built before any agent starts
     print(f"pack: {PACK.relative_to(REPO)} ({len(text.encode()):,} bytes)", file=sys.stderr)
-    stamp = datetime.now().isoformat(timespec="seconds")
-    for c in b["companies"]:
-        if c["symbol"] in wave:
-            c["launched_at"] = stamp
+    start_wave(b, wave, pack_version(text))
     batch_path(a.name).write_text(json.dumps(b, ensure_ascii=False, indent=1))
     for s in wave:
         print(launch_line(b, s))
+
+
+def start_wave(b: dict, wave: list[str], version: str, results_dir: Path = RESULTS, now: datetime | None = None) -> None:
+    """Record a wave's launch on the batch (launched_at, pack version) and keep any earlier result of a company
+    being re-run in the results history, so the agent's new file never destroys the old one."""
+    stamp = (now or datetime.now()).isoformat(timespec="seconds")
+    for c in b["companies"]:
+        if c["symbol"] in wave:
+            c["launched_at"], c["pack"] = stamp, version
+            checklist_result.archive(results_dir / f"{c['symbol']}.json")
+
+
+def stamp_runs(b: dict, rows: list[dict], results_dir: Path = RESULTS) -> list[str]:
+    """Write run = {batch, launched_at, pack} into each done result of this batch that lacks it. Returns the symbols
+    stamped."""
+    by = {c["symbol"]: c for c in b["companies"]}
+    out = []
+    for r in rows:
+        f = results_dir / f"{r['symbol']}.json"
+        if r["state"] != "done" or not f.exists():
+            continue
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if "run" in d:
+            continue
+        c = by[r["symbol"]]
+        d["run"] = dict(batch=b["name"], launched_at=c.get("launched_at"), pack=c.get("pack"))
+        f.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        out.append(r["symbol"])
+    return out
 
 
 def close(b: dict, rows: list[dict], results: dict) -> tuple[list[str], list[str], list[str]]:
@@ -590,6 +631,9 @@ def cmd_close(a) -> None:
     bad = [r for r in rows if r["state"] == "invalid"]
     for r in bad:
         print(f"INVALID {r['symbol']}: " + "; ".join(r["problems"]))
+    stamped = stamp_runs(b, rows)
+    if stamped:
+        print(f"stamped the run (batch, launch time, pack version) on {len(stamped)} result(s)")
     lines, unaudited, folders = close(b, rows, load_results())
     print("\n".join(lines))
     print(f"\nPASS without an audit: {' '.join(unaudited) or 'none'}")

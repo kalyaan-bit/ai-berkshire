@@ -96,7 +96,8 @@ RULE_PLEDGE_RISING = "Promoter pledge rising"
 
 FIELDS = ("symbol", "verdict", "veto", "stars", "pe_ttm", "pe_basis", "pe_note", "entry_price", "entry_basis",
           "entry_note") + TARGETS + ("one_line", "report", "data_issues")
-OPTIONAL = ("audit",)
+OPTIONAL = ("audit", "run")   # run: {batch, launched_at, pack} stamped by `stage2.py close` (22 Dec 2026)
+HISTORY = "history"           # earlier versions of a result: {results folder}/history/{SYMBOL}-{YYYYMMDDTHHMMSS}.json
 V2_FIELDS = ("schema", "facts", "computed")
 V3_FIELDS = V2_FIELDS + ("track",)
 
@@ -305,8 +306,11 @@ LABEL = {"PASS": "✅ Pass", "GREY": "❓ Grey", "FAIL": "❌ Fail"}   # the one
 
 # ---------------------------------------------------------------- display: plain text, callers escape for HTML
 
+LEGACY = "(legacy)"   # schema 1: verdict judged by the agent before 22 Dec 2026, not recomputed from facts
+
+
 def verdict_label(d: dict) -> str:
-    return LABEL[d["verdict"]] + (" 🔍" if "audit" in d else "")
+    return LABEL[d["verdict"]] + (" 🔍" if "audit" in d else "") + ("" if "schema" in d else f" {LEGACY}")
 
 
 def pe_text(d: dict) -> str:
@@ -622,6 +626,11 @@ def validate(d: object, *, history_days: int | None, filename: str | None = None
     if not isinstance(di, list) or not all(isinstance(x, str) and x.strip() for x in di):
         p.append("data_issues must be a list of non-empty strings ([] when none)")
 
+    if "run" in d:
+        r = d["run"]
+        if not (isinstance(r, dict) and set(r) == {"batch", "launched_at", "pack"} and isinstance(r["batch"], str)
+                and all(r[k] is None or isinstance(r[k], str) for k in ("launched_at", "pack"))):
+            p.append("run must be {batch, launched_at, pack} (stamped by `stage2.py close`)")
     if "audit" in d:
         a = d["audit"]
         if not isinstance(a, dict) or set(a) != {"date", "source", "outcome"}:
@@ -820,6 +829,8 @@ def main(argv=None) -> int:
             print(f"  veto: {out['veto']['status']}: {out['veto']['rule']} ({out['veto']['detail']})")
         if a.cmd == "audit":
             print(f"  audit: {out['audit']['outcome']}")
+        if a.cmd == "audit":
+            archive(f)
         if a.write or a.cmd == "audit":
             f.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             print(f"wrote {f}")
@@ -842,6 +853,21 @@ def main(argv=None) -> int:
             drift = stale(json.loads(f.read_text(encoding="utf-8")))
             print(f"ok {f.name}" + (f" (stale: {'; '.join(drift)}: run `render FILE` or `recompute --write`)" if drift else ""))
     return 1 if bad else 0
+
+
+def archive(f: Path) -> Path | None:
+    """Keep the current version of a result file before it is replaced: copy it to {folder}/history/, named by the
+    file's modification time. Returns the copy (None when there is no file). Results are never lost to a re-run,
+    recompute or audit."""
+    f = Path(f)
+    if not f.exists():
+        return None
+    from datetime import datetime
+    dest = f.parent / HISTORY / f"{f.stem}-{datetime.fromtimestamp(f.stat().st_mtime):%Y%m%dT%H%M%S}.json"
+    dest.parent.mkdir(exist_ok=True)
+    if not dest.exists():
+        dest.write_bytes(f.read_bytes())
+    return dest
 
 
 def recompute(folder: Path, write: bool = False, repo: Path = REPO) -> int:
@@ -871,6 +897,7 @@ def recompute(folder: Path, write: bool = False, repo: Path = REPO) -> int:
             same += 1
             continue
         if write:
+            archive(f)
             f.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             if new_text is not None:
                 rp.write_text(new_text, encoding="utf-8")

@@ -266,8 +266,29 @@ class TestWave(unittest.TestCase):
         self.assertEqual(S.launch_line(self.batch(), "BBB"), "Stage-2 checklist: batch t, symbol BBB")
         res = {"AAA": dict(verdict="PASS", veto=None, computed=dict(base_return=0.153), report="reports/Aaa/Aaa-checklist-20261222.md")}
         lines, unaudited, folders = S.close(self.batch(), self.ROWS, res)
-        self.assertIn("| AAA | ✅ Pass | 15.3% | none |", lines)
+        self.assertIn("| AAA | ✅ Pass (legacy) | 15.3% | none |", lines)
         self.assertEqual((unaudited, folders), (["AAA"], ["reports/Aaa"]))
+
+
+
+class TestRunHistory(Repo):
+    def test_pack_version_is_a_content_hash(self):
+        text = S.build_pack()
+        self.assertTrue(text.startswith(f"<!-- pack version {S.pack_version(text)} -->"))
+        self.assertEqual(S.pack_version(text), S.pack_version(text.split("\n", 1)[1]))
+
+    def test_wave_archives_old_results_and_close_stamps_the_run(self):
+        self.write("AAA", "Aaa-Industries", "20261222")
+        S.start_wave(self.batch, ["AAA", "BBB"], "abc123", results_dir=self.results, now=datetime(2026, 12, 22, 9, 0))
+        aaa = next(c for c in self.batch["companies"] if c["symbol"] == "AAA")
+        self.assertEqual((aaa["launched_at"], aaa["pack"]), ("2026-12-22T09:00:00", "abc123"))
+        self.assertEqual(len(list((self.results / "history").glob("AAA-*.json"))), 1)
+        rows = S.status(self.batch, self.results, repo=self.repo, history={})
+        self.assertEqual(S.stamp_runs(self.batch, rows, self.results), ["AAA"])
+        d = json.loads((self.results / "AAA.json").read_text())
+        self.assertEqual(d["run"], dict(batch="t", launched_at="2026-12-22T09:00:00", pack="abc123"))
+        self.assertEqual(checklist_result.validate(d, history_days=None, filename="AAA.json", repo=self.repo), [])
+        self.assertEqual(S.stamp_runs(self.batch, rows, self.results), [])        # once only
 
 
 if __name__ == "__main__":

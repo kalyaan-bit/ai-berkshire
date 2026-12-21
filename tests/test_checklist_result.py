@@ -397,7 +397,8 @@ class TestDisplay(unittest.TestCase):
 
     def test_helpers(self):
         d = dict(C.EXAMPLE_V1, veto=dict(rule="Auditor opinion", status="contested", detail="x"))
-        self.assertEqual(C.verdict_label(d), "✅ Pass 🔍")
+        self.assertEqual(C.verdict_label(d), "✅ Pass 🔍 (legacy)")              # schema 1: agent-judged
+        self.assertEqual(C.verdict_label(dict(d, schema=2)), "✅ Pass 🔍")
         self.assertEqual(C.pe_text(d), "9.1x normalised")
         self.assertEqual(C.entry_text(d), "₹868 · price-only")
         self.assertEqual((C.veto_text(d), C.veto_text(d, detail=True)), ("contested: Auditor opinion", "contested: Auditor opinion (x)"))
@@ -409,7 +410,7 @@ class TestDisplay(unittest.TestCase):
         d = dict(C.EXAMPLE_V1, pe_ttm=None, entry_price=None, target_bear=None, target_base=None, target_bull=None)
         d.pop("audit")
         self.assertEqual([C.verdict_label(d), C.pe_text(d), C.entry_text(d), C.targets_text(d), C.moves_text(d, 10.0)],
-                         ["✅ Pass", "n/a", "n/a", "n/a", "n/a"])
+                         ["✅ Pass (legacy)", "n/a", "n/a", "n/a", "n/a"])
 
 
 
@@ -477,6 +478,36 @@ class TestLoadAndRecompute(Base):
         self.assertEqual(new["verdict"], "FAIL")
         self.assertEqual(C.validate(new, history_days=3000, filename="XYZ.json", repo=self.repo), [])
         self.assertEqual(C.stale(new, self.repo), [])
+
+
+
+class TestHistory(Base):
+    def test_archive_keeps_the_old_version(self):
+        f = self.repo / "XYZ.json"
+        self.assertIsNone(C.archive(f))
+        f.write_text('{"v": 1}')
+        kept = C.archive(f)
+        self.assertEqual((kept.parent.name, kept.read_text()), ("history", '{"v": 1}'))
+        self.assertTrue(kept.name.startswith("XYZ-"))
+
+    def test_run_stamp_shape(self):
+        ok = dict(self.good, run=dict(batch="b4", launched_at="2026-12-22T10:00:00", pack="4bbd430149f2"))
+        self.assertEqual(self.check(ok), [])
+        self.assertTrue(any("run must be" in p for p in self.check(dict(self.good, run=dict(batch="b4")))))
+
+    def test_recompute_write_archives_first(self):
+        d = copy.deepcopy(LENDER)
+        d.update(symbol="XYZ", report="reports/X/X-v3-checklist-20261222.md")
+        TestSchema2.write_report(self, d)
+        folder = self.repo / "res"
+        folder.mkdir()
+        d["facts"]["price"] = 1500.0
+        (folder / "XYZ.json").write_text(json.dumps(d))
+        with redirect_stdout(io.StringIO()):
+            C.recompute(folder, write=True, repo=self.repo)
+        old = list((folder / "history").glob("XYZ-*.json"))
+        self.assertEqual(len(old), 1)
+        self.assertEqual(json.loads(old[0].read_text())["verdict"], "PASS")
 
 
 if __name__ == "__main__":
