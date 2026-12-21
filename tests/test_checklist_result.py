@@ -195,6 +195,13 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(V(downgrade={"to": "GREY", "reason": "weak moat"})["verdict"], "GREY")
         self.assertEqual(V(800, downgrade={"to": "GREY", "reason": "x"})["verdict"], "FAIL")
 
+    def test_unverified_encumbrance_or_auditor_caps_pass(self):
+        r = V(encumbrance=None)
+        self.assertEqual(r["verdict"], "GREY")
+        self.assertIn("not verified: encumbrance", r["computed"]["reasons"][-1])
+        self.assertEqual(V(auditor=None)["verdict"], "GREY")
+        self.assertEqual(V(800, auditor=None)["verdict"], "FAIL")      # never lifts a FAIL
+
     def test_stars_have_no_effect(self):
         d = copy.deepcopy(C.EXAMPLE)
         d["stars"] = dict.fromkeys(C.STAR_KEYS, 1)

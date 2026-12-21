@@ -16,7 +16,9 @@ Selection: members of --index whose screen verdict is in --verdict, plus --add, 
 valid Checklist result dated within --stale-days. Folders: a company with a result keeps its folder; a new one gets
 folder_name(company name). Results: local/stage2_results/{SYMBOL}.json (tools/checklist_result.py); a result counts
 as done for a batch when it validates and its report is dated on or after the batch date.
-Agents follow local/stage2_brief.md; the prompt adds the company, file names, date, stage-1 numbers and known traps.
+Agents read one Stage-2 pack (local/stage2/pack.md), rebuilt by `prompt` from the brief and named sections of the
+skills (PACK_SOURCES); the prompt adds the company, file names, date, stage-1 numbers and known traps.
+    python3 tools/stage2.py pack               # rebuild the pack and print its size
 """
 from __future__ import annotations
 
@@ -38,6 +40,27 @@ BATCHES = REPO / "local" / "stage2" / "batches"
 RESULTS = REPO / "local" / "stage2_results"
 SCREENS = REPO / "reports" / "India-screens"
 LAUNCH_AT_ONCE = 9
+BRIEF = REPO / "local" / "stage2_brief.md"
+PACK = REPO / "local" / "stage2" / "pack.md"
+
+# The Stage-2 pack: what one checklist agent needs, cut from the sources that own it. Each entry is (file, heading);
+# a section runs from its heading to the next heading of the same or higher level. A missing heading is an error, so a
+# renamed skill section breaks the build instead of silently dropping out of the pack.
+PACK_SOURCES = [
+    ("AGENTS.md", "## 投研分析核心原则"),
+    ("AGENTS.md", "## 报告语言与风格"),
+    ("skills/investment-checklist.md", "### 第一步半"),
+    ("skills/investment-checklist.md", "### 第三步"),
+    ("skills/investment-checklist.md", "### 第四步"),
+    ("skills/investment-checklist.md", "### 第五步"),
+    ("skills/investment-checklist.md", "## 输出格式要求"),
+    ("skills/investment-checklist.md", "## 关键原则"),
+    ("skills/financial-data.md", "### 印度股"),
+    ("skills/financial-data.md", "## 执行规范"),
+    ("skills/financial-data.md", "## 股价与复权"),
+]
+PACK_OUTLINE = "reports/Titan/Titan-checklist-20261220.md"   # its headings become the report skeleton
+PACK_SKIP = ("<!-- pack:skip -->", "<!-- /pack:skip -->")       # brief lines between these stay out of the pack
 
 # Known traps, matched on symbol or on Yahoo industry (prefix). Each matching trap goes into the agent prompt.
 TRAPS = [
@@ -67,6 +90,57 @@ GENERAL_TRAPS = [
     "Promoter encumbrance: record pledges AND non-disposal undertakings in facts.encumbrance with what they secure "
     "(promoter_borrowing | company_funding | no_loan); the verdict command applies the >25% rulings (21 Dec 2026).",
 ]
+
+
+def _level(line: str) -> int:
+    m = re.match(r"(#{1,6}) ", line)
+    return len(m.group(1)) if m else 0
+
+
+def section(text: str, heading: str) -> str:
+    """The section of a markdown text that starts at the line beginning with `heading`, up to the next heading of
+    the same or a higher level. Raises KeyError when no line starts with the heading. Fenced code is not headings."""
+    lines = text.splitlines()
+    start = next((i for i, ln in enumerate(lines) if ln.startswith(heading)), None)
+    if start is None:
+        raise KeyError(heading)
+    lvl, fence, end = _level(lines[start]), False, len(lines)
+    for i in range(start + 1, len(lines)):
+        if lines[i].lstrip().startswith("```"):
+            fence = not fence
+        elif not fence and 0 < _level(lines[i]) <= lvl:
+            end = i
+            break
+    return "\n".join(lines[start:end]).strip().strip("-").strip()
+
+
+def _without_skip(text: str) -> str:
+    a, b = PACK_SKIP
+    return re.sub(re.escape(a) + r".*?" + re.escape(b) + r"\n?", "", text, flags=re.S)
+
+
+def build_pack(repo: Path = REPO, brief: Path = BRIEF) -> str:
+    """One self-contained instruction pack for a stage-2 checklist agent."""
+    parts = ["# Stage-2 pack: everything a checklist agent reads",
+             "Built by `python3 tools/stage2.py pack` from local/stage2_brief.md and sections of AGENTS.md, "
+             "skills/investment-checklist.md and skills/financial-data.md. Do not open those files: this pack is the "
+             "relevant part of them. Where the brief and a skill section differ, the brief wins (it overrides the "
+             "skill's multi-company, parallel-agent and file-path steps).",
+             "", _without_skip(brief.read_text(encoding="utf-8")).strip()]
+    for fname, heading in PACK_SOURCES:
+        parts += ["", f"---\n\n<!-- from {fname}: {heading} -->", "", section((repo / fname).read_text(encoding="utf-8"), heading)]
+    heads = [ln for ln in (repo / PACK_OUTLINE).read_text(encoding="utf-8").splitlines() if _level(ln) in (1, 2)]
+    parts += ["", "---", "", f"## Report skeleton (headings of {PACK_OUTLINE}; fill each, aim for 120–220 lines)", "",
+              "```", *heads, "```"]
+    return "\n".join(parts) + "\n"
+
+
+def write_pack() -> str:
+    text = build_pack()
+    PACK.parent.mkdir(parents=True, exist_ok=True)
+    if not PACK.exists() or PACK.read_text(encoding="utf-8") != text:
+        PACK.write_text(text, encoding="utf-8")
+    return text
 
 
 def folder_name(company: str) -> str:
@@ -172,8 +246,8 @@ def prompt(b: dict, symbol: str, asof: str | None = None) -> str:
     stage1 = (c["stage1"] or "n/a") + (f" (review: {c['review']})" if c["review"] else "") \
         + (f" (fails: {c['fails']})" if c["fails"] else "")
     today = f"- Today is {date.fromisoformat(b['date']):%d %b %Y}" + (f"; latest NSE close in the local store: {asof}" if asof else "")
-    lines = [f"Run a full investment checklist on {c['company']} (NSE: {c['symbol']}). Read local/stage2_brief.md first "
-             "and follow it exactly.", "",
+    lines = [f"Run a full investment checklist on {c['company']} (NSE: {c['symbol']}). Read {PACK.relative_to(REPO)} "
+             "first and follow it exactly; it is the only instruction file you need.", "",
              today + ". Work out the latest filed results from today's date (SEBI: 45 days after a quarter, 60 after "
              "the fiscal year).",
              f"- Report: {report_file(b, c)}",
@@ -222,8 +296,14 @@ def cmd_status(a) -> None:
         print(f"next {min(LAUNCH_AT_ONCE, len(todo))} to launch: {' '.join(todo[:LAUNCH_AT_ONCE])}")
 
 
+def cmd_pack(a) -> None:
+    text = write_pack()
+    print(f"wrote {PACK.relative_to(REPO)}: {len(text.encode()):,} bytes, {len(text.splitlines())} lines")
+
+
 def cmd_prompt(a) -> None:
     b = load_batch(a.name)
+    write_pack()
     try:
         import india_prices
         asof = f"{pd.read_parquet(india_prices.store_path(), columns=['date'])['date'].max():%d %b %Y}"
@@ -275,10 +355,11 @@ def main(argv=None) -> int:
     r.add_argument("name")
     r.add_argument("--date", default=None)
     sub.add_parser("list")
+    sub.add_parser("pack")
     a = ap.parse_args(argv)
     if a.cmd == "prompt" and not (a.all or a.symbol):
         ap.error("prompt needs a SYMBOL or --all")
-    {"select": cmd_select, "status": cmd_status, "prompt": cmd_prompt, "redate": cmd_redate, "list": cmd_list}[a.cmd](a)
+    {"select": cmd_select, "status": cmd_status, "prompt": cmd_prompt, "redate": cmd_redate, "list": cmd_list, "pack": cmd_pack}[a.cmd](a)
     return 0
 
 

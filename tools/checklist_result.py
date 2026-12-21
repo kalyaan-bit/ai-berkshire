@@ -53,6 +53,7 @@ FLAT_PASS_FROM = 0.12      # a PASS must also return >= 12%/yr at today's PE on 
 ENCUMBRANCE_LINE = 25.0    # % of promoter shares pledged or under a non-disposal undertaking (20-21 Dec 2026)
 RECEIVABLES_OCF_PAT = 1.0  # receivables outgrowing revenue: contested at 5-yr OCF/PAT >= 1.0x, fired below (21 Dec 2026)
 RETURN_DP = 3              # returns compared at 0.1 percentage point, as reports print them (22 Dec 2026)
+# A PASS needs encumbrance and auditor verified (non-null); null caps it at GREY (22 Dec 2026).
 
 SECURES = ("promoter_borrowing", "company_funding", "no_loan")
 AUDITOR_FINDINGS = ("clean", "annual_qualified", "resignation", "quarterly_only")
@@ -147,7 +148,8 @@ def compute_verdict(facts: dict, target_base) -> dict:
     """The verdict from Checklist facts: {verdict, veto, computed}. Rules, in order:
     1. a fired veto => FAIL;
     2. price ceiling from the base-case return: not computable => GREY, < FAIL_BELOW => FAIL, < PASS_FROM => GREY,
-       else PASS; a PASS whose flat-multiple return is not computable or < FLAT_PASS_FROM is capped at GREY;
+       else PASS; a PASS whose flat-multiple return is not computable or < FLAT_PASS_FROM, or whose encumbrance or
+       auditor fact is null (not verified), is capped at GREY;
     3. a contested veto caps at GREY; 4. the agent's downgrade (never an upgrade) lowers it further.
     Returns are rounded to 0.1 percentage point before comparing. Stars play no part."""
     f = facts or {}
@@ -175,6 +177,10 @@ def compute_verdict(facts: dict, target_base) -> dict:
             reasons.append(f"flat-multiple return {flat:.1%}/yr < {FLAT_PASS_FROM:.0%}: PASS capped at GREY")
         else:
             reasons.append(f"flat-multiple return {flat:.1%}/yr >= {FLAT_PASS_FROM:.0%}")
+    unverified = [k for k in ("encumbrance", "auditor") if f.get(k) is None]
+    if ceiling == "PASS" and unverified:
+        ceiling = "GREY"
+        reasons.append(f"not verified: {', '.join(unverified)}: PASS capped at GREY")
     v = ceiling
     vetoes = _vetoes(f)
     fired = [x for x in vetoes if x["status"] == "fired"]

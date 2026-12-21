@@ -122,5 +122,30 @@ class TestPrompt(Repo):
             S.prompt(self.batch, "ZZZ")
 
 
+class TestPack(unittest.TestCase):
+    MD = "# T\n\n## A\na1\n### A.1\nx\n```\n## not a heading\n```\n## B\nb\n"
+
+    def test_section_runs_to_next_same_level_heading_and_skips_fences(self):
+        self.assertEqual(S.section(self.MD, "## A"), "## A\na1\n### A.1\nx\n```\n## not a heading\n```")
+        self.assertEqual(S.section(self.MD, "### A.1"), "### A.1\nx\n```\n## not a heading\n```")
+        self.assertEqual(S.section(self.MD, "## B"), "## B\nb")
+
+    def test_missing_heading_is_an_error(self):
+        with self.assertRaises(KeyError):
+            S.section(self.MD, "## Gone")
+
+    def test_skip_markers_drop_brief_lines(self):
+        self.assertEqual(S._without_skip("a\n<!-- pack:skip -->\nread X\n<!-- /pack:skip -->\nb\n"), "a\nb\n")
+
+    def test_real_pack_builds_from_every_source(self):
+        text = S.build_pack()
+        for fname, heading in S.PACK_SOURCES:
+            self.assertIn(f"<!-- from {fname}: {heading} -->", text)
+        self.assertIn("## Report skeleton", text)
+        self.assertIn("record the facts, the code decides", text)
+        self.assertNotIn("### 第二步：并行数据收集", text)            # the skill's launch-parallel-agents step stays out
+        self.assertNotIn("### 第七步：最终结论与写入文件", text)            # and its ~/ file path
+
+
 if __name__ == "__main__":
     unittest.main()
