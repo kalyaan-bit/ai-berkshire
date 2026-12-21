@@ -39,18 +39,11 @@ sys.path.insert(0, str(REPO / "tools"))
 import india_data  # noqa: E402
 import india_prices  # noqa: E402
 import india_fundamentals as F  # noqa: E402
+import india_traps  # noqa: E402
 import india_valuation  # noqa: E402
 
 CR = 1e7
-FIN_INDUSTRY = ("Banks", "Credit Services", "Mortgage Finance", "Insurance",
-                # holding companies, brokers, wealth managers and AMCs: client money, margin funding and investment
-                # books swing operating cash flow, so FCF and OCF/NI say nothing about them (added 20 Dec 2026)
-                "Financial Conglomerates", "Capital Markets", "Asset Management")
-# Industrial companies that consolidate a large captive lender: consolidated FCF and OCF/NI are dominated by loan
-# growth. R2/R5 failures become "manual review: check standalone cash flow" instead of a fail.
-PARENT_WITH_LENDER = {"BAJAJ-AUTO": "Bajaj Auto Credit", "M&M": "Mahindra Finance", "TVSMOTOR": "TVS Credit"}
-# R7 allows dilution from M&A. Known mergers in the window (verify before relying on the exemption):
-KNOWN_MERGERS = {"HDFCBANK": "HDFC Ltd merger, Jul 2023", "COHANCE": "Suven-Cohance merger, 2025"}
+# Financial track, captive lenders and mergers live in the trap register (tools/india_traps.py).
 def measure(c: "F.Company | None", nse_industry: str = "", px: pd.DataFrame | None = None, symbol: str = "") -> dict:
     """The screen's figures for one company. c: company fundamentals (india_fundamentals.company; None = not
     fetched). px: its adjusted price history (india_prices; None = not in the store). Pure: no files, no network."""
@@ -75,7 +68,7 @@ def measure(c: "F.Company | None", nse_industry: str = "", px: pd.DataFrame | No
     gp, ebit, intr, ocf, capex, eq, debt, shares = map(get, ("gross_profit", "ebit", "interest", "ocf", "capex",
                                                               "equity", "debt", "shares"))
 
-    fin = any(k in (out["yf_industry"] or "") for k in FIN_INDUSTRY)
+    fin = india_traps.is_financial(out["yf_industry"])
     out["track"] = "financial" if fin else "standard"
     out["revenue_cr"] = rev.iloc[-1] / CR
     out["net_income_cr"] = ni.iloc[-1] / CR
@@ -169,22 +162,22 @@ def judge(m: dict) -> dict:
             fails.append(f"R6 NM {nm:.1%}")
     sg = m.get("share_growth")
     if sg is not None and not pd.isna(sg) and sg > 0.20:
-        if m["symbol"] in KNOWN_MERGERS:
-            exempt.append(f"R7 M&A ({KNOWN_MERGERS[m['symbol']]}; verify)")
+        if m["symbol"] in india_traps.MERGERS:
+            exempt.append(f"R7 M&A ({india_traps.MERGERS[m['symbol']]}; verify)")
         else:
             fails.append(f"R7 shares +{sg:.0%} (check if M&A)")
     mv = m.get("mcap_vs_yahoo")
     if mv is not None and not pd.isna(mv) and abs(mv) > 0.10:
         review.append(f"market cap {mv:+.0%} vs Yahoo: check share count") if not fails else None
-    if m["symbol"] in PARENT_WITH_LENDER:
+    if m["symbol"] in india_traps.CAPTIVE_LENDERS:
         cash = [f for f in fails if f.startswith(("R2", "R5"))]
         if cash:
             fails = [f for f in fails if f not in cash]
-            review.append("consolidates " + PARENT_WITH_LENDER[m["symbol"]] + ": " + "; ".join(cash)
+            review.append("consolidates " + india_traps.CAPTIVE_LENDERS[m["symbol"]] + ": " + "; ".join(cash)
                           + " -> check standalone cash flow")
     verdict = "FAIL" if fails else ("REVIEW" if review else "PASS")
     return {"verdict": verdict, "fails": "; ".join(fails), "review": "; ".join(review), "exempt": ",".join(exempt),
-            "india_veto": bool(not fin and m["symbol"] not in PARENT_WITH_LENDER and m.get("ocf_to_ni") is not None and not pd.isna(m.get("ocf_to_ni"))
+            "india_veto": bool(not fin and m["symbol"] not in india_traps.CAPTIVE_LENDERS and m.get("ocf_to_ni") is not None and not pd.isna(m.get("ocf_to_ni"))
                                and m["ocf_to_ni"] < 0.5)}
 
 
@@ -264,7 +257,7 @@ def main(argv=None) -> int:
           "- Ratios are averages of each fiscal year's value (ROE = net income / year-end equity); OCF/NI and FCF are sums over the years available.",
           "- Gross margin is n/a when Yahoo reports gross profit equal to revenue (common for Indian services/financials); R4 then does not apply.",
           "- R7 does not know whether dilution came from an acquisition (an allowed reason): failing stocks marked 'check if M&A' may deserve a second look.",
-          "- R7 share growth is corrected for splits/bonuses using the NSE price store's adjustment factors; mergers listed in KNOWN_MERGERS are exempted (verify).",
+          "- R7 share growth is corrected for splits/bonuses using the NSE price store's adjustment factors; mergers listed in tools/india_traps.py are exempted (verify).",
           "- Companies reporting to Yahoo in another currency (INFY, HCLTECH: USD) are converted at today's rate; ratios are unaffected.",
           "- Exemption C (Costco-style membership / high-turnover models) needs judgement, so candidates are listed for manual review instead of auto-passing.",
           f"- Full data for all {len(t)} stocks: `{out.with_suffix('.csv').relative_to(REPO)}`.", ""]

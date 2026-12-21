@@ -77,33 +77,7 @@ GATE_MIN_HISTORY_DAYS = 730   # listings under 2 years always get an agent
 GATE_RECHECK_DROP = 0.15      # a gated company is re-checked after a 15% fall from its gate price
 
 # Known traps, matched on symbol or on Yahoo industry (prefix). Each matching trap goes into the agent prompt.
-TRAPS = [
-    dict(name="captive lender", symbols={"BAJAJ-AUTO", "M&M", "TVSMOTOR"}, industries=(),
-         text="Consolidates a captive lender: judge cash conversion on STANDALONE cash flow; consolidated OCF is loan growth."),
-    dict(name="holding company", symbols={"BAJAJFINSV", "CHOLAHLDNG", "TATAINVEST"}, industries=("Financial Conglomerates",),
-         text="Holding company: value on sum-of-the-parts with a holdco discount; financial track."),
-    dict(name="broker / AMC / exchange", symbols={"IIFL"}, industries=("Capital Markets", "Asset Management",
-                                                                       "Financial Data & Stock Exchanges"),
-         text="Broker / AMC / exchange: client money and margin funding swing operating cash flow; use earnings quality, "
-              "AUM / volumes and payout instead of OCF/NI."),
-    dict(name="bank / lender", symbols=set(), industries=("Banks", "Credit Services", "Mortgage Finance"),
-         text="Lender: apply the bank metrics in skills/financial-data.md (GNPA/NNPA, credit cost, CRAR, ROA, P/B); "
-              "FCF and gross margin are meaningless."),
-    dict(name="insurer", symbols=set(), industries=("Insurance",),
-         text="Insurer: value on embedded value (P/EV) and VNB margin, not PE alone; use the P/EV route for the entry price."),
-    dict(name="commodity / PSU", symbols={"GESHIP", "WELCORP"},
-         industries=("Steel", "Aluminum", "Thermal Coal", "Coking Coal", "Oil & Gas", "Utilities", "Marine Shipping",
-                     "Other Industrial Metals", "Copper", "Gold", "Silver"),
-         text="Cyclical / possibly state-owned: use mid-cycle earnings, not the latest year; note government ownership "
-              "and capital-allocation risk."),
-    dict(name="merger dilution", symbols={"HDFCBANK", "COHANCE"}, industries=(),
-         text="Share count rose through a merger: dilution from that merger is allowed by R7, but check the deal terms."),
-]
-GENERAL_TRAPS = [
-    "Bonus / split history: check it before trusting a PE band or multi-year CAGR (caveat in skills/financial-data.md).",
-    "Promoter encumbrance: record pledges AND non-disposal undertakings in facts.encumbrance with what they secure "
-    "(promoter_borrowing | company_funding | no_loan); the verdict command applies the >25% rulings (21 Dec 2026).",
-]
+# Known traps (industry and company special cases) live in the register: tools/india_traps.py.
 
 
 def _level(line: str) -> int:
@@ -294,9 +268,8 @@ def load_results(folder: Path = RESULTS) -> dict:
 
 
 def traps_for(c: dict) -> list[str]:
-    ind = c.get("industry") or ""
-    hits = [t["text"] for t in TRAPS if c["symbol"] in t["symbols"] or any(ind.startswith(i) for i in t["industries"])]
-    return hits + GENERAL_TRAPS
+    import india_traps
+    return india_traps.traps_for(c["symbol"], c.get("industry"))
 
 
 def _num(x, nd=3):
