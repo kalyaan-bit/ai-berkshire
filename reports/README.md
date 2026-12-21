@@ -4,7 +4,7 @@
 > 新增报告先 `git add`，再运行 `python3 tools/reports_index.py`，将报告与索引一并提交。
 > 只收录成品报告；证据、审计、复算、底稿等中间产物不在此列，完整清单见 `index.json`。
 
-**2654 份报告** · **415 家公司** · **29 个专题** · 最近更新 2026-12-22
+**2674 份报告** · **435 家公司** · **29 个专题** · 最近更新 2026-12-22
 
 [最近更新](#最近更新) · [按公司](#按公司) · [专题研究](#专题研究) · [大师研究](#大师研究) · [筛选池](#筛选池)
 
@@ -14,6 +14,26 @@
 
 | 日期 | 报告 | 归属 | 类型 |
 |------|------|------|------|
+| 2026-12-22 | [Travel Food Services — Buffett Pre-Purchase Checklist](Travel-Food-Services/Travel-Food-Services-checklist-20261222.md) | Travel-Food-Services | 研究 |
+| 2026-12-22 | [The South Indian Bank — Buffett Pre-Purchase Checklist](The-South-Indian-Bank/The-South-Indian-Bank-checklist-20261222.md) | The-South-Indian-Bank | 研究 |
+| 2026-12-22 | [Shreeji Shipping Global — Buffett Pre-Purchase Checklist](Shreeji-Shipping-Global/Shreeji-Shipping-Global-checklist-20261222.md) | Shreeji-Shipping-Global | 研究 |
+| 2026-12-22 | [Shaily Engineering Plastics — Buffett Pre-Purchase Checklist](Shaily-Engineering-Plastics/Shaily-Engineering-Plastics-checklist-20261222.md) | Shaily-Engineering-Plastics | 研究 |
+| 2026-12-22 | [Ratnamani Metals & Tubes — Buffett Pre-Purchase Checklist](Ratnamani-Metals-and-Tubes/Ratnamani-Metals-and-Tubes-checklist-20261222.md) | Ratnamani-Metals-and-Tubes | 研究 |
+| 2026-12-22 | [Quality Power Electrical Equipments — Buffett Pre-Purchase Checklist](Quality-Power-Electrical-Equipments/Quality-Power-Electrical-Equipments-checklist-20261222.md) | Quality-Power-Electrical-Equipments | 研究 |
+| 2026-12-22 | [Pfizer Limited — Buffett Pre-Purchase Checklist](Pfizer/Pfizer-checklist-20261222.md) | Pfizer | 研究 |
+| 2026-12-22 | [Molbio Diagnostics — Buffett Pre-Purchase Checklist](Molbio-Diagnostics/Molbio-Diagnostics-checklist-20261222.md) | Molbio-Diagnostics | 研究 |
+| 2026-12-22 | [Metropolis Healthcare — Buffett Pre-Purchase Checklist](Metropolis-Healthcare/Metropolis-Healthcare-checklist-20261222.md) | Metropolis-Healthcare | 研究 |
+| 2026-12-22 | [Marksans Pharma — Buffett Pre-Purchase Checklist](Marksans-Pharma/Marksans-Pharma-checklist-20261222.md) | Marksans-Pharma | 研究 |
+| 2026-12-22 | [LMW Limited — Buffett Pre-Purchase Checklist](LMW/LMW-checklist-20261222.md) | LMW | 研究 |
+| 2026-12-22 | [Ingersoll Rand (India) — Buffett Pre-Purchase Checklist](Ingersoll-Rand-India/Ingersoll-Rand-India-checklist-20261222.md) | Ingersoll-Rand-India | 研究 |
+| 2026-12-22 | [Indo Count Industries — Buffett Pre-Purchase Checklist](Indo-Count-Industries/Indo-Count-Industries-checklist-20261222.md) | Indo-Count-Industries | 研究 |
+| 2026-12-22 | [Indegene Limited — Buffett Pre-Purchase Checklist](Indegene/Indegene-checklist-20261222.md) | Indegene | 研究 |
+| 2026-12-22 | [Grindwell Norton — Buffett Pre-Purchase Checklist](Grindwell-Norton/Grindwell-Norton-checklist-20261222.md) | Grindwell-Norton | 研究 |
+| 2026-12-22 | [Eris Lifesciences — Buffett Pre-Purchase Checklist](Eris-Lifesciences/Eris-Lifesciences-checklist-20261222.md) | Eris-Lifesciences | 研究 |
+| 2026-12-22 | [Dr. Agarwal's Health Care — Buffett Pre-Purchase Checklist](Dr-Agarwals-Health-Care/Dr-Agarwals-Health-Care-checklist-20261222.md) | Dr-Agarwals-Health-Care | 研究 |
+| 2026-12-22 | [Bonfiglioli Transmissions — Buffett Pre-Purchase Checklist](Bonfiglioli-Transmissions/Bonfiglioli-Transmissions-checklist-20261222.md) | Bonfiglioli-Transmissions | 研究 |
+| 2026-12-22 | [Bayer CropScience — Buffett Pre-Purchase Checklist](Bayer-Cropscience/Bayer-Cropscience-checklist-20261222.md) | Bayer-Cropscience | 研究 |
+| 2026-12-22 | [Alivus Life Sciences — Buffett Pre-Purchase Checklist](Alivus-Life-Sciences/Alivus-Life-Sciences-checklist-20261222.md) | Alivus-Life-Sciences | 研究 |
 | 2026-12-22 | [Sundaram Finance — Buffett Pre-Purchase Checklist](Sundaram-Finance/Sundaram-Finance-checklist-20261222.md) | Sundaram-Finance | 研究 |
 | 2026-12-22 | [Schaeffler India — Buffett Pre-Purchase Checklist](Schaeffler-India/Schaeffler-India-checklist-20261222.md) | Schaeffler-India | 研究 |
 | 2026-12-22 | [SBI Cards and Payment Services — Buffett Pre-Purchase Checklist](SBI-Cards-and-Payment-Services/SBI-Cards-and-Payment-Services-checklist-20261222.md) | SBI-Cards-and-Payment-Services | 研究 |
@@ -34,26 +54,6 @@
 | 2026-12-22 | [3M India — Buffett Pre-Purchase Checklist](3M-India/3M-India-checklist-20261222.md) | 3M-India | 研究 |
 | 2026-12-22 | [SBI Funds Management — Buffett Pre-Purchase Checklist](SBI-Funds-Management/SBI-Funds-Management-checklist-20261222.md) | SBI-Funds-Management | 组织管理 |
 | 2026-12-22 | [Jio Platforms — Buffett Pre-Purchase Checklist](Jio-Platforms/Jio-Platforms-checklist-20261222.md) | Jio-Platforms | 研究 |
-| 2026-12-22 | [当智能越来越廉价，普通打工人的未来在哪里？](AI产业研究/公众号-当智能越来越廉价普通打工人的未来在哪里-20261222.md) | AI产业研究 | 公众号 |
-| 2026-12-21 | [Shipping Corporation of India — Buffett Pre-Purchase Checklist](Shipping-Corporation-of-India/Shipping-Corporation-of-India-checklist-20261221.md) | Shipping-Corporation-of-India | 研究 |
-| 2026-12-21 | [RailTel Corporation of India — Buffett Pre-Purchase Checklist](Railtel-Corporation-Of-India/Railtel-Corporation-Of-India-checklist-20261221.md) | Railtel-Corporation-Of-India | 研究 |
-| 2026-12-21 | [RITES Ltd — Buffett Pre-Purchase Checklist](RITES/RITES-checklist-20261221.md) | RITES | 研究 |
-| 2026-12-21 | [Jubilant Ingrevia — Buffett Pre-Purchase Checklist](Jubilant-Ingrevia/Jubilant-Ingrevia-checklist-20261221.md) | Jubilant-Ingrevia | 研究 |
-| 2026-12-21 | [Intellect Design Arena — Buffett Pre-Purchase Checklist](Intellect-Design-Arena/Intellect-Design-Arena-checklist-20261221.md) | Intellect-Design-Arena | 研究 |
-| 2026-12-21 | [IndiaMART InterMESH — Buffett Pre-Purchase Checklist](Indiamart-Intermesh/Indiamart-Intermesh-checklist-20261221.md) | Indiamart-Intermesh | 研究 |
-| 2026-12-21 | [Clean Science and Technology — Buffett Pre-Purchase Checklist](Clean-Science-and-Technology/Clean-Science-and-Technology-checklist-20261221.md) | Clean-Science-and-Technology | 研究 |
-| 2026-12-21 | [Birlasoft — Buffett Pre-Purchase Checklist](Birlasoft/Birlasoft-checklist-20261221.md) | Birlasoft | 研究 |
-| 2026-12-21 | [Bata India — Buffett Pre-Purchase Checklist](Bata-India/Bata-India-checklist-20261221.md) | Bata-India | 研究 |
-| 2026-12-21 | [Aavas Financiers — Buffett Pre-Purchase Checklist](Aavas-Financiers/Aavas-Financiers-checklist-20261221.md) | Aavas-Financiers | 研究 |
-| 2026-12-21 | [UTI Asset Management Company — Buffett Pre-Purchase Checklist](UTI-Asset-Management/UTI-Asset-Management-checklist-20261221.md) | UTI-Asset-Management | 组织管理 |
-| 2026-12-21 | [Tega Industries — Buffett Pre-Purchase Checklist](Tega-Industries/Tega-Industries-checklist-20261221.md) | Tega-Industries | 研究 |
-| 2026-12-21 | [PCBL Chemical — Buffett Pre-Purchase Checklist](PCBL-Chemical/PCBL-Chemical-checklist-20261221.md) | PCBL-Chemical | 研究 |
-| 2026-12-21 | [Mahanagar Gas — Buffett Pre-Purchase Checklist](Mahanagar-Gas/Mahanagar-Gas-checklist-20261221.md) | Mahanagar-Gas | 研究 |
-| 2026-12-21 | [Lemon Tree Hotels — Buffett Pre-Purchase Checklist](Lemon-Tree-Hotels/Lemon-Tree-Hotels-checklist-20261221.md) | Lemon-Tree-Hotels | 研究 |
-| 2026-12-21 | [JK Tyre & Industries — Buffett Pre-Purchase Checklist](JK-Tyre-and-Industries/JK-Tyre-and-Industries-checklist-20261221.md) | JK-Tyre-and-Industries | 研究 |
-| 2026-12-21 | [Home First Finance Company India — Buffett Pre-Purchase Checklist](Home-First-Finance-Company-India/Home-First-Finance-Company-India-checklist-20261221.md) | Home-First-Finance-Company-India | 研究 |
-| 2026-12-21 | [Elecon Engineering — Buffett Pre-Purchase Checklist](Elecon-Engineering/Elecon-Engineering-checklist-20261221.md) | Elecon-Engineering | 研究 |
-| 2026-12-21 | [Concord Biotech — Buffett Pre-Purchase Checklist](Concord-Biotech/Concord-Biotech-checklist-20261221.md) | Concord-Biotech | 研究 |
 
 ---
 
@@ -1976,6 +1976,13 @@
 </details>
 
 <details>
+<summary><b>Alivus-Life-Sciences</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Alivus Life Sciences — Buffett Pre-Purchase Checklist](Alivus-Life-Sciences/Alivus-Life-Sciences-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Alkem-Laboratories</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Alkem Laboratories — Buffett Pre-Purchase Checklist](Alkem-Laboratories/Alkem-Laboratories-checklist-20261221.md) — 研究
@@ -2179,6 +2186,13 @@
 </details>
 
 <details>
+<summary><b>Bayer-Cropscience</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Bayer CropScience — Buffett Pre-Purchase Checklist](Bayer-Cropscience/Bayer-Cropscience-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Berger-Paints-India</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Berger Paints India — Buffett Pre-Purchase Checklist](Berger-Paints-India/Berger-Paints-India-checklist-20261221.md) — 研究
@@ -2217,6 +2231,13 @@
 <summary><b>Birlasoft</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Birlasoft — Buffett Pre-Purchase Checklist](Birlasoft/Birlasoft-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Bonfiglioli-Transmissions</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Bonfiglioli Transmissions — Buffett Pre-Purchase Checklist](Bonfiglioli-Transmissions/Bonfiglioli-Transmissions-checklist-20261222.md) — 研究
 
 </details>
 
@@ -2501,6 +2522,13 @@
 </details>
 
 <details>
+<summary><b>Dr-Agarwals-Health-Care</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Dr. Agarwal's Health Care — Buffett Pre-Purchase Checklist](Dr-Agarwals-Health-Care/Dr-Agarwals-Health-Care-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Dr-Lal-Path-Labs</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [Dr. Lal PathLabs — Buffett Pre-Purchase Checklist](Dr-Lal-Path-Labs/Dr-Lal-Path-Labs-checklist-20261220.md) — 研究
@@ -2560,6 +2588,13 @@
 <summary><b>Endurance-Technologies</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Endurance Technologies — Buffett Pre-Purchase Checklist](Endurance-Technologies/Endurance-Technologies-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Eris-Lifesciences</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Eris Lifesciences — Buffett Pre-Purchase Checklist](Eris-Lifesciences/Eris-Lifesciences-checklist-20261222.md) — 研究
 
 </details>
 
@@ -2714,6 +2749,13 @@
 <summary><b>Great-Eastern-Shipping</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [Great Eastern Shipping — Buffett Pre-Purchase Checklist](Great-Eastern-Shipping/Great-Eastern-Shipping-checklist-20261220.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Grindwell-Norton</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Grindwell Norton — Buffett Pre-Purchase Checklist](Grindwell-Norton/Grindwell-Norton-checklist-20261222.md) — 研究
 
 </details>
 
@@ -2914,6 +2956,13 @@
 </details>
 
 <details>
+<summary><b>Indegene</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Indegene Limited — Buffett Pre-Purchase Checklist](Indegene/Indegene-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Indiamart-Intermesh</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [IndiaMART InterMESH — Buffett Pre-Purchase Checklist](Indiamart-Intermesh/Indiamart-Intermesh-checklist-20261221.md) — 研究
@@ -2970,6 +3019,13 @@
 </details>
 
 <details>
+<summary><b>Indo-Count-Industries</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Indo Count Industries — Buffett Pre-Purchase Checklist](Indo-Count-Industries/Indo-Count-Industries-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Indraprastha-Gas</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [Indraprastha Gas (IGL) — Buffett Pre-Purchase Checklist](Indraprastha-Gas/Indraprastha-Gas-checklist-20261220.md) — 研究
@@ -2994,6 +3050,13 @@
 <summary><b>Infosys</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [Infosys — Buffett Pre-Purchase Checklist](Infosys/Infosys-checklist-20261220.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Ingersoll-Rand-India</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Ingersoll Rand (India) — Buffett Pre-Purchase Checklist](Ingersoll-Rand-India/Ingersoll-Rand-India-checklist-20261222.md) — 研究
 
 </details>
 
@@ -3180,6 +3243,13 @@
 </details>
 
 <details>
+<summary><b>LMW</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [LMW Limited — Buffett Pre-Purchase Checklist](LMW/LMW-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>LT-Foods</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [LT Foods — Buffett Pre-Purchase Checklist](LT-Foods/LT-Foods-checklist-20261221.md) — 研究
@@ -3292,6 +3362,13 @@
 </details>
 
 <details>
+<summary><b>Marksans-Pharma</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Marksans Pharma — Buffett Pre-Purchase Checklist](Marksans-Pharma/Marksans-Pharma-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Maruti-Suzuki-India</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [Maruti Suzuki India — Buffett Pre-Purchase Checklist](Maruti-Suzuki-India/Maruti-Suzuki-India-checklist-20261220.md) — 研究
@@ -3313,9 +3390,23 @@
 </details>
 
 <details>
+<summary><b>Metropolis-Healthcare</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Metropolis Healthcare — Buffett Pre-Purchase Checklist](Metropolis-Healthcare/Metropolis-Healthcare-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Minda-Corporation</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Minda Corporation — Buffett Pre-Purchase Checklist](Minda-Corporation/Minda-Corporation-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Molbio-Diagnostics</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Molbio Diagnostics — Buffett Pre-Purchase Checklist](Molbio-Diagnostics/Molbio-Diagnostics-checklist-20261222.md) — 研究
 
 </details>
 
@@ -3488,6 +3579,13 @@
 </details>
 
 <details>
+<summary><b>Pfizer</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Pfizer Limited — Buffett Pre-Purchase Checklist](Pfizer/Pfizer-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Phoenix-Mills</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Phoenix Mills — Buffett Pre-Purchase Checklist](Phoenix-Mills/Phoenix-Mills-checklist-20261221.md) — 研究
@@ -3551,6 +3649,13 @@
 </details>
 
 <details>
+<summary><b>Quality-Power-Electrical-Equipments</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Quality Power Electrical Equipments — Buffett Pre-Purchase Checklist](Quality-Power-Electrical-Equipments/Quality-Power-Electrical-Equipments-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>REC</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [REC Ltd — Buffett Pre-Purchase Checklist](REC/REC-checklist-20261220.md) — 研究
@@ -3589,6 +3694,13 @@
 <summary><b>Rainbow-Childrens-Medicare</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Rainbow Children's Medicare — Buffett Pre-Purchase Checklist](Rainbow-Childrens-Medicare/Rainbow-Childrens-Medicare-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Ratnamani-Metals-and-Tubes</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Ratnamani Metals & Tubes — Buffett Pre-Purchase Checklist](Ratnamani-Metals-and-Tubes/Ratnamani-Metals-and-Tubes-checklist-20261222.md) — 研究
 
 </details>
 
@@ -3649,9 +3761,23 @@
 </details>
 
 <details>
+<summary><b>Shaily-Engineering-Plastics</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Shaily Engineering Plastics — Buffett Pre-Purchase Checklist](Shaily-Engineering-Plastics/Shaily-Engineering-Plastics-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Shipping-Corporation-of-India</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Shipping Corporation of India — Buffett Pre-Purchase Checklist](Shipping-Corporation-of-India/Shipping-Corporation-of-India-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Shreeji-Shipping-Global</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Shreeji Shipping Global — Buffett Pre-Purchase Checklist](Shreeji-Shipping-Global/Shreeji-Shipping-Global-checklist-20261222.md) — 研究
 
 </details>
 
@@ -3810,6 +3936,13 @@
 </details>
 
 <details>
+<summary><b>The-South-Indian-Bank</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [The South Indian Bank — Buffett Pre-Purchase Checklist](The-South-Indian-Bank/The-South-Indian-Bank-checklist-20261222.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Timken-India</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Timken India — Buffett Pre-Purchase Checklist](Timken-India/Timken-India-checklist-20261221.md) — 研究
@@ -3827,6 +3960,13 @@
 <summary><b>Torrent-Pharmaceuticals</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [Torrent Pharmaceuticals — Buffett Pre-Purchase Checklist](Torrent-Pharmaceuticals/Torrent-Pharmaceuticals-checklist-20261220.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Travel-Food-Services</b> · 1 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Travel Food Services — Buffett Pre-Purchase Checklist](Travel-Food-Services/Travel-Food-Services-checklist-20261222.md) — 研究
 
 </details>
 

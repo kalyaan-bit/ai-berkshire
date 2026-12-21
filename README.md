@@ -20,7 +20,7 @@
 
 > 📖 **想读报告，用 [阅读站](https://xbtlin.github.io/ai-berkshire/)**：成品报告按公司、专题、时间整理，电脑和手机都好读，可搜索、记住阅读进度。
 >
-> 📊 全部 2654 份报告（含底稿）· 415 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
+> 📊 全部 2674 份报告（含底稿）· 435 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
 
 <!-- REPORTS-BANNER:END -->
 
@@ -703,18 +703,18 @@ REM 可选：安装 Codex slash prompts
 
 <!-- REPORTS-INDEX:START 由 tools/reports_index.py 自动更新，勿手改 -->
 
-**📊 [全部研究索引 →](reports/README.md)** ｜ 2654 份报告 · 415 家公司 · 29 个专题 · 更新至 2026-12-22
+**📊 [全部研究索引 →](reports/README.md)** ｜ 2674 份报告 · 435 家公司 · 29 个专题 · 更新至 2026-12-22
 
 最近更新：
 
 | 日期 | 报告 | 归属 |
 |------|------|------|
-| 2026-12-22 | [Sundaram Finance — Buffett Pre-Purchase Checklist](reports/Sundaram-Finance/Sundaram-Finance-checklist-20261222.md) | Sundaram-Finance |
-| 2026-12-22 | [Schaeffler India — Buffett Pre-Purchase Checklist](reports/Schaeffler-India/Schaeffler-India-checklist-20261222.md) | Schaeffler-India |
-| 2026-12-22 | [SBI Cards and Payment Services — Buffett Pre-Purchase Checklist](reports/SBI-Cards-and-Payment-Services/SBI-Cards-and-Payment-Services-checklist-20261222.md) | SBI-Cards-and-Payment-Services |
-| 2026-12-22 | [Elgi Equipments — Buffett Pre-Purchase Checklist](reports/Elgi-Equipments/Elgi-Equipments-checklist-20261222.md) | Elgi-Equipments |
-| 2026-12-22 | [Can Fin Homes — Buffett Pre-Purchase Checklist](reports/Can-Fin-Homes/Can-Fin-Homes-checklist-20261222.md) | Can-Fin-Homes |
-| 2026-12-22 | [Bharti Hexacom — Buffett Pre-Purchase Checklist](reports/Bharti-Hexacom/Bharti-Hexacom-checklist-20261222.md) | Bharti-Hexacom |
+| 2026-12-22 | [Travel Food Services — Buffett Pre-Purchase Checklist](reports/Travel-Food-Services/Travel-Food-Services-checklist-20261222.md) | Travel-Food-Services |
+| 2026-12-22 | [The South Indian Bank — Buffett Pre-Purchase Checklist](reports/The-South-Indian-Bank/The-South-Indian-Bank-checklist-20261222.md) | The-South-Indian-Bank |
+| 2026-12-22 | [Shreeji Shipping Global — Buffett Pre-Purchase Checklist](reports/Shreeji-Shipping-Global/Shreeji-Shipping-Global-checklist-20261222.md) | Shreeji-Shipping-Global |
+| 2026-12-22 | [Shaily Engineering Plastics — Buffett Pre-Purchase Checklist](reports/Shaily-Engineering-Plastics/Shaily-Engineering-Plastics-checklist-20261222.md) | Shaily-Engineering-Plastics |
+| 2026-12-22 | [Ratnamani Metals & Tubes — Buffett Pre-Purchase Checklist](reports/Ratnamani-Metals-and-Tubes/Ratnamani-Metals-and-Tubes-checklist-20261222.md) | Ratnamani-Metals-and-Tubes |
+| 2026-12-22 | [Quality Power Electrical Equipments — Buffett Pre-Purchase Checklist](reports/Quality-Power-Electrical-Equipments/Quality-Power-Electrical-Equipments-checklist-20261222.md) | Quality-Power-Electrical-Equipments |
 
 <!-- REPORTS-INDEX:END -->
 
