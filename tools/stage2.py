@@ -647,9 +647,10 @@ def cmd_close(a) -> None:
             run("tools/india_index_report.py", "--index", i)
         run("tools/india_index_report.py", "--index", "nifty500", "--checked-only", "--notes", "local/stage2_notes.md")
         run("tools/india_site.py")
+    # the index only lists reports already staged in git, so stage the reports first, then rebuild and stage the index
+    subprocess.run(["git", "add", *folders] + (["reports/India-screens"] if a.final else []), cwd=REPO, check=True)
     run("tools/reports_index.py")
-    subprocess.run(["git", "add", *folders, "README.md", "reports/README.md", "reports/index.json"]
-                   + (["reports/India-screens"] if a.final else []), cwd=REPO, check=True)
+    subprocess.run(["git", "add", "README.md", "reports/README.md", "reports/index.json"], cwd=REPO, check=True)
     run("tools/reports_index.py", "--check")
     print(f"staged {len(folders)} report folder(s) and the index; review, then commit "
           f"({len(bad)} invalid result(s) to re-run with `next`)")

@@ -4,7 +4,7 @@
 > 新增报告先 `git add`，再运行 `python3 tools/reports_index.py`，将报告与索引一并提交。
 > 只收录成品报告；证据、审计、复算、底稿等中间产物不在此列，完整清单见 `index.json`。
 
-**2646 份报告** · **415 家公司** · **29 个专题** · 最近更新 2026-12-22
+**2654 份报告** · **415 家公司** · **29 个专题** · 最近更新 2026-12-22
 
 [最近更新](#最近更新) · [按公司](#按公司) · [专题研究](#专题研究) · [大师研究](#大师研究) · [筛选池](#筛选池)
 
@@ -14,6 +14,14 @@
 
 | 日期 | 报告 | 归属 | 类型 |
 |------|------|------|------|
+| 2026-12-22 | [Sundaram Finance — Buffett Pre-Purchase Checklist](Sundaram-Finance/Sundaram-Finance-checklist-20261222.md) | Sundaram-Finance | 研究 |
+| 2026-12-22 | [Schaeffler India — Buffett Pre-Purchase Checklist](Schaeffler-India/Schaeffler-India-checklist-20261222.md) | Schaeffler-India | 研究 |
+| 2026-12-22 | [SBI Cards and Payment Services — Buffett Pre-Purchase Checklist](SBI-Cards-and-Payment-Services/SBI-Cards-and-Payment-Services-checklist-20261222.md) | SBI-Cards-and-Payment-Services | 研究 |
+| 2026-12-22 | [Elgi Equipments — Buffett Pre-Purchase Checklist](Elgi-Equipments/Elgi-Equipments-checklist-20261222.md) | Elgi-Equipments | 研究 |
+| 2026-12-22 | [Can Fin Homes — Buffett Pre-Purchase Checklist](Can-Fin-Homes/Can-Fin-Homes-checklist-20261222.md) | Can-Fin-Homes | 研究 |
+| 2026-12-22 | [Bharti Hexacom — Buffett Pre-Purchase Checklist](Bharti-Hexacom/Bharti-Hexacom-checklist-20261222.md) | Bharti-Hexacom | 研究 |
+| 2026-12-22 | [Bajaj Finance — Buffett Pre-Purchase Checklist](Bajaj-Finance/Bajaj-Finance-checklist-20261222.md) | Bajaj-Finance | 研究 |
+| 2026-12-22 | [AU Small Finance Bank — Buffett Pre-Purchase Checklist](AU-Small-Finance-Bank/AU-Small-Finance-Bank-checklist-20261222.md) | AU-Small-Finance-Bank | 研究 |
 | 2026-12-22 | [Fine Organic Industries — Buffett Pre-Purchase Checklist](Fine-Organic-Industries/Fine-Organic-Industries-checklist-20261222.md) | Fine-Organic-Industries | 研究 |
 | 2026-12-22 | [Sundram Fasteners — Buffett Pre-Purchase Checklist](Sundram-Fasteners/Sundram-Fasteners-checklist-20261222.md) | Sundram-Fasteners | 研究 |
 | 2026-12-22 | [Procter & Gamble Hygiene and Health Care — Buffett Pre-Purchase Checklist](Procter-and-Gamble-Hygiene-and-Health-Care/Procter-and-Gamble-Hygiene-and-Health-Care-checklist-20261222.md) | Procter-and-Gamble-Hygiene-and-Health-Care | 研究 |
@@ -46,14 +54,6 @@
 | 2026-12-21 | [Home First Finance Company India — Buffett Pre-Purchase Checklist](Home-First-Finance-Company-India/Home-First-Finance-Company-India-checklist-20261221.md) | Home-First-Finance-Company-India | 研究 |
 | 2026-12-21 | [Elecon Engineering — Buffett Pre-Purchase Checklist](Elecon-Engineering/Elecon-Engineering-checklist-20261221.md) | Elecon-Engineering | 研究 |
 | 2026-12-21 | [Concord Biotech — Buffett Pre-Purchase Checklist](Concord-Biotech/Concord-Biotech-checklist-20261221.md) | Concord-Biotech | 研究 |
-| 2026-12-21 | [Zensar Technologies — Buffett Pre-Purchase Checklist](Zensar-Technolgies/Zensar-Technolgies-checklist-20261221.md) | Zensar-Technolgies | 研究 |
-| 2026-12-21 | [Usha Martin — Buffett Pre-Purchase Checklist](Usha-Martin/Usha-Martin-checklist-20261221.md) | Usha-Martin | 研究 |
-| 2026-12-21 | [Trident Ltd — Buffett Pre-Purchase Checklist](Trident/Trident-checklist-20261221.md) | Trident | 研究 |
-| 2026-12-21 | [Rainbow Children's Medicare — Buffett Pre-Purchase Checklist](Rainbow-Childrens-Medicare/Rainbow-Childrens-Medicare-checklist-20261221.md) | Rainbow-Childrens-Medicare | 研究 |
-| 2026-12-21 | [Kirloskar Brothers — Buffett Pre-Purchase Checklist](Kirloskar-Brothers/Kirloskar-Brothers-checklist-20261221.md) | Kirloskar-Brothers | 研究 |
-| 2026-12-21 | [Chambal Fertilisers & Chemicals — Buffett Pre-Purchase Checklist](Chambal-Fertilizers-and-Chemicals/Chambal-Fertilizers-and-Chemicals-checklist-20261221.md) | Chambal-Fertilizers-and-Chemicals | 研究 |
-| 2026-12-21 | [Ceat Ltd — Buffett Pre-Purchase Checklist](Ceat/Ceat-checklist-20261221.md) | Ceat | 研究 |
-| 2026-12-21 | [CarTrade Tech — Buffett Pre-Purchase Checklist](Cartrade-Tech/Cartrade-Tech-checklist-20261221.md) | Cartrade-Tech | 研究 |
 
 ---
 
@@ -1707,6 +1707,46 @@
 </details>
 
 <details>
+<summary><b>AU-Small-Finance-Bank</b> · 2 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [AU Small Finance Bank — Buffett Pre-Purchase Checklist](AU-Small-Finance-Bank/AU-Small-Finance-Bank-checklist-20261222.md) — 研究
+- `2026-12-21` [AU Small Finance Bank — Buffett Pre-Purchase Checklist](AU-Small-Finance-Bank/AU-Small-Finance-Bank-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Bajaj-Finance</b> · 2 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Bajaj Finance — Buffett Pre-Purchase Checklist](Bajaj-Finance/Bajaj-Finance-checklist-20261222.md) — 研究
+- `2026-12-20` [Bajaj Finance — Buffett Pre-Purchase Checklist](Bajaj-Finance/Bajaj-Finance-checklist-20261220.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Bharti-Hexacom</b> · 2 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Bharti Hexacom — Buffett Pre-Purchase Checklist](Bharti-Hexacom/Bharti-Hexacom-checklist-20261222.md) — 研究
+- `2026-12-21` [Bharti Hexacom — Buffett Pre-Purchase Checklist](Bharti-Hexacom/Bharti-Hexacom-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Can-Fin-Homes</b> · 2 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Can Fin Homes — Buffett Pre-Purchase Checklist](Can-Fin-Homes/Can-Fin-Homes-checklist-20261222.md) — 研究
+- `2026-12-20` [Can Fin Homes — Buffett Pre-Purchase Checklist](Can-Fin-Homes/Can-Fin-Homes-checklist-20261220.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Elgi-Equipments</b> · 2 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Elgi Equipments — Buffett Pre-Purchase Checklist](Elgi-Equipments/Elgi-Equipments-checklist-20261222.md) — 研究
+- `2026-12-21` [Elgi Equipments — Buffett Pre-Purchase Checklist](Elgi-Equipments/Elgi-Equipments-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
 <summary><b>Prosus</b> · 2 份 · 最近 2026-08-17</summary>
 
 - `2026-08-17` [Prosus N.V.（AMS:PRX）投资研究报告](Prosus/Prosus-investment-research-20260817.md) — 研究
@@ -1723,10 +1763,34 @@
 </details>
 
 <details>
+<summary><b>SBI-Cards-and-Payment-Services</b> · 2 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [SBI Cards and Payment Services — Buffett Pre-Purchase Checklist](SBI-Cards-and-Payment-Services/SBI-Cards-and-Payment-Services-checklist-20261222.md) — 研究
+- `2026-12-21` [SBI Cards and Payment Services — Buffett Pre-Purchase Checklist](SBI-Cards-and-Payment-Services/SBI-Cards-and-Payment-Services-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Schaeffler-India</b> · 2 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Schaeffler India — Buffett Pre-Purchase Checklist](Schaeffler-India/Schaeffler-India-checklist-20261222.md) — 研究
+- `2026-12-21` [Schaeffler India — Buffett Pre-Purchase Checklist](Schaeffler-India/Schaeffler-India-checklist-20261221.md) — 研究
+
+</details>
+
+<details>
 <summary><b>SpaceX</b> · 2 份 · 最近 2026-06-23</summary>
 
 - `2026-06-23` [SpaceX (SPCX) 投资研究报告](SpaceX/SpaceX-research-20260623.md) — 研究
 - `2026-05-21` [一个季度烧掉88亿：逐字拆解SpaceX 280页招股书](SpaceX/SpaceX-IPO-招股书深度拆解-20260521.md) — 研究
+
+</details>
+
+<details>
+<summary><b>Sundaram-Finance</b> · 2 份 · 最近 2026-12-22</summary>
+
+- `2026-12-22` [Sundaram Finance — Buffett Pre-Purchase Checklist](Sundaram-Finance/Sundaram-Finance-checklist-20261222.md) — 研究
+- `2026-12-21` [Sundaram Finance Ltd. — Buffett Pre-Purchase Checklist](Sundaram-Finance/Sundaram-Finance-checklist-20261221.md) — 研究
 
 </details>
 
@@ -1810,13 +1874,6 @@
 <summary><b>APL-Apollo-Tubes</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [APL Apollo Tubes — Buffett Pre-Purchase Checklist](APL-Apollo-Tubes/APL-Apollo-Tubes-checklist-20261221.md) — 研究
-
-</details>
-
-<details>
-<summary><b>AU-Small-Finance-Bank</b> · 1 份 · 最近 2026-12-21</summary>
-
-- `2026-12-21` [AU Small Finance Bank — Buffett Pre-Purchase Checklist](AU-Small-Finance-Bank/AU-Small-Finance-Bank-checklist-20261221.md) — 研究
 
 </details>
 
@@ -2059,13 +2116,6 @@
 </details>
 
 <details>
-<summary><b>Bajaj-Finance</b> · 1 份 · 最近 2026-12-20</summary>
-
-- `2026-12-20` [Bajaj Finance — Buffett Pre-Purchase Checklist](Bajaj-Finance/Bajaj-Finance-checklist-20261220.md) — 研究
-
-</details>
-
-<details>
 <summary><b>Bajaj-Finserv</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [Bajaj Finserv — Buffett Pre-Purchase Checklist](Bajaj-Finserv/Bajaj-Finserv-checklist-20261220.md) — 研究
@@ -2164,13 +2214,6 @@
 </details>
 
 <details>
-<summary><b>Bharti-Hexacom</b> · 1 份 · 最近 2026-12-21</summary>
-
-- `2026-12-21` [Bharti Hexacom — Buffett Pre-Purchase Checklist](Bharti-Hexacom/Bharti-Hexacom-checklist-20261221.md) — 研究
-
-</details>
-
-<details>
 <summary><b>Birlasoft</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Birlasoft — Buffett Pre-Purchase Checklist](Birlasoft/Birlasoft-checklist-20261221.md) — 研究
@@ -2230,13 +2273,6 @@
 <summary><b>CRISIL</b> · 1 份 · 最近 2026-12-20</summary>
 
 - `2026-12-20` [CRISIL Ltd — Buffett Pre-Purchase Checklist](CRISIL/CRISIL-checklist-20261220.md) — 研究
-
-</details>
-
-<details>
-<summary><b>Can-Fin-Homes</b> · 1 份 · 最近 2026-12-20</summary>
-
-- `2026-12-20` [Can Fin Homes — Buffett Pre-Purchase Checklist](Can-Fin-Homes/Can-Fin-Homes-checklist-20261220.md) — 研究
 
 </details>
 
@@ -2503,13 +2539,6 @@
 <summary><b>Elekta</b> · 1 份 · 最近 2026-08-17</summary>
 
 - `2026-08-17` [Elekta AB (STO: EKTA B) 投资研究报告](Elekta/Elekta-investment-research-20260817.md) — 研究
-
-</details>
-
-<details>
-<summary><b>Elgi-Equipments</b> · 1 份 · 最近 2026-12-21</summary>
-
-- `2026-12-21` [Elgi Equipments — Buffett Pre-Purchase Checklist](Elgi-Equipments/Elgi-Equipments-checklist-20261221.md) — 研究
 
 </details>
 
@@ -3571,13 +3600,6 @@
 </details>
 
 <details>
-<summary><b>SBI-Cards-and-Payment-Services</b> · 1 份 · 最近 2026-12-21</summary>
-
-- `2026-12-21` [SBI Cards and Payment Services — Buffett Pre-Purchase Checklist](SBI-Cards-and-Payment-Services/SBI-Cards-and-Payment-Services-checklist-20261221.md) — 研究
-
-</details>
-
-<details>
 <summary><b>SBI-Funds-Management</b> · 1 份 · 最近 2026-12-22</summary>
 
 - `2026-12-22` [SBI Funds Management — Buffett Pre-Purchase Checklist](SBI-Funds-Management/SBI-Funds-Management-checklist-20261222.md) — 组织管理
@@ -3616,13 +3638,6 @@
 <summary><b>Sarda-Energy-and-Minerals</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Sarda Energy & Minerals — Buffett Pre-Purchase Checklist](Sarda-Energy-and-Minerals/Sarda-Energy-and-Minerals-checklist-20261221.md) — 研究
-
-</details>
-
-<details>
-<summary><b>Schaeffler-India</b> · 1 份 · 最近 2026-12-21</summary>
-
-- `2026-12-21` [Schaeffler India — Buffett Pre-Purchase Checklist](Schaeffler-India/Schaeffler-India-checklist-20261221.md) — 研究
 
 </details>
 
@@ -3686,13 +3701,6 @@
 <summary><b>Sun-TV-Network</b> · 1 份 · 最近 2026-12-21</summary>
 
 - `2026-12-21` [Sun TV Network — Buffett Pre-Purchase Checklist](Sun-TV-Network/Sun-TV-Network-checklist-20261221.md) — 研究
-
-</details>
-
-<details>
-<summary><b>Sundaram-Finance</b> · 1 份 · 最近 2026-12-21</summary>
-
-- `2026-12-21` [Sundaram Finance Ltd. — Buffett Pre-Purchase Checklist](Sundaram-Finance/Sundaram-Finance-checklist-20261221.md) — 研究
 
 </details>
 

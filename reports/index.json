@@ -1,8 +1,96 @@
 {
-  "count": 2858,
-  "published": 2646,
+  "count": 2866,
+  "published": 2654,
   "drafts": 212,
   "reports": [
+    {
+      "title": "Sundaram Finance — Buffett Pre-Purchase Checklist",
+      "path": "reports/Sundaram-Finance/Sundaram-Finance-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Sundaram-Finance",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Schaeffler India — Buffett Pre-Purchase Checklist",
+      "path": "reports/Schaeffler-India/Schaeffler-India-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Schaeffler-India",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "SBI Cards and Payment Services — Buffett Pre-Purchase Checklist",
+      "path": "reports/SBI-Cards-and-Payment-Services/SBI-Cards-and-Payment-Services-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "SBI-Cards-and-Payment-Services",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Elgi Equipments — Buffett Pre-Purchase Checklist",
+      "path": "reports/Elgi-Equipments/Elgi-Equipments-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Elgi-Equipments",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Can Fin Homes — Buffett Pre-Purchase Checklist",
+      "path": "reports/Can-Fin-Homes/Can-Fin-Homes-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Can-Fin-Homes",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Bharti Hexacom — Buffett Pre-Purchase Checklist",
+      "path": "reports/Bharti-Hexacom/Bharti-Hexacom-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Bharti-Hexacom",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Bajaj Finance — Buffett Pre-Purchase Checklist",
+      "path": "reports/Bajaj-Finance/Bajaj-Finance-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Bajaj-Finance",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "AU Small Finance Bank — Buffett Pre-Purchase Checklist",
+      "path": "reports/AU-Small-Finance-Bank/AU-Small-Finance-Bank-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "AU-Small-Finance-Bank",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
     {
       "title": "Fine Organic Industries — Buffett Pre-Purchase Checklist",
       "path": "reports/Fine-Organic-Industries/Fine-Organic-Industries-checklist-20261222.md",
