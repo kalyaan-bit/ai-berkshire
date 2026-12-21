@@ -62,19 +62,6 @@ CR = 1e7
 
 # ---------------------------------------------------------------- data access
 
-def data_dir() -> Path:
-    return india_prices.data_dir()
-
-
-def _require(p: Path) -> Path:
-    if not p.exists():
-        sys.exit(
-            f"NSE data not found: {p}\n"
-            "Set INDIA_NSE_DATA to btag_app/data/nse, or write that path into local/india_nse_data_path.txt."
-        )
-    return p
-
-
 def load_eq(symbol: str) -> pd.DataFrame:
     """One symbol's adjusted history (see india_prices) for the command-line subcommands: exits with a message when
     the symbol or the store is missing. Library code uses india_prices.load_prices, which raises instead."""
@@ -85,7 +72,7 @@ def load_eq(symbol: str) -> pd.DataFrame:
 
 
 def load_optional(name: str, symbol: str) -> pd.DataFrame | None:
-    p = data_dir() / name
+    p = india_prices.data_dir() / name
     if not p.exists():
         return None
     return pd.read_parquet(p, filters=[("symbol", "==", symbol.upper())]).sort_values("date")
@@ -257,7 +244,7 @@ def market_universe(min_cr: float) -> pd.DataFrame:
     """Every company (on NSE's equity list, EQ series) averaging >= min_cr ₹ Cr/day over the last 63 sessions, in the
     NSE index-CSV layout.
     Names from NSE's equity list; industry from the Nifty 500 list where available, else blank (Yahoo fills it later)."""
-    p = _require(data_dir() / "bhavcopy" / "eq_daily.parquet")
+    p = india_prices.store_path()
     last = pd.read_parquet(p, columns=["date"])["date"].drop_duplicates().nlargest(63).min()
     eq = pd.read_parquet(p, columns=["date", "symbol", "series", "isin", "turnover"],
                          filters=[("date", ">=", last), ("series", "==", "EQ")])
@@ -284,7 +271,7 @@ def load_index(name: str, refresh: bool) -> pd.DataFrame:
         req = urllib.request.Request(index_url(name), headers={"User-Agent": "Mozilla/5.0"})
         raw = urllib.request.urlopen(req, timeout=30).read()
         if len(pd.read_csv(io.BytesIO(raw))) == 0:  # validate before caching
-            sys.exit(f"Empty constituent list from {index_url(name)}")
+            raise ValueError(f"Empty constituent list from {index_url(name)}")
         cache.write_bytes(raw)
     df = pd.read_csv(cache)
     df.attrs["fetched"] = datetime.fromtimestamp(cache.stat().st_mtime)

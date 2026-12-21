@@ -35,9 +35,8 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 CACHE = REPO / "local" / "yf_fund"
-INFO_KEYS = ("sharesOutstanding", "marketCap", "trailingPE", "forwardPE", "priceToBook", "returnOnEquity",
-             "heldPercentInsiders", "industry", "sector", "currency", "financialCurrency", "longName", "trailingEps",
-             "dividendYield", "currentPrice")
+INFO_KEYS = ("sharesOutstanding", "marketCap", "trailingPE", "industry", "sector", "currency", "financialCurrency",
+             "longName", "dividendYield")
 
 
 FX_FILE = REPO / "local" / "fx_rates.json"

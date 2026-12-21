@@ -69,7 +69,6 @@ PACK_SOURCES = [
     ("skills/financial-data.md", "## 股价与复权"),
 ]
 PACK_OUTLINE = "reports/Titan/Titan-checklist-20261220.md"   # its headings become the report skeleton
-PACK_SKIP = ("<!-- pack:skip -->", "<!-- /pack:skip -->")       # brief lines between these stay out of the pack
 
 GATE_SKIP_BELOW = 0.05        # generous return below this => gated, no agent (22 Dec 2026)
 GATE_GROWTH_CAP = 0.30
@@ -102,11 +101,6 @@ def section(text: str, heading: str) -> str:
     return "\n".join(lines[start:end]).strip().strip("-").strip()
 
 
-def _without_skip(text: str) -> str:
-    a, b = PACK_SKIP
-    return re.sub(re.escape(a) + r".*?" + re.escape(b) + r"\n?", "", text, flags=re.S)
-
-
 def build_pack(repo: Path = REPO, brief: Path = BRIEF) -> str:
     """One self-contained instruction pack for a stage-2 checklist agent."""
     parts = ["# Stage-2 pack: everything a checklist agent reads",
@@ -114,7 +108,7 @@ def build_pack(repo: Path = REPO, brief: Path = BRIEF) -> str:
              "skills/investment-checklist.md and skills/financial-data.md. Do not open those files: this pack is the "
              "relevant part of them. Where the brief and a skill section differ, the brief wins (it overrides the "
              "skill's multi-company, parallel-agent and file-path steps).",
-             "", _without_skip(brief.read_text(encoding="utf-8")).strip()]
+             "", brief.read_text(encoding="utf-8").strip()]
     for fname, heading in PACK_SOURCES:
         parts += ["", f"---\n\n<!-- from {fname}: {heading} -->", "", section((repo / fname).read_text(encoding="utf-8"), heading)]
     heads = [("## Verdict   <- then the four generated blocks (Output, step 4)" if ln.startswith("## Verdict") else ln)

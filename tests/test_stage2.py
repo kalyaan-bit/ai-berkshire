@@ -134,8 +134,6 @@ class TestPack(unittest.TestCase):
         with self.assertRaises(KeyError):
             S.section(self.MD, "## Gone")
 
-    def test_skip_markers_drop_brief_lines(self):
-        self.assertEqual(S._without_skip("a\n<!-- pack:skip -->\nread X\n<!-- /pack:skip -->\nb\n"), "a\nb\n")
 
     def test_real_pack_builds_from_every_source(self):
         text = S.build_pack()
