@@ -59,9 +59,10 @@ RETURN_DP = 3              # returns compared at 0.1 percentage point, as report
 # A PASS needs encumbrance and auditor verified (non-null); null caps it at GREY (22 Dec 2026).
 
 SECURES = ("promoter_borrowing", "company_funding", "no_loan")
-AUDITOR_FINDINGS = ("clean", "annual_qualified", "resignation", "quarterly_only")
+AUDITOR_FINDINGS = ("clean", "annual_qualified", "resignation", "quarterly_only", "comparatives_only")
 FACT_KEYS = ("price", "dividend_yield", "eps_reported", "eps_base_3y", "price_note", "encumbrance", "receivables",
              "auditor", "other_vetoes", "downgrade")
+OPTIONAL_FACTS = ("eps_underlying",)   # 22 Dec 2026: flat-multiple test takes the lower of reported / underlying
 COMPUTED_KEYS = ("base_return", "flat_return", "ceiling", "reasons")
 RULE_ENCUMBRANCE = "Promoter pledge/encumbrance >25%"
 RULE_RECEIVABLES = "Receivables outgrowing revenue"
@@ -140,8 +141,8 @@ def _vetoes(f: dict) -> list[dict]:
         ocf_txt = f"5-yr OCF/PAT {ocf:.2f}x" if known else "5-yr OCF/PAT not known"
         out.append(dict(rule=RULE_RECEIVABLES, status=status, detail=f"{ocf_txt}: {r.get('detail', '')}".rstrip(": ")))
     a = f.get("auditor")
-    if a and a.get("finding") in ("annual_qualified", "resignation", "quarterly_only"):
-        status = "contested" if a["finding"] == "quarterly_only" else "fired"
+    if a and a.get("finding") in ("annual_qualified", "resignation", "quarterly_only", "comparatives_only"):
+        status = "contested" if a["finding"] in ("quarterly_only", "comparatives_only") else "fired"
         out.append(dict(rule=RULE_AUDITOR, status=status, detail=f"{a['finding']}: {a.get('detail', '')}".rstrip(": ")))
     out += [dict(rule=v["rule"], detail=v["detail"], status=v["status"]) for v in f.get("other_vetoes") or []]
     return out
@@ -160,6 +161,11 @@ def compute_verdict(facts: dict, target_base) -> dict:
     yld = f.get("dividend_yield")
     base = _ret(target_base, f.get("price"), yld)
     flat = _ret(f.get("eps_base_3y"), f.get("eps_reported"), yld)
+    flat_u = _ret(f.get("eps_base_3y"), f.get("eps_underlying"), yld) if f.get("eps_underlying") else None
+    if flat is not None and flat_u is not None and flat_u < flat:
+        reasons.append(f"flat-multiple on underlying EPS {flat_u:.1%}/yr is lower than on reported {flat:.1%}/yr: "
+                       "the lower is used (one-offs can only make the test harder)")
+        flat = flat_u
     if base is None:
         ceiling = "GREY"
         reasons.append("price test not computable" + (f" ({f['price_note']})" if f.get("price_note") else ""))
@@ -279,10 +285,10 @@ def _facts_problems(f: object) -> list[str]:
     missing = [k for k in FACT_KEYS if k not in f]
     if missing:
         p.append(f"facts missing: {', '.join(missing)}")
-    extra = [k for k in f if k not in FACT_KEYS]
+    extra = [k for k in f if k not in FACT_KEYS + OPTIONAL_FACTS]
     if extra:
         p.append(f"facts has unknown keys: {', '.join(extra)}")
-    for k in ("price", "eps_base_3y"):
+    for k in ("price", "eps_base_3y", "eps_underlying"):
         if f.get(k) is not None and not _num(f[k]):
             p.append(f"facts.{k} must be a positive number or null")
     eps = f.get("eps_reported")

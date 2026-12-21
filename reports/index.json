@@ -1,8 +1,129 @@
 {
-  "count": 2846,
-  "published": 2634,
+  "count": 2857,
+  "published": 2645,
   "drafts": 212,
   "reports": [
+    {
+      "title": "Sundram Fasteners — Buffett Pre-Purchase Checklist",
+      "path": "reports/Sundram-Fasteners/Sundram-Fasteners-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Sundram-Fasteners",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Procter & Gamble Hygiene and Health Care — Buffett Pre-Purchase Checklist",
+      "path": "reports/Procter-and-Gamble-Hygiene-and-Health-Care/Procter-and-Gamble-Hygiene-and-Health-Care-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Procter-and-Gamble-Hygiene-and-Health-Care",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Metro Brands — Buffett Pre-Purchase Checklist",
+      "path": "reports/Metro-Brands/Metro-Brands-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Metro-Brands",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Mahanadi Coalfields — Buffett Pre-Purchase Checklist",
+      "path": "reports/Mahanadi-Coalfields/Mahanadi-Coalfields-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Mahanadi-Coalfields",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "INDO-MIM — Buffett Pre-Purchase Checklist",
+      "path": "reports/INDO-MIM/INDO-MIM-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "INDO-MIM",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Gujarat Energy Ltd — Buffett Pre-Purchase Checklist",
+      "path": "reports/GUJARAT-ENERGY/GUJARAT-ENERGY-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "GUJARAT-ENERGY",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Chalet Hotels — Buffett Pre-Purchase Checklist",
+      "path": "reports/Chalet-Hotels/Chalet-Hotels-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Chalet-Hotels",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Alembic Pharmaceuticals — Buffett Pre-Purchase Checklist",
+      "path": "reports/Alembic-Pharmaceuticals/Alembic-Pharmaceuticals-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Alembic-Pharmaceuticals",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "3M India — Buffett Pre-Purchase Checklist",
+      "path": "reports/3M-India/3M-India-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "3M-India",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "SBI Funds Management — Buffett Pre-Purchase Checklist",
+      "path": "reports/SBI-Funds-Management/SBI-Funds-Management-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "SBI-Funds-Management",
+      "series": "",
+      "type": "组织管理",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
+    {
+      "title": "Jio Platforms — Buffett Pre-Purchase Checklist",
+      "path": "reports/Jio-Platforms/Jio-Platforms-checklist-20261222.md",
+      "bucket": "公司",
+      "group": "Jio-Platforms",
+      "series": "",
+      "type": "研究",
+      "date": "2026-12-22",
+      "date_source": "文件名",
+      "ticker": ""
+    },
     {
       "title": "当智能越来越廉价，普通打工人的未来在哪里？",
       "path": "reports/AI产业研究/公众号-当智能越来越廉价普通打工人的未来在哪里-20261222.md",

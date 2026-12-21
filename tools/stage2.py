@@ -237,13 +237,15 @@ def dossier(symbol: str, prices) -> str:
     c = india_fundamentals.company(symbol)
     if c is None:
         return "\n".join(L + ["- no Yahoo fundamentals cached: Screener is your only financial source; find a second (stockanalysis)"])
-    a = c.annual.tail(5)
-    L.append("- Yahoo annual (₹ Cr; FY = year to March):")
-    L.append("  | FY | Revenue | Net income | OCF | Capex | Equity | Debt | Shares (Cr) |")
+    a = c.annual.dropna(how="all").tail(5)
+    ends = {d.month for d in a.index}
+    note = "" if ends == {3} else " ⚠️ not all years end in March: check for a fiscal-year change or a short period"
+    L.append(f"- Yahoo annual (₹ Cr; rows labelled by period end){note}:")
+    L.append("  | Period end | Revenue | Net income | OCF | Capex | Equity | Debt | Shares (Cr) |")
     L.append("  |---|---|---|---|---|---|---|---|")
     cr = lambda v: "n/a" if pd.isna(v) else f"{v / 1e7:,.0f}"  # noqa: E731
     for d, r in a.iterrows():
-        L.append(f"  | {india_data.fy_of(d)} | {cr(r['revenue'])} | {cr(r['net_income'])} | {cr(r['ocf'])} | {cr(r['capex'])} | "
+        L.append(f"  | {d:%b %Y} | {cr(r['revenue'])} | {cr(r['net_income'])} | {cr(r['ocf'])} | {cr(r['capex'])} | "
                  f"{cr(r['equity'])} | {cr(r['debt'])} | {'n/a' if pd.isna(r['shares']) else f'{r.shares / 1e7:,.2f}'} |")
     if c.currency_note:
         L.append(f"- Yahoo reported in {c.currency_note}")
@@ -254,6 +256,9 @@ def dossier(symbol: str, prices) -> str:
         ymc = c.info.get("marketCap")
         gap = f"; Yahoo says ₹{ymc / 1e7:,.0f} Cr ({mc / ymc - 1:+.1%})" if ymc else ""
         L.append(f"- Market cap = ₹{close:,.2f} × {sh / 1e7:,.2f} Cr shares (Yahoo) = ₹{mc / 1e7:,.0f} Cr{gap}; reconcile the share count with Screener")
+    if x["eps"] and close / x["eps"] > 300:
+        L.append(f"- ⚠️ PE {close / x['eps']:,.0f}x from these figures: Yahoo's numbers are probably off by a unit factor "
+                 "(seen: 10x on INDOMIM). Rebuild from Screener and treat this sheet's money lines as unusable.")
     if x["eps"]:
         pes = ", ".join(f"{v:.1f}x" for v in x["fy_pes"]) or "n/a"
         med = f"; median {float(pd.Series(x['fy_pes']).median()):.1f}x" if x["fy_pes"] else ""

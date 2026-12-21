@@ -205,6 +205,19 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(V(auditor=None)["verdict"], "GREY")
         self.assertEqual(V(800, auditor=None)["verdict"], "FAIL")      # never lifts a FAIL
 
+    def test_flat_multiple_takes_lower_of_reported_and_underlying(self):
+        # 3MINDIA shape: one-offs depress reported EPS (483.66); underlying ~657 makes the flat test fail
+        r = V(42397, price=27905.0, dividend_yield=0.0057, eps_reported=483.66, eps_base_3y=847.93,
+              eps_underlying=657.0)
+        self.assertEqual((r["verdict"], r["computed"]["flat_return"]), ("GREY", 0.094))
+        # one-offs inflating reported EPS (Kajaria shape): the reported figure is already the lower return
+        r = V(eps_reported=86.0, eps_underlying=80.0)
+        self.assertEqual(r["computed"]["flat_return"], 0.128)
+
+    def test_comparatives_only_qualification_is_contested(self):
+        r = V(auditor={"finding": "comparatives_only", "detail": "FY24 repeats FY23 point"})
+        self.assertEqual((r["verdict"], r["veto"]["status"]), ("GREY", "contested"))
+
     def test_stars_have_no_effect(self):
         d = copy.deepcopy(C.EXAMPLE)
         d["stars"] = dict.fromkeys(C.STAR_KEYS, 1)
