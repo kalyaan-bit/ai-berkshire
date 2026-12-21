@@ -9,8 +9,7 @@ Data cut-off: NSE close 21 Dec 2026; latest filed results Q2 FY27 (quarter to 30
 
 - Base-case return 10.5%/yr · flat-multiple return 12.1%/yr · price ceiling GREY
 - base-case return 10.5%/yr: 8% to <12% caps at GREY
-- contested veto: Receivables outgrowing revenue => GREY at most
-- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 1.07x; full year receivables +9.5% vs revenue +9.3%; half-year n/a: consolidated trade receivables ₹396.8 Cr (Mar-26) vs ₹362.4 Cr (Mar-25), +9.48%, on revenue +9.30% (FY26 results filing); H1 FY27 revenue +14.12% (Equitybulls), Sep-26 receivables not obtained; FY22-26 OCF ₹1,948 Cr vs PAT ₹1,829 Cr (Screener)
+- Veto: none
 <!-- /render -->
 
 <!-- render:price -->
@@ -27,7 +26,7 @@ Base-case EPS growth 11.0%/yr; cap 11.7% (lower of 5-yr EPS CAGR 11.7% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged and 0.0% locked, Sep-26 SHP (Trendlyne), 0% every quarter Dec-23 to Sep-26; NDU column not shown |
-| Receivables vs revenue | outgrowing revenue (full year receivables +9.5% vs revenue +9.3%; half-year n/a); 5-yr OCF/PAT 1.07x: consolidated trade receivables ₹396.8 Cr (Mar-26) vs ₹362.4 Cr (Mar-25), +9.48%, on revenue +9.30% (FY26 results filing); H1 FY27 revenue +14.12% (Equitybulls), Sep-26 receivables not obtained; FY22-26 OCF ₹1,948 Cr vs PAT ₹1,829 Cr (Screener) |
+| Receivables vs revenue | not outgrowing revenue (full year receivables +9.5% vs revenue +9.3%; half-year n/a); 5-yr OCF/PAT 1.07x: consolidated trade receivables ₹396.8 Cr (Mar-26) vs ₹362.4 Cr (Mar-25), +9.48%, on revenue +9.30% (FY26 results filing); H1 FY27 revenue +14.12% (Equitybulls), Sep-26 receivables not obtained; FY22-26 OCF ₹1,948 Cr vs PAT ₹1,829 Cr (Screener) |
 | Auditor | clean: Kalyaniwalla & Mistry LLP, FY26 standalone and consolidated annual opinions unmodified (results filing 8 May 2026); earlier years not read |
 <!-- /render -->
 

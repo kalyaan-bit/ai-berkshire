@@ -519,14 +519,16 @@ class TestReceivablesAndGrowth(Base):
 
     def test_trend_calls(self):
         self.assertIsNone(C.receivables_trend(self.rec(0.10, 0.12)))                 # full year does not outgrow
-        self.assertEqual(C.receivables_trend(self.rec(0.16, 0.126)), "outgrows")     # no half-year: full year decides
-        self.assertEqual(C.receivables_trend(self.rec(0.16, 0.126, 0.25, 0.10)), "outgrows")
-        self.assertEqual(C.receivables_trend(self.rec(0.16, 0.126, 0.061, 0.197)), "conflict")   # ELGIEQUIP
+        self.assertIsNone(C.receivables_trend(self.rec(0.16, 0.126)))                # 3.4 points: under the floor
+        self.assertIsNone(C.receivables_trend(self.rec(0.0948, 0.093)))              # GRINDWELL, 0.18 points
+        self.assertEqual(C.receivables_trend(self.rec(0.176, 0.126)), "outgrows")    # exactly 5 points; no half-year
+        self.assertEqual(C.receivables_trend(self.rec(0.20, 0.126, 0.25, 0.24)), "outgrows")   # half-year: any outgrowth
+        self.assertEqual(C.receivables_trend(self.rec(0.20, 0.126, 0.061, 0.197)), "conflict")
         self.assertEqual(C.receivables_trend(dict(outgrow_revenue=True, ocf_pat_5y=1.0, detail="x")), "outgrows")
 
     def test_conflict_is_contested_and_confirmed_trend_fires_below_one(self):
         base = dict(C.EXAMPLE_FACTS)
-        got = C.compute_verdict(dict(base, receivables=self.rec(0.16, 0.126, 0.061, 0.197)), 1287.0, "standard")
+        got = C.compute_verdict(dict(base, receivables=self.rec(0.20, 0.126, 0.061, 0.197)), 1287.0, "standard")
         self.assertEqual((got["verdict"], got["veto"]["status"]), ("GREY", "contested"))
         got = C.compute_verdict(dict(base, receivables=self.rec(0.29, 0.177, ocf=0.94)), 1287.0, "standard")
         self.assertEqual((got["verdict"], got["veto"]["status"]), ("FAIL", "fired"))

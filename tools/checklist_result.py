@@ -74,6 +74,8 @@ PLEDGE_RISING_QUARTERS = 2 # pledged % rising this many consecutive latest quart
 RECENT_LISTING_DAYS = 730  # under 2 years of trading: exit PE capped by the listing facts instead of the band (22 Dec 2026)
 TARGET_TOLERANCE = 0.01    # schema 3: target_base must equal exit_pe x eps_base_3y within 1%
 RECEIVABLES_OCF_PAT = 1.0  # receivables outgrowing revenue: contested at 5-yr OCF/PAT >= 1.0x, fired below (21 Dec 2026)
+RECEIVABLES_MATERIAL = 0.05  # schema 3: the full year "outgrows" only when receivables growth beats revenue growth by
+                             # at least 5 percentage points (22 Dec 2026, after wave 2.1: Grindwell's 0.18 points)
 # Schema 3 (22 Dec 2026): "outgrowing" is computed from the latest audited full year's receivables vs revenue growth,
 # confirmed by the latest half-year (year on year); a half-year that reverses it makes the finding contested.
 GROWTH_CAP_MAX = 0.20      # schema 3: base-case EPS growth <= lower of the 5-yr EPS CAGR and 20%/yr (22 Dec 2026);
@@ -177,9 +179,15 @@ def facts_doc() -> list[str]:
         "lock-ins, retention agreements (e.g. 360 ONE).",
         f"- `receivables`: null (financial track; or not verified), or {{`ocf_pat_5y` (5-yr cumulative OCF / PAT, null if "
         "unknown), `recv_growth_fy` / `rev_growth_fy` (receivables and revenue growth in the latest audited full year, as "
-        "fractions), `recv_growth_h1` / `rev_growth_h1` (latest half-year vs the same half a year earlier; null if not "
-        f"filed), `detail`}}. Below {CASH_CONVERSION_LINE:g} OCF/PAT the code fires the cash-conversion veto (standard "
-        "track). The code decides \"receivables outgrowing revenue\": the full year outgrows and the half-year confirms "
+        "fractions; receivables from the audited balance sheet, not estimated from debtor days unless it is not filed, and "
+        "then say so in `detail`), `recv_growth_h1` / `rev_growth_h1` (receivables at the latest half-year end vs the "
+        "same date a year earlier, from the half-year statement of assets and liabilities filed with the Q2 / Q4 "
+        "results under SEBI Reg 33 (both dates appear in the current and prior-year filings); revenue for the same two "
+        "halves. Never estimate these from debtor days; null only when a filing cannot be found, and then list the "
+        "filings you tried in `data_issues`), `detail`}}. Below {CASH_CONVERSION_LINE:g} OCF/PAT the code fires the cash-conversion veto (standard "
+        f"track). The code decides \"receivables outgrowing revenue\": the full year outgrows when receivables growth "
+        f"beats revenue growth by at least {RECEIVABLES_MATERIAL * 100:g} percentage points; it outgrows and the "
+        "half-year confirms (any outgrowth) "
         f"(or is null) => fired below {RECEIVABLES_OCF_PAT:g}x OCF/PAT, contested at or above; the full year outgrows but "
         "the half-year reverses it => contested; otherwise no finding.",
         f"- `eps_history`: [{{`period`, `eps`}}, ...] oldest first, the last entry the latest full year, at least six "
@@ -259,7 +267,7 @@ def receivables_trend(r: dict | None) -> str | None:
         return None
     if "recv_growth_fy" not in r:
         return "outgrows" if r.get("outgrow_revenue") is True else None
-    if round(r["recv_growth_fy"], 3) <= round(r["rev_growth_fy"], 3):
+    if round(r["recv_growth_fy"] - r["rev_growth_fy"], 3) < RECEIVABLES_MATERIAL:
         return None
     h1, rh1 = r.get("recv_growth_h1"), r.get("rev_growth_h1")
     if h1 is None or rh1 is None or round(h1, 3) > round(rh1, 3):

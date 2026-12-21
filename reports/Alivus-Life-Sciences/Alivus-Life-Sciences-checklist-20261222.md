@@ -9,8 +9,7 @@ Data cut-off: NSE close 21 Dec 2026 (₹1,466.50). Latest filed results: Q2 FY27
 
 - Base-case return 1.9%/yr · flat-multiple return 7.3%/yr · price ceiling FAIL
 - base-case return 1.9%/yr < 8%
-- contested veto: Receivables outgrowing revenue => GREY at most
-- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 0.95x; full year receivables +10.6% vs revenue +6.9%; latest half-year -1.5% vs +11.1%: FY26 trade receivables ₹1,073 Cr vs ₹970 Cr (+10.6%) on revenue +6.9% (Q4 FY26 filing); Sep-26 ₹988 Cr vs Sep-25 ₹1,003 Cr (-1.5%) on H1 revenue +11.1% (stockanalysis / Screener); FY22-26 OCF ₹2,275 Cr vs PAT ₹2,407 Cr
+- Veto: none
 <!-- /render -->
 
 <!-- render:price -->
@@ -27,7 +26,7 @@ Base-case EPS growth 7.0%/yr; cap 7.1% (lower of 5-yr EPS CAGR 7.1% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged/encumbered Sep 2024-Sep 2026 (Trendlyne SHP history); Glenmark's 9.47% pledge ended with the Sep 2024 sale to Nirma; ambiguous 26.67% 'Locked' in Dec 2024 on Trendlyne; Nirma Reg 31(4) FY26 declaration of no encumbrance (search summary only) |
-| Receivables vs revenue | full year outgrowing, half-year reverses revenue (full year receivables +10.6% vs revenue +6.9%; latest half-year -1.5% vs +11.1%); 5-yr OCF/PAT 0.95x: FY26 trade receivables ₹1,073 Cr vs ₹970 Cr (+10.6%) on revenue +6.9% (Q4 FY26 filing); Sep-26 ₹988 Cr vs Sep-25 ₹1,003 Cr (-1.5%) on H1 revenue +11.1% (stockanalysis / Screener); FY22-26 OCF ₹2,275 Cr vs PAT ₹2,407 Cr |
+| Receivables vs revenue | not outgrowing revenue (full year receivables +10.6% vs revenue +6.9%; latest half-year -1.5% vs +11.1%); 5-yr OCF/PAT 0.95x: FY26 trade receivables ₹1,073 Cr vs ₹970 Cr (+10.6%) on revenue +6.9% (Q4 FY26 filing); Sep-26 ₹988 Cr vs Sep-25 ₹1,003 Cr (-1.5%) on H1 revenue +11.1% (stockanalysis / Screener); FY22-26 OCF ₹2,275 Cr vs PAT ₹2,407 Cr |
 | Auditor | clean: Walker Chandiok & Co LLP: unmodified opinion on FY26 annual results (Q4 FY26 filing, 14 May 2026); Other Matter only on Q4 balancing figures; full annual report not read |
 <!-- /render -->
 
