@@ -22,7 +22,7 @@ skills (PACK_SOURCES); the prompt adds the company, file names, date, stage-1 nu
     python3 tools/stage2.py gate 2027-03-01-nifty50   # price gate: mark companies not worth a full agent
 Price gate (user decision 22 Dec 2026, backtested on 289 results: skipped 36, of which 30 FAIL, 6 GREY, 0 PASS): a
 deliberately generous return from cached data (Yahoo EPS, adjusted NSE prices): EPS grows at the stage-1 profit
-CAGR (capped at 30%) for 3 years, exit at the company's own FY-end PE median, plus Yahoo's dividend yield. Below 5%/yr
+CAGR (capped at 30%) for 3 years, exit at the company's PE-band median (india_valuation), plus Yahoo's dividend yield. Below 5%/yr
 the company is `gated` (no agent). Lenders/insurers, falling or loss-making earnings, listings under 2 years and
 missing data always get an agent. A gated company is re-checked when its price falls 15% (tools/india_watch.py).
 """
