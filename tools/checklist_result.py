@@ -3,7 +3,7 @@
 
 Single source of truth for the stage-2 contract between research agents and the reports that consume them.
 
-    python3 tools/checklist_result.py example                 # print a valid, filled-in (schema 2) result
+    python3 tools/checklist_result.py example                 # print a valid, filled-in (schema 3) result
     python3 tools/checklist_result.py verdict FILE [--write]  # compute the verdict from the result's facts
     python3 tools/checklist_result.py audit FILE --source S [--date D]   # after an audit corrected the facts
     python3 tools/checklist_result.py render FILE             # refresh the report's generated blocks from the result
@@ -29,6 +29,12 @@ Schema 2 ("schema": 2): the agent records Checklist facts and the verdict is com
   whose stored verdict, veto or computed block differs from a fresh computation.
 - report blocks: a schema-2 report carries `<!-- render:NAME -->...<!-- /render -->` for each of RENDER_BLOCKS
   (verdict, price, redflags, stars), filled by render(); validate rejects a report whose blocks are missing or stale.
+Schema 3 (22 Dec 2026) adds the exit multiple to the facts: exit_pe (the base case's exit PE), pe_band {median, source,
+years} and, for listings under 2 years of trading, listing {ipo_pe, peer_median_pe, peers}; encumbrance may carry
+rising_quarters. target_base is computed (exit_pe x eps_base_3y), and validate rejects an exit PE above its cap
+(the band median, or for a recent listing the lower of the IPO PE and the listed-peer median: exit_cap()).
+The code also fires the cash-conversion veto (5-yr OCF/PAT < 0.5) and the contested rising-pledge veto itself.
+
 Results without "schema" are schema 1 (legacy): verdict and veto as the agent recorded them, checked as before.
 """
 from __future__ import annotations
@@ -54,6 +60,10 @@ FAIL_BELOW = 0.08          # base-case return (price CAGR to target_base + regul
 PASS_FROM = 0.12           # 8% to <12% => GREY at best; >= 12% => PASS possible (21 Dec 2026)
 FLAT_PASS_FROM = 0.12      # a PASS must also return >= 12%/yr at today's PE on reported EPS, else GREY (21 Dec 2026)
 ENCUMBRANCE_LINE = 25.0    # % of promoter shares pledged or under a non-disposal undertaking (20-21 Dec 2026)
+CASH_CONVERSION_LINE = 0.5 # 5-yr cumulative OCF / PAT below this => cash-conversion veto fired (standard track; lenders record null)
+PLEDGE_RISING_QUARTERS = 2 # pledged % rising this many consecutive latest quarters, at or under the 25% line => contested (22 Dec 2026)
+RECENT_LISTING_DAYS = 730  # under 2 years of trading: exit PE capped by the listing facts instead of the band (22 Dec 2026)
+TARGET_TOLERANCE = 0.01    # schema 3: target_base must equal exit_pe x eps_base_3y within 1%
 RECEIVABLES_OCF_PAT = 1.0  # receivables outgrowing revenue: contested at 5-yr OCF/PAT >= 1.0x, fired below (21 Dec 2026)
 RETURN_DP = 3              # returns compared at 0.1 percentage point, as reports print them (22 Dec 2026)
 # A PASS needs encumbrance and auditor verified (non-null); null caps it at GREY (22 Dec 2026).
@@ -62,11 +72,16 @@ SECURES = ("promoter_borrowing", "company_funding", "no_loan")
 AUDITOR_FINDINGS = ("clean", "annual_qualified", "resignation", "quarterly_only", "comparatives_only")
 FACT_KEYS = ("price", "dividend_yield", "eps_reported", "eps_base_3y", "price_note", "encumbrance", "receivables",
              "auditor", "other_vetoes", "downgrade")
+FACT_KEYS_V3 = FACT_KEYS + ("exit_pe", "pe_band", "listing")   # schema 3 (22 Dec 2026): the exit multiple is checked
+PE_BAND_SOURCES = ("screener-10y", "sheet-4y", "other")
+SCHEMAS = (2, 3)
 OPTIONAL_FACTS = ("eps_underlying",)   # 22 Dec 2026: flat-multiple test takes the lower of reported / underlying
 COMPUTED_KEYS = ("base_return", "flat_return", "ceiling", "reasons")
 RULE_ENCUMBRANCE = "Promoter pledge/encumbrance >25%"
 RULE_RECEIVABLES = "Receivables outgrowing revenue"
 RULE_AUDITOR = "Auditor opinion"
+RULE_CASH = "Cash conversion (5-yr OCF/PAT < 0.5)"
+RULE_PLEDGE_RISING = "Promoter pledge rising"
 
 FIELDS = ("symbol", "verdict", "veto", "stars", "pe_ttm", "pe_basis", "pe_note", "entry_price", "entry_basis",
           "entry_note") + TARGETS + ("one_line", "report", "data_issues")
@@ -133,7 +148,14 @@ def _vetoes(f: dict) -> list[dict]:
         status = "fired" if e.get("secures") == "promoter_borrowing" else "contested"
         out.append(dict(rule=RULE_ENCUMBRANCE, status=status,
                         detail=f"{e['pct_promoter']:g}% of promoter shares, secures {e.get('secures')}: {e.get('detail', '')}".rstrip(": ")))
+    elif e and isinstance(e.get("rising_quarters"), int) and e["rising_quarters"] >= PLEDGE_RISING_QUARTERS \
+            and isinstance(e.get("pct_promoter"), (int, float)) and e["pct_promoter"] > 0:
+        out.append(dict(rule=RULE_PLEDGE_RISING, status="contested",
+                        detail=f"pledged share rising {e['rising_quarters']} consecutive quarters to {e['pct_promoter']:g}%"))
     r = f.get("receivables")
+    ocf5 = (r or {}).get("ocf_pat_5y")
+    if isinstance(ocf5, (int, float)) and not isinstance(ocf5, bool) and round(ocf5, 2) < CASH_CONVERSION_LINE:
+        out.append(dict(rule=RULE_CASH, status="fired", detail=f"5-yr OCF/PAT {ocf5:.2f}x"))
     if r and r.get("outgrow_revenue") is True:
         ocf = r.get("ocf_pat_5y")
         known = isinstance(ocf, (int, float)) and not isinstance(ocf, bool)
@@ -242,13 +264,16 @@ def render_block(name: str, d: dict) -> str:
             f"{'n/a' if d.get('pe_ttm') is None else f'{d['pe_ttm']:.1f}x ({d['pe_basis']})'} | "
             f"{'n/a' if d.get('entry_price') is None else f'₹{d['entry_price']:,.0f} ({d['entry_basis']})'} | "
             f"{tgt('target_bear')} | {tgt('target_base')} | {tgt('target_bull')} |"]
+            + ([f"", f"Exit PE {f['exit_pe']:g}x × base-case EPS ₹{f['eps_base_3y']:,.2f} = base target; cap "
+                   f"{_cap_text(f)}"] if f.get("exit_pe") and f.get("eps_base_3y") else [])
             + ([f"", f"Price note: {f['price_note']}"] if f.get("price_note") else []))
     if name == "redflags":
         def row(check, val, fmt):
             return f"| {check} | {'not verified' if val is None else fmt(val)} |"
         L = ["| Check | Finding |", "|---|---|",
              row("Promoter pledge / encumbrance", f.get("encumbrance"),
-                 lambda e: f"{e['pct_promoter']:g}% of promoter shares, secures {e['secures']}: {e['detail']}"),
+                 lambda e: f"{e['pct_promoter']:g}% of promoter shares, secures {e['secures']}"
+                           + (f", rising {e['rising_quarters']} quarters" if e.get("rising_quarters") else "") + f": {e['detail']}"),
              row("Receivables vs revenue", f.get("receivables"),
                  lambda r: f"{'outgrowing' if r['outgrow_revenue'] else 'not outgrowing'} revenue; 5-yr OCF/PAT "
                            f"{'n/a' if r.get('ocf_pat_5y') is None else f'{r['ocf_pat_5y']:.2f}x'}: {r['detail']}"),
@@ -262,6 +287,14 @@ def render_block(name: str, d: dict) -> str:
         st = d.get("stars") or {}
         return " · ".join(f"{k.capitalize()} {'★' * st[k]}{'☆' * (5 - st[k])}" for k in STAR_KEYS if k in st)
     raise KeyError(name)
+
+
+def _cap_text(f: dict) -> str:
+    li, b = f.get("listing"), f.get("pe_band")
+    if li:
+        return (f"IPO PE {li['ipo_pe'] if li['ipo_pe'] else 'n/a'}x / listed-peer median "
+                f"{li['peer_median_pe'] if li['peer_median_pe'] else 'n/a'}x (recent listing)")
+    return f"PE-band median {b['median']:.1f}x ({b['source']}, {b['years']} yrs)" if b else "n/a"
 
 
 def render_report(text: str, d: dict) -> tuple[str, list[str]]:
@@ -278,14 +311,15 @@ def render_report(text: str, d: dict) -> tuple[str, list[str]]:
     return out, [b for b in RENDER_BLOCKS if b not in found]
 
 
-def _facts_problems(f: object) -> list[str]:
+def _facts_problems(f: object, schema: int = 2) -> list[str]:
     if not isinstance(f, dict):
         return ["facts must be an object"]
     p = []
-    missing = [k for k in FACT_KEYS if k not in f]
+    keys = FACT_KEYS_V3 if schema == 3 else FACT_KEYS
+    missing = [k for k in keys if k not in f]
     if missing:
         p.append(f"facts missing: {', '.join(missing)}")
-    extra = [k for k in f if k not in FACT_KEYS + OPTIONAL_FACTS]
+    extra = [k for k in f if k not in keys + OPTIONAL_FACTS]
     if extra:
         p.append(f"facts has unknown keys: {', '.join(extra)}")
     for k in ("price", "eps_base_3y", "eps_underlying"):
@@ -303,8 +337,14 @@ def _facts_problems(f: object) -> list[str]:
         p.append("facts.price_note must say why a price fact is null")
     e = f.get("encumbrance")
     if e is not None and not (isinstance(e, dict) and isinstance(e.get("pct_promoter"), (int, float))
-                              and e.get("secures") in SECURES and isinstance(e.get("detail"), str)):
-        p.append(f"facts.encumbrance must be null or {{pct_promoter, secures: {'|'.join(SECURES)}, detail}}")
+                              and e.get("secures") in SECURES and isinstance(e.get("detail"), str)
+                              and (e.get("rising_quarters") is None or (isinstance(e["rising_quarters"], int)
+                                                                        and not isinstance(e["rising_quarters"], bool)
+                                                                        and e["rising_quarters"] >= 0))):
+        p.append(f"facts.encumbrance must be null or {{pct_promoter, secures: {'|'.join(SECURES)}, detail"
+                 + (", rising_quarters: int}" if schema == 3 else "}"))
+    if schema == 3:
+        p += _exit_problems(f)
     r = f.get("receivables")
     if r is not None and not (isinstance(r, dict) and isinstance(r.get("outgrow_revenue"), bool)
                               and (r.get("ocf_pat_5y") is None or isinstance(r.get("ocf_pat_5y"), (int, float)))
@@ -324,21 +364,84 @@ def _facts_problems(f: object) -> list[str]:
     return p
 
 
+def _exit_problems(f: dict) -> list[str]:
+    """Schema-3 exit-multiple facts: exit_pe, pe_band {median, source, years}, listing {ipo_pe, peer_median_pe, peers}."""
+    p = []
+    x = f.get("exit_pe")
+    if x is not None and not _num(x):
+        p.append("facts.exit_pe must be a positive number or null (the base case's exit PE)")
+    b = f.get("pe_band")
+    if b is not None and not (isinstance(b, dict) and _num(b.get("median")) and b.get("source") in PE_BAND_SOURCES
+                              and isinstance(b.get("years"), int) and not isinstance(b.get("years"), bool)):
+        p.append(f"facts.pe_band must be null or {{median, source: {'|'.join(PE_BAND_SOURCES)}, years: int}}")
+    li = f.get("listing")
+    if li is not None and not (isinstance(li, dict) and set(li) == {"ipo_pe", "peer_median_pe", "peers"}
+                               and all(li[k] is None or _num(li[k]) for k in ("ipo_pe", "peer_median_pe"))
+                               and (li["ipo_pe"] or li["peer_median_pe"])
+                               and isinstance(li["peers"], list)
+                               and all(isinstance(q, dict) and set(q) == {"name", "pe"} for q in li["peers"])):
+        p.append("facts.listing must be null or {ipo_pe, peer_median_pe (at least one a number), peers: [{name, pe}]}")
+    return p
+
+
+def exit_cap(facts: dict, history_days: int | None) -> tuple[float | None, str]:
+    """The highest exit PE the rulings allow, and why: under RECENT_LISTING_DAYS of trading, the lower of the IPO PE
+    and the listed-peer median; otherwise the company's own PE-band median. (None, reason) when the facts lack it.
+    history_days None (unknown) => the listing facts are used if given, else the band."""
+    li, b = facts.get("listing"), facts.get("pe_band")
+    recent = history_days is not None and history_days < RECENT_LISTING_DAYS
+    if recent or (history_days is None and li):
+        caps = [v for v in ((li or {}).get("ipo_pe"), (li or {}).get("peer_median_pe")) if _num(v)]
+        if not caps:
+            return None, "listed under 2 years: facts.listing (IPO PE, listed-peer median PE) is required"
+        return min(caps), "lower of IPO PE and listed-peer median (recent listing)"
+    if not b:
+        return None, "facts.pe_band (the company's PE-band median) is required"
+    return b["median"], f"PE-band median ({b['source']}, {b['years']} yrs)"
+
+
+def target_from_facts(facts: dict) -> float | None:
+    """Schema 3: target_base = exit_pe x eps_base_3y."""
+    x, e = facts.get("exit_pe"), facts.get("eps_base_3y")
+    return round(x * e, 2) if _num(x) and _num(e) else None
+
+
+def exit_check(d: dict, history_days: int | None = None) -> list[str]:
+    """Schema-3 checks that tie target_base to the exit multiple and the exit multiple to its cap."""
+    f, p = d.get("facts") or {}, []
+    t, want = d.get("target_base"), target_from_facts(f)
+    if t is not None and f.get("exit_pe") is None:
+        p.append("facts.exit_pe is required when target_base is set (target_base = exit_pe x eps_base_3y)")
+    if want is not None:
+        if not _num(t) or abs(t / want - 1) > TARGET_TOLERANCE:
+            p.append(f"target_base {t!r} is not exit_pe x eps_base_3y = {want:,.2f}: run `verdict FILE --write`")
+        cap, why = exit_cap(f, history_days)
+        if cap is None:
+            p.append(why)
+        elif round(f["exit_pe"], 1) > round(cap, 1):
+            p.append(f"exit_pe {f['exit_pe']:g}x is above the cap {cap:.1f}x ({why}): lower the base-case exit multiple")
+    return p
+
+
 def apply_verdict(d: dict) -> dict:
-    """Return a copy of a schema-2 result with verdict, veto and computed filled from its facts."""
+    """Return a copy of a schema-2/3 result with verdict, veto and computed filled from its facts (schema 3: and
+    target_base = exit_pe x eps_base_3y)."""
     out = dict(d)
-    out.update(compute_verdict(d.get("facts") or {}, d.get("target_base")))
+    if d.get("schema") == 3 and target_from_facts(d.get("facts") or {}) is not None:
+        out["target_base"] = target_from_facts(d["facts"])
+    out.update(compute_verdict(out.get("facts") or {}, out.get("target_base")))
     return out
 
 
-def validate(d: object, filename: str | None = None, repo: Path = REPO) -> list[str]:
-    """Return every problem with one result (empty list = valid). Never raises on bad data."""
+def validate(d: object, filename: str | None = None, repo: Path = REPO, history_days: int | None = None) -> list[str]:
+    """Return every problem with one result (empty list = valid). Never raises on bad data. history_days (trading
+    history of the symbol; the CLI reads it from the price store) decides whether the recent-listing exit cap applies."""
     if not isinstance(d, dict):
         return ["result is not a JSON object"]
     p: list[str] = []
     v2 = "schema" in d
-    if v2 and d["schema"] != 2:
-        return [f"schema must be 2 (or absent for a legacy result), got {d['schema']!r}"]
+    if v2 and d["schema"] not in SCHEMAS:
+        return [f"schema must be 2 or 3 (or absent for a legacy result), got {d['schema']!r}"]
     required = FIELDS + (V2_FIELDS if v2 else ())
     missing = [k for k in required if k not in d]
     if missing:
@@ -422,7 +525,9 @@ def validate(d: object, filename: str | None = None, repo: Path = REPO) -> list[
                 p.append(f"audit.outcome must be one of {AUDIT_OUTCOME}")
 
     if v2 and "facts" in d:
-        fp = _facts_problems(d["facts"])
+        fp = _facts_problems(d["facts"], d["schema"])
+        if not fp and d["schema"] == 3:
+            fp = exit_check(d, history_days)
         p += fp
         if not fp:
             want = compute_verdict(d["facts"], d.get("target_base"))
@@ -442,8 +547,9 @@ def validate(d: object, filename: str | None = None, repo: Path = REPO) -> list[
 
 EXAMPLE = apply_verdict(dict(
     {k: v for k, v in EXAMPLE_V1.items() if k not in ("verdict", "veto", "audit")},
-    schema=2, verdict=None, veto=None, facts=EXAMPLE_FACTS, computed=None,
-    one_line="(illustrative schema-2 example) ~20% ROE home lender; risks: SMA pool, slower growth, two branch frauds."))
+    schema=3, verdict=None, veto=None, facts=dict(EXAMPLE_FACTS, exit_pe=11.0, pe_band=dict(median=13.4, source="screener-10y", years=10),
+                                                  listing=None), computed=None,
+    one_line="(illustrative schema-3 example) ~20% ROE home lender; risks: SMA pool, slower growth, two branch frauds."))
 
 
 def audit(d: dict, source: str, when: str) -> dict:
@@ -475,6 +581,22 @@ def load_dir(folder: Path, repo: Path = REPO) -> tuple[dict[str, dict], list[tup
     return results, rejects
 
 
+def trading_days(symbols: list[str]) -> dict[str, int]:
+    """Days of trading history in the NSE price store, read once for all symbols (missing ones are left out)."""
+    try:
+        sys.path.insert(0, str(REPO / "tools"))
+        import india_prices
+        prices = india_prices.load_prices(symbols)
+    except Exception:
+        return {}
+    out = {}
+    for s in symbols:
+        px = prices.get(s)
+        if px is not None and not px.empty:
+            out[s] = int((px["date"].iloc[-1] - px["date"].iloc[0]).days)
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -498,7 +620,7 @@ def main(argv=None) -> int:
         f = Path(a.file)
         d = json.loads(f.read_text(encoding="utf-8"))
         rp = REPO / d.get("report", "")
-        if d.get("schema") != 2 or not rp.is_file():
+        if d.get("schema") not in SCHEMAS or not rp.is_file():
             print(f"{f.name}: needs a schema-2 result whose report exists")
             return 1
         new, missing = render_report(rp.read_text(encoding="utf-8"), d)
@@ -509,10 +631,10 @@ def main(argv=None) -> int:
     if a.cmd in ("verdict", "audit"):
         f = Path(a.file)
         d = json.loads(f.read_text(encoding="utf-8"))
-        if d.get("schema") != 2:
-            print(f"{f.name}: not a schema-2 result (no facts to compute from)")
+        if d.get("schema") not in SCHEMAS:
+            print(f"{f.name}: not a schema-2/3 result (no facts to compute from)")
             return 1
-        fp = _facts_problems(d.get("facts"))
+        fp = _facts_problems(d.get("facts"), d["schema"])
         if fp:
             print(f"{f.name}: fix the facts first:\n  - " + "\n  - ".join(fp))
             return 1
@@ -536,10 +658,12 @@ def main(argv=None) -> int:
             print(f"wrote {f}")
         return 0
     bad = 0
+    days = trading_days([Path(n).stem for n in a.files])
     for name in a.files:
         f = Path(name)
         try:
-            problems = validate(json.loads(f.read_text(encoding="utf-8")), filename=f.name)
+            problems = validate(json.loads(f.read_text(encoding="utf-8")), filename=f.name,
+                                history_days=days.get(f.stem))
         except (OSError, json.JSONDecodeError) as e:
             problems = [str(e)]
         if problems:

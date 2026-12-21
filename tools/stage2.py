@@ -379,7 +379,7 @@ def prompt(b: dict, symbol: str, asof: str | None = None, sheet: str | None = No
              today + ". Work out the latest filed results from today's date (SEBI: 45 days after a quarter, 60 after "
              "the fiscal year).",
              f"- Report: {report_file(b, c)}",
-             f"- Result: local/stage2_results/{c['symbol']}.json (a Checklist result, schema 2: you record the facts, "
+             f"- Result: local/stage2_results/{c['symbol']}.json (a Checklist result, schema 3: you record the facts, "
              f"`python3 tools/checklist_result.py verdict local/stage2_results/{c['symbol']}.json --write` decides the "
              f"verdict, then it must pass `python3 tools/checklist_result.py validate local/stage2_results/{c['symbol']}.json`)",
              f"- Screen track: {c['track']} (Yahoo industry: {c['industry']}). Stage-1 verdict: {stage1}",

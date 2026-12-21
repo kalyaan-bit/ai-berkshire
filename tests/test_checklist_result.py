@@ -287,7 +287,7 @@ class TestSchema2(Base):
         d = dict(self.v2)
         del d["facts"]
         self.assertTrue(any("missing fields: facts" in p for p in self.check(d)))
-        self.assertTrue(self.check(dict(self.v2, schema=3))[0].startswith("schema must be 2"))
+        self.assertTrue(self.check(dict(self.v2, schema=4))[0].startswith("schema must be 2 or 3"))
 
     def test_legacy_result_may_not_carry_facts_without_schema(self):
         self.assertTrue(any("unknown fields" in p for p in self.check(dict(self.good, facts={}))))
@@ -310,3 +310,72 @@ class TestSchema2(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSchema3(Base):
+    """Schema 3: target_base = exit_pe x eps_base_3y, exit PE capped by the band (or listing facts), code vetoes."""
+
+    def setUp(self):
+        super().setUp()
+        self.d = copy.deepcopy(C.EXAMPLE)                      # exit 11x, band median 13.4x, EPS 117 -> 1287
+        self.d.update(symbol="XYZ", report="reports/X/X-v3-checklist-20261222.md")
+        TestSchema2.write_report(self, self.d)
+
+    def p(self, d, days=3000):
+        return C.validate(d, filename="XYZ.json", repo=self.repo, history_days=days)
+
+    def redo(self, **facts):
+        d = copy.deepcopy(self.d)
+        d["facts"].update(facts)
+        d = C.apply_verdict(d)
+        TestSchema2.write_report(self, d)
+        return d
+
+    def test_example_is_schema_3_and_valid(self):
+        self.assertEqual((self.d["schema"], self.d["target_base"]), (3, 1287.0))
+        self.assertEqual(self.p(self.d), [])
+
+    def test_target_must_follow_exit_pe(self):
+        d = dict(self.d, target_base=1500.0)
+        self.assertTrue(any("is not exit_pe x eps_base_3y" in x for x in self.p(d)))
+
+    def test_exit_above_band_median_rejected(self):
+        d = self.redo(exit_pe=14.0)
+        self.assertTrue(any("above the cap 13.4x" in x for x in self.p(d)))
+        self.assertEqual(self.p(self.redo(exit_pe=13.4)), [])
+
+    def test_band_required_for_seasoned_listing(self):
+        d = self.redo(pe_band=None)
+        self.assertTrue(any("pe_band" in x and "required" in x for x in self.p(d)))
+
+    def test_recent_listing_uses_ipo_and_peer_cap(self):
+        li = dict(ipo_pe=10.0, peer_median_pe=12.0, peers=[dict(name="Peer A", pe=12.0)])
+        d = self.redo(listing=None)
+        self.assertTrue(any("facts.listing" in x for x in self.p(d, days=400)))   # band alone not enough
+        d = self.redo(listing=li)
+        self.assertTrue(any("above the cap 10.0x" in x for x in self.p(d, days=400)))
+        self.assertEqual(self.p(self.redo(listing=li, exit_pe=10.0), days=400), [])
+
+    def test_cash_conversion_veto_fires_in_code(self):
+        f = dict(C.EXAMPLE_FACTS, receivables=dict(outgrow_revenue=False, ocf_pat_5y=0.45, detail="x"))
+        r = C.compute_verdict(f, 1287.0)
+        self.assertEqual((r["verdict"], r["veto"]["rule"], r["veto"]["status"]), ("FAIL", C.RULE_CASH, "fired"))
+        f["receivables"]["ocf_pat_5y"] = 0.5
+        self.assertNotEqual(C.compute_verdict(f, 1287.0)["verdict"], "FAIL")
+
+    def test_rising_pledge_is_contested_below_the_line(self):
+        enc = dict(pct_promoter=8.0, secures="promoter_borrowing", detail="x", rising_quarters=2)
+        r = C.compute_verdict(dict(C.EXAMPLE_FACTS, encumbrance=enc), 1287.0)
+        self.assertEqual((r["verdict"], r["veto"]["rule"], r["veto"]["status"]), ("GREY", C.RULE_PLEDGE_RISING, "contested"))
+        enc.update(rising_quarters=1)
+        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS, encumbrance=enc), 1287.0)["veto"], None)
+        enc.update(rising_quarters=3, pct_promoter=30.0)                  # above 25%: the size rule fires instead
+        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS, encumbrance=enc), 1287.0)["veto"]["status"], "fired")
+
+    def test_schema_2_results_need_no_exit_facts(self):
+        d = copy.deepcopy(self.d)
+        d["schema"] = 2
+        for k in ("exit_pe", "pe_band", "listing"):
+            d["facts"].pop(k)
+        self.assertTrue(any("unknown keys" in x for x in self.p(self.d | {"schema": 2})))
+        self.assertFalse(any("exit" in x for x in self.p(d)))
