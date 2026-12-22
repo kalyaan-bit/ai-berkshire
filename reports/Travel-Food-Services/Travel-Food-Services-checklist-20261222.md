@@ -5,14 +5,14 @@ Data cut-off: NSE close 21 Dec 2026 (report date 22 Dec 2026). Latest filed resu
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❌ Fail** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 12.9%/yr · flat-multiple return 8.8%/yr · price ceiling GREY
 - base-case return 12.9%/yr >= 12%
 - flat-multiple return 8.8%/yr < 12%: PASS capped at GREY
-- fired veto: regulatory-enforcement => FAIL
 - contested veto: Receivables outgrowing revenue => GREY at most
-- Veto (fired): regulatory-enforcement: Open CBI FIR RC2162025A0015 (2 Dec 2025) alleging cheating and criminal conspiracy in 2012-13 Chennai/Kolkata airport F&B master-concession awards; accused include Travel Food Services Chennai Pvt Ltd and Travel Food Services Kolkata Pvt Ltd, merged into TFSL in Sep 2024 (ScanX; Reuters via Stockopedia), so the listed company is the successor; no charge-sheet found
+- contested veto: Regulatory enforcement => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 1.17x; full year receivables +149.0% vs revenue -2.4%; latest half-year +64.9% vs +20.0%: Trade receivables ₹106.2 Cr (Mar-25) -> ₹264.1 Cr (Mar-26) on revenue -2.4%; Sep-26 ₹214.8 Cr vs Sep-25 ₹130.3 Cr (+64.9%) on H1 revenue +20.0%; FY22-26 OCF ₹1,628 Cr vs PAT ₹1,394 Cr (Screener)
 <!-- /render -->
 
 <!-- render:price -->
@@ -31,7 +31,6 @@ Base-case EPS growth 12.0%/yr; cap none (facts.eps_history lacks six positive-en
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged in every quarter Jul-25 to Sep-26 (Trendlyne SHP); 23.20% of promoter shares 'locked' = SEBI ICDR post-IPO lock-in, excluded; promoter Reg 31(4) declaration of no encumbrance for FY26 |
 | Receivables vs revenue | outgrowing revenue (full year receivables +149.0% vs revenue -2.4%; latest half-year +64.9% vs +20.0%); 5-yr OCF/PAT 1.17x: Trade receivables ₹106.2 Cr (Mar-25) -> ₹264.1 Cr (Mar-26) on revenue -2.4%; Sep-26 ₹214.8 Cr vs Sep-25 ₹130.3 Cr (+64.9%) on H1 revenue +20.0%; FY22-26 OCF ₹1,628 Cr vs PAT ₹1,394 Cr (Screener) |
 | Auditor | clean: B S R & Co. LLP; FY26 audited results carry Reg 33(3)(d) declaration of unmodified opinion; Q2 FY27 limited review unmodified (other-matter para on JVs/associates only) |
-| regulatory-enforcement | fired: Open CBI FIR RC2162025A0015 (2 Dec 2025) alleging cheating and criminal conspiracy in 2012-13 Chennai/Kolkata airport F&B master-concession awards; accused include Travel Food Services Chennai Pvt Ltd and Travel Food Services Kolkata Pvt Ltd, merged into TFSL in Sep 2024 (ScanX; Reuters via Stockopedia), so the listed company is the successor; no charge-sheet found |
 <!-- /render -->
 
 <!-- render:stars -->

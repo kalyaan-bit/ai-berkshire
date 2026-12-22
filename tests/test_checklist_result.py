@@ -561,5 +561,33 @@ class TestReceivablesAndGrowth(Base):
         self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS), 1287.0, "financial")["verdict"], "PASS")  # schema 2
 
 
+class TestEnforcementAndBaseEffect(Base):
+    """22 Dec 2026: an enforcement case fires only if recent or charge-sheeted; a 3-year span that does not outgrow
+    turns a full-year receivables finding into a contested low-base finding."""
+
+    def case(self, year, sheet=False):
+        return dict(agency="CBI", against="X", conduct_to=year, charge_sheet=sheet, detail="d")
+
+    def test_old_case_is_contested_recent_or_charged_fires(self):
+        f = dict(C.EXAMPLE_FACTS)
+        self.assertEqual(C.compute_verdict(dict(f, enforcement=[self.case(2013)]), 1287.0, "financial", 2026)["veto"]["status"], "contested")
+        self.assertEqual(C.compute_verdict(dict(f, enforcement=[self.case(2021)]), 1287.0, "financial", 2026)["veto"]["status"], "fired")
+        self.assertEqual(C.compute_verdict(dict(f, enforcement=[self.case(2013, True)]), 1287.0, "financial", 2026)["veto"]["status"], "fired")
+
+    def test_as_of_year_from_report_name(self):
+        self.assertEqual(C.as_of_year(dict(report="reports/X/X-checklist-20261222.md")), 2026)
+        self.assertIsNone(C.as_of_year(dict(report="reports/X/X.md")))
+
+    def test_three_year_base_effect(self):
+        r = dict(ocf_pat_5y=0.92, recv_growth_fy=0.174, rev_growth_fy=0.037, recv_growth_h1=0.03, rev_growth_h1=-0.11,
+                 detail="x")
+        self.assertEqual(C.receivables_trend(r), "outgrows")
+        self.assertEqual(C.receivables_trend(dict(r, recv_growth_3y=0.152, rev_growth_3y=0.104)), "base")    # BAYERCROP
+        self.assertEqual(C.receivables_trend(dict(r, recv_growth_3y=0.59, rev_growth_3y=0.411)), "outgrows")  # SCHAEFFLER
+        got = C.compute_verdict(dict(C.EXAMPLE_FACTS, receivables=dict(r, recv_growth_3y=0.152, rev_growth_3y=0.104)),
+                                1287.0, "standard")
+        self.assertEqual(got["veto"]["status"], "contested")
+
+
 if __name__ == "__main__":
     unittest.main()

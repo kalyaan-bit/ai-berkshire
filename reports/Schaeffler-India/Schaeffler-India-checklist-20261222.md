@@ -11,7 +11,7 @@ Data cut-off: NSE close 21 Dec 2026 (report date 22 Dec 2026). Fiscal year = cal
 - base-case return 12.7%/yr >= 12%
 - flat-multiple return 11.9%/yr < 12%: PASS capped at GREY
 - fired veto: Receivables outgrowing revenue => FAIL
-- Veto (fired): Receivables outgrowing revenue: 5-yr OCF/PAT 0.94x; full year receivables +29.0% vs revenue +17.7%; half-year n/a: CY25 receivables ₹1,657 Cr +29% vs revenue +17.7% (agent); half-year receivables not found (back-fill, 22 Dec 2026); debtor days 55/53/57/62 (CY22-25, Screener consolidated); CY25 receivables ₹1,657 Cr (+29%) vs revenue +17.7%; CY21-25 OCF ₹4,230 Cr vs PAT ₹4,496 Cr
+- Veto (fired): Receivables outgrowing revenue: 5-yr OCF/PAT 0.94x; full year receivables +29.0% vs revenue +17.7%; half-year n/a; 3 years +59.0% vs +41.1%: CY25 receivables ₹1,657 Cr +29% vs revenue +17.7% (agent); half-year receivables not found (back-fill, 22 Dec 2026); debtor days 55/53/57/62 (CY22-25, Screener consolidated); CY25 receivables ₹1,657 Cr (+29%) vs revenue +17.7%; CY21-25 OCF ₹4,230 Cr vs PAT ₹4,496 Cr; 3 years CY22 to CY25: receivables est. ₹1,035 -> ₹1,645 Cr (Screener debtor days 55 -> 62) on sales ₹6,867 -> ₹9,686 Cr (back-fill, 22 Dec 2026)
 <!-- /render -->
 
 <!-- render:price -->
@@ -28,7 +28,7 @@ Base-case EPS growth 11.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 31.6% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | not verified |
-| Receivables vs revenue | outgrowing revenue (full year receivables +29.0% vs revenue +17.7%; half-year n/a); 5-yr OCF/PAT 0.94x: CY25 receivables ₹1,657 Cr +29% vs revenue +17.7% (agent); half-year receivables not found (back-fill, 22 Dec 2026); debtor days 55/53/57/62 (CY22-25, Screener consolidated); CY25 receivables ₹1,657 Cr (+29%) vs revenue +17.7%; CY21-25 OCF ₹4,230 Cr vs PAT ₹4,496 Cr |
+| Receivables vs revenue | outgrowing revenue (full year receivables +29.0% vs revenue +17.7%; half-year n/a; 3 years +59.0% vs +41.1%); 5-yr OCF/PAT 0.94x: CY25 receivables ₹1,657 Cr +29% vs revenue +17.7% (agent); half-year receivables not found (back-fill, 22 Dec 2026); debtor days 55/53/57/62 (CY22-25, Screener consolidated); CY25 receivables ₹1,657 Cr (+29%) vs revenue +17.7%; CY21-25 OCF ₹4,230 Cr vs PAT ₹4,496 Cr; 3 years CY22 to CY25: receivables est. ₹1,035 -> ₹1,645 Cr (Screener debtor days 55 -> 62) on sales ₹6,867 -> ₹9,686 Cr (back-fill, 22 Dec 2026) |
 | Auditor | clean: Walker Chandiok & Co LLP, unmodified opinion on CY2025 annual results (BM outcome 24 Feb 2026 and NSE integrated filing) |
 <!-- /render -->
 

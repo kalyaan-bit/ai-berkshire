@@ -81,6 +81,7 @@ RECEIVABLES_MATERIAL = 0.05  # schema 3: the full year "outgrows" only when rece
 GROWTH_CAP_MAX = 0.20      # schema 3: base-case EPS growth <= lower of the 5-yr EPS CAGR and 20%/yr (22 Dec 2026);
                            # no positive 5-yr CAGR (loss year, decline, short history) => growth not anchored: PASS capped
 RECEIVABLES_V3 = ("ocf_pat_5y", "recv_growth_fy", "rev_growth_fy", "recv_growth_h1", "rev_growth_h1", "detail")
+RECEIVABLES_V3_OPTIONAL = ("recv_growth_3y", "rev_growth_3y")   # 22 Dec 2026: 3 audited years, base-effect check
 RETURN_DP = 3              # returns compared at 0.1 percentage point, as reports print them (22 Dec 2026)
 # A PASS needs encumbrance and auditor verified (non-null); null caps it at GREY (22 Dec 2026). On the standard track
 # 5-yr OCF/PAT must be verified too; on the financial track it is ignored (22 Dec 2026).
@@ -93,13 +94,16 @@ FACT_KEYS = ("price", "dividend_yield", "eps_reported", "eps_base_3y", "price_no
 FACT_KEYS_V3 = FACT_KEYS + ("exit_pe", "pe_band", "listing", "eps_history")   # schema 3 (22 Dec 2026): the exit multiple is checked
 PE_BAND_SOURCES = ("screener-10y", "sheet-4y", "other")
 SCHEMAS = (2, 3)
-OPTIONAL_FACTS = ("eps_underlying",)   # 22 Dec 2026: flat-multiple test takes the lower of reported / underlying
+OPTIONAL_FACTS = ("eps_underlying", "enforcement")   # 22 Dec 2026: flat-multiple test takes the lower of reported / underlying
 COMPUTED_KEYS = ("base_return", "flat_return", "ceiling", "reasons")
 RULE_ENCUMBRANCE = "Promoter pledge/encumbrance >25%"
 RULE_RECEIVABLES = "Receivables outgrowing revenue"
 RULE_AUDITOR = "Auditor opinion"
 RULE_CASH = "Cash conversion (5-yr OCF/PAT < 0.5)"
 RULE_PLEDGE_RISING = "Promoter pledge rising"
+RULE_ENFORCEMENT = "Regulatory enforcement"
+ENFORCEMENT_RECENT_YEARS = 5   # 22 Dec 2026: an open SEBI/ED/SFIO/CBI action fires only when the alleged conduct is
+                               # within 5 years of the report or a charge-sheet / conviction exists; else contested
 
 FIELDS = ("symbol", "verdict", "veto", "stars", "pe_ttm", "pe_basis", "pe_note", "entry_price", "entry_basis",
           "entry_note") + TARGETS + ("one_line", "report", "data_issues")
@@ -184,12 +188,14 @@ def facts_doc() -> list[str]:
         "same date a year earlier, from the half-year statement of assets and liabilities filed with the Q2 / Q4 "
         "results under SEBI Reg 33 (both dates appear in the current and prior-year filings); revenue for the same two "
         "halves. Never estimate these from debtor days; null only when a filing cannot be found, and then list the "
-        "filings you tried in `data_issues`), `detail`}}. Below {CASH_CONVERSION_LINE:g} OCF/PAT the code fires the cash-conversion veto (standard "
+        "filings you tried in `data_issues`), `recv_growth_3y` / `rev_growth_3y` (optional: receivables and revenue "
+        "growth over the last 3 audited years, e.g. Mar-23 to Mar-26), `detail`}}. Below {CASH_CONVERSION_LINE:g} OCF/PAT the code fires the cash-conversion veto (standard "
         f"track). The code decides \"receivables outgrowing revenue\": the full year outgrows when receivables growth "
         f"beats revenue growth by at least {RECEIVABLES_MATERIAL * 100:g} percentage points; it outgrows and the "
         "half-year confirms (any outgrowth) "
         f"(or is null) => fired below {RECEIVABLES_OCF_PAT:g}x OCF/PAT, contested at or above; the full year outgrows but "
-        "the half-year reverses it => contested; otherwise no finding.",
+        "the half-year reverses it, or the 3-year growth does not outgrow by the same margin (a low base) => contested; "
+        "otherwise no finding.",
         f"- `eps_history`: [{{`period`, `eps`}}, ...] oldest first, the last entry the latest full year, at least six "
         "years (Screener's annual EPS on today's share basis); null only when there is no history. The code takes the "
         f"5-yr EPS CAGR and caps the base case's EPS growth at the lower of it and {GROWTH_CAP_MAX:.0%}/yr: `validate` "
@@ -199,9 +205,14 @@ def facts_doc() -> list[str]:
         "`annual_qualified` (qualified/adverse annual opinion) and `resignation` (mid-term) fire the veto; "
         "`quarterly_only` (Reg 33 / limited-review qualification, annual clean) and `comparatives_only` (an annual "
         "qualification that only carries an earlier year's point into the comparatives) are contested.",
+        "- `enforcement` (optional): open SEBI, ED, SFIO or CBI actions against the company (or entities merged into "
+        "it) or its promoters for fraud, fund diversion, insider trading or price manipulation, as [{`agency`, "
+        "`against`, `conduct_to` (year the alleged conduct ended, an integer), `charge_sheet` (true if a charge-sheet "
+        f"is filed or anyone is convicted), `detail`}}]. The code fires the veto when `charge_sheet` is true or the "
+        f"conduct is within {ENFORCEMENT_RECENT_YEARS} years of the report date; otherwise it is contested.",
         f"- `other_vetoes`: every other veto that applies, as {{`rule`, `detail`, `status`: {q(VETO_STATUS)}}} (e.g. "
-        "related-party loans, open enforcement). The cash-conversion, rising-pledge, encumbrance, receivables and "
-        "auditor vetoes are computed: leave them out.",
+        "related-party loans or guarantees). The cash-conversion, rising-pledge, encumbrance, receivables, auditor and "
+        "enforcement vetoes are computed: leave them out.",
         "- `downgrade`: null, or {`to`: `GREY` | `FAIL`, `reason`} when weak business, moat or management gates warrant "
         "a lower verdict than price and vetoes allow. It can only lower. Stars never change the verdict.",
         "- `price_note`: \"\" normally; when any of price, dividend_yield, eps_reported or eps_base_3y is null "
@@ -225,7 +236,7 @@ def _ret(end, start, yld) -> float | None:
     return round((end / start) ** (1 / HORIZON_YEARS) - 1 + yld, RETURN_DP)
 
 
-def _vetoes(f: dict, track: str | None = None) -> list[dict]:
+def _vetoes(f: dict, track: str | None = None, as_of: int | None = None) -> list[dict]:
     """Veto findings ({rule, detail, status}) from the facts; rulings decide fired vs contested. The cash-conversion
     veto does not apply on the financial track."""
     out = []
@@ -256,12 +267,21 @@ def _vetoes(f: dict, track: str | None = None) -> list[dict]:
     if a and a.get("finding") in ("annual_qualified", "resignation", "quarterly_only", "comparatives_only"):
         status = "contested" if a["finding"] in ("quarterly_only", "comparatives_only") else "fired"
         out.append(dict(rule=RULE_AUDITOR, status=status, detail=f"{a['finding']}: {a.get('detail', '')}".rstrip(": ")))
+    year = as_of or _today_year()
+    for c in f.get("enforcement") or []:
+        recent = year - c["conduct_to"] <= ENFORCEMENT_RECENT_YEARS
+        status = "fired" if c["charge_sheet"] or recent else "contested"
+        why = "charge-sheet / conviction" if c["charge_sheet"] else \
+            f"alleged conduct to {c['conduct_to']}, {'within' if recent else 'over'} {ENFORCEMENT_RECENT_YEARS} years, no charge-sheet"
+        out.append(dict(rule=RULE_ENFORCEMENT, status=status,
+                        detail=f"{c['agency']} vs {c['against']} ({why}): {c['detail']}"))
     out += [dict(rule=v["rule"], detail=v["detail"], status=v["status"]) for v in f.get("other_vetoes") or []]
     return out
 
 
 def receivables_trend(r: dict | None) -> str | None:
-    """'outgrows', 'conflict' (full year outgrows, latest half-year reverses it) or None. Schema 2 records the call
+    """'outgrows', 'conflict' (full year outgrows, latest half-year reverses it), 'base' (full year outgrows but the
+    last 3 audited years do not: a low base) or None. Schema 2 records the call
     itself (outgrow_revenue); schema 3 records the growth rates and the code makes the call."""
     if not r:
         return None
@@ -270,16 +290,23 @@ def receivables_trend(r: dict | None) -> str | None:
     if round(r["recv_growth_fy"] - r["rev_growth_fy"], 3) < RECEIVABLES_MATERIAL:
         return None
     h1, rh1 = r.get("recv_growth_h1"), r.get("rev_growth_h1")
-    if h1 is None or rh1 is None or round(h1, 3) > round(rh1, 3):
-        return "outgrows"
-    return "conflict"
+    if h1 is not None and rh1 is not None and round(h1, 3) <= round(rh1, 3):
+        return "conflict"
+    g3, rg3 = r.get("recv_growth_3y"), r.get("rev_growth_3y")
+    if g3 is not None and rg3 is not None and round(g3 - rg3, 3) < RECEIVABLES_MATERIAL:
+        return "base"
+    return "outgrows"
 
 
 def _growth_text(r: dict) -> str:
     fy = f"full year receivables {r['recv_growth_fy']:+.1%} vs revenue {r['rev_growth_fy']:+.1%}"
     if r.get("recv_growth_h1") is None or r.get("rev_growth_h1") is None:
-        return fy + "; half-year n/a"
-    return fy + f"; latest half-year {r['recv_growth_h1']:+.1%} vs {r['rev_growth_h1']:+.1%}"
+        out = fy + "; half-year n/a"
+    else:
+        out = fy + f"; latest half-year {r['recv_growth_h1']:+.1%} vs {r['rev_growth_h1']:+.1%}"
+    if r.get("recv_growth_3y") is not None and r.get("rev_growth_3y") is not None:
+        out += f"; 3 years {r['recv_growth_3y']:+.1%} vs {r['rev_growth_3y']:+.1%}"
+    return out
 
 
 def eps_cagr_5y(history) -> float | None:
@@ -310,7 +337,18 @@ def growth_cap(f: dict) -> tuple[float | None, str]:
     return min(cagr, GROWTH_CAP_MAX), f"lower of 5-yr EPS CAGR {cagr:.1%} and {GROWTH_CAP_MAX:.0%}"
 
 
-def compute_verdict(facts: dict, target_base, track: str | None = None) -> dict:
+def _today_year() -> int:
+    import datetime
+    return datetime.date.today().year
+
+
+def as_of_year(d: dict) -> int | None:
+    """The year of the result's report date (…-YYYYMMDD.md), the as-of date for age-based rulings."""
+    m = re.search(r"-(\d{4})\d{4}\.md$", str(d.get("report") or ""))
+    return int(m.group(1)) if m else None
+
+
+def compute_verdict(facts: dict, target_base, track: str | None = None, as_of: int | None = None) -> dict:
     """The verdict from Checklist facts: {verdict, veto, computed}. Rules, in order:
     1. a fired veto => FAIL;
     2. price ceiling from the base-case return: not computable => GREY, < FAIL_BELOW => FAIL, < PASS_FROM => GREY,
@@ -358,7 +396,7 @@ def compute_verdict(facts: dict, target_base, track: str | None = None) -> dict:
         ceiling = "GREY"
         reasons.append(f"not verified: {', '.join(unverified)}: PASS capped at GREY")
     v = ceiling
-    vetoes = _vetoes(f, track)
+    vetoes = _vetoes(f, track, as_of)
     fired = [x for x in vetoes if x["status"] == "fired"]
     contested = [x for x in vetoes if x["status"] == "contested"]
     for x in fired:
@@ -465,7 +503,7 @@ def render_block(name: str, d: dict) -> str:
                  lambda e: f"{e['pct_promoter']:g}% of promoter shares, secures {e['secures']}"
                            + (f", rising {e['rising_quarters']} quarters" if e.get("rising_quarters") else "") + f": {e['detail']}"),
              row("Receivables vs revenue", f.get("receivables"),
-                 lambda r: f"{ {'outgrows': 'outgrowing', 'conflict': 'full year outgrowing, half-year reverses', None: 'not outgrowing'}[receivables_trend(r)]} revenue"
+                 lambda r: f"{ {'outgrows': 'outgrowing', 'conflict': 'full year outgrowing, half-year reverses', 'base': 'full year outgrowing, 3 years not (low base)', None: 'not outgrowing'}[receivables_trend(r)]} revenue"
                            + (f" ({_growth_text(r)})" if "recv_growth_fy" in r else "")
                            + f"; 5-yr OCF/PAT {'n/a' if r.get('ocf_pat_5y') is None else f'{r['ocf_pat_5y']:.2f}x'}: {r['detail']}",
                  "n/a (financial track)" if d.get("track") == "financial" else "not verified"),
@@ -540,7 +578,8 @@ def _facts_problems(f: object, schema: int = 2) -> list[str]:
     r = f.get("receivables")
     isnum = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool)  # noqa: E731
     if schema == 3:
-        if r is not None and not (isinstance(r, dict) and set(r) == set(RECEIVABLES_V3)
+        if r is not None and not (isinstance(r, dict) and set(RECEIVABLES_V3) <= set(r) <= set(RECEIVABLES_V3 + RECEIVABLES_V3_OPTIONAL)
+                                  and all(r.get(k) is None or isnum(r[k]) for k in RECEIVABLES_V3_OPTIONAL)
                                   and isnum(r["recv_growth_fy"]) and isnum(r["rev_growth_fy"])
                                   and all(r[k] is None or isnum(r[k]) for k in ("ocf_pat_5y", "recv_growth_h1", "rev_growth_h1"))
                                   and isinstance(r["detail"], str)):
@@ -553,6 +592,13 @@ def _facts_problems(f: object, schema: int = 2) -> list[str]:
     a = f.get("auditor")
     if a is not None and not (isinstance(a, dict) and a.get("finding") in AUDITOR_FINDINGS and isinstance(a.get("detail"), str)):
         p.append(f"facts.auditor must be null or {{finding: {'|'.join(AUDITOR_FINDINGS)}, detail}}")
+    en = f.get("enforcement")
+    if en is not None and not (isinstance(en, list) and all(
+            isinstance(c, dict) and set(c) == {"agency", "against", "conduct_to", "charge_sheet", "detail"}
+            and isinstance(c["conduct_to"], int) and not isinstance(c["conduct_to"], bool)
+            and isinstance(c["charge_sheet"], bool) and all(isinstance(c[k], str) for k in ("agency", "against", "detail"))
+            for c in en)):
+        p.append("facts.enforcement must be a list of {agency, against, conduct_to: year, charge_sheet: bool, detail}")
     ov = f.get("other_vetoes")
     if not isinstance(ov, list) or not all(isinstance(v, dict) and set(v) == {"rule", "detail", "status"}
                                            and v["status"] in VETO_STATUS for v in ov):
@@ -637,7 +683,7 @@ def apply_verdict(d: dict) -> dict:
     out = dict(d)
     if d.get("schema") == 3 and target_from_facts(d.get("facts") or {}) is not None:
         out["target_base"] = target_from_facts(d["facts"])
-    out.update(compute_verdict(out.get("facts") or {}, out.get("target_base"), out.get("track")))
+    out.update(compute_verdict(out.get("facts") or {}, out.get("target_base"), out.get("track"), as_of_year(out)))
     return out
 
 
@@ -747,7 +793,7 @@ def validate(d: object, *, history_days: int | None, filename: str | None = None
             fp = exit_check(d, history_days)
         p += fp
         if not fp:
-            want = compute_verdict(d["facts"], d.get("target_base"), d.get("track"))
+            want = compute_verdict(d["facts"], d.get("target_base"), d.get("track"), as_of_year(d))
             fix = "run `python3 tools/checklist_result.py verdict FILE --write`"
             if d.get("verdict") != want["verdict"]:
                 p.append(f"verdict does not match the facts (computed: {want['verdict']}); {fix}")
@@ -773,7 +819,7 @@ def stale(d: dict, repo: Path = REPO) -> list[str]:
     if d.get("schema") not in SCHEMAS:
         return []
     out = []
-    want = compute_verdict(d.get("facts") or {}, d.get("target_base"), d.get("track"))
+    want = compute_verdict(d.get("facts") or {}, d.get("target_base"), d.get("track"), as_of_year(d))
     if (d.get("computed") or {}).get("reasons") != want["computed"]["reasons"] or d.get("veto") != want["veto"]:
         out.append("reasons / veto wording out of date")
     rp = repo / d.get("report", "")

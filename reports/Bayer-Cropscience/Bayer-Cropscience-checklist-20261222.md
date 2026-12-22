@@ -5,13 +5,13 @@ Data cut-off: NSE close 21 Dec 2026 (₹3,489.20). Latest filed results: Q2 FY27
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❌ Fail** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 17.0%/yr · flat-multiple return 9.3%/yr · price ceiling GREY
 - base-case return 17.0%/yr >= 12%
 - flat-multiple return 9.3%/yr < 12%: PASS capped at GREY
-- fired veto: Receivables outgrowing revenue => FAIL
-- Veto (fired): Receivables outgrowing revenue: 5-yr OCF/PAT 0.92x; full year receivables +17.4% vs revenue +3.7%; latest half-year +3.0% vs -11.0%: receivables ₹1,124 Cr Mar-26 vs ₹957 Cr Mar-25 (stockanalysis), sales +3.7% (Screener); Sep-26 ₹1,820 Cr vs Sep-25 ₹1,766 Cr on H1 sales -11.0%; FY22-26 OCF ₹3,117 Cr vs PAT ₹3,400 Cr
+- contested veto: Receivables outgrowing revenue => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 0.92x; full year receivables +17.4% vs revenue +3.7%; latest half-year +3.0% vs -11.0%; 3 years +15.2% vs +10.4%: receivables ₹1,124 Cr Mar-26 vs ₹957 Cr Mar-25 (stockanalysis), sales +3.7% (Screener); Sep-26 ₹1,820 Cr vs Sep-25 ₹1,766 Cr on H1 sales -11.0%; FY22-26 OCF ₹3,117 Cr vs PAT ₹3,400 Cr; 3 years Mar-23 to Mar-26: receivables est. ₹972 -> ₹1,120 Cr (Screener debtor days 69 -> 72) on sales ₹5,140 -> ₹5,675 Cr (back-fill, 22 Dec 2026)
 <!-- /render -->
 
 <!-- render:price -->
@@ -28,7 +28,7 @@ Base-case EPS growth 5.0%/yr; cap 6.9% (lower of 5-yr EPS CAGR 6.9% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.00% pledged Dec-24 to Sep-26 (Equitymaster/Accord); promoter Bayer AG group 71.44% flat 12 quarters (Screener) |
-| Receivables vs revenue | outgrowing revenue (full year receivables +17.4% vs revenue +3.7%; latest half-year +3.0% vs -11.0%); 5-yr OCF/PAT 0.92x: receivables ₹1,124 Cr Mar-26 vs ₹957 Cr Mar-25 (stockanalysis), sales +3.7% (Screener); Sep-26 ₹1,820 Cr vs Sep-25 ₹1,766 Cr on H1 sales -11.0%; FY22-26 OCF ₹3,117 Cr vs PAT ₹3,400 Cr |
+| Receivables vs revenue | full year outgrowing, 3 years not (low base) revenue (full year receivables +17.4% vs revenue +3.7%; latest half-year +3.0% vs -11.0%; 3 years +15.2% vs +10.4%); 5-yr OCF/PAT 0.92x: receivables ₹1,124 Cr Mar-26 vs ₹957 Cr Mar-25 (stockanalysis), sales +3.7% (Screener); Sep-26 ₹1,820 Cr vs Sep-25 ₹1,766 Cr on H1 sales -11.0%; FY22-26 OCF ₹3,117 Cr vs PAT ₹3,400 Cr; 3 years Mar-23 to Mar-26: receivables est. ₹972 -> ₹1,120 Cr (Screener debtor days 69 -> 72) on sales ₹5,140 -> ₹5,675 Cr (back-fill, 22 Dec 2026) |
 | Auditor | clean: FY26 annual opinion unmodified (IndiaInfoline auditor's report); KAMs: rebates/refund liabilities ₹666 Cr, direct-tax contingent ₹233 Cr; CARO exceptions on title deeds and disputed dues |
 <!-- /render -->
 
