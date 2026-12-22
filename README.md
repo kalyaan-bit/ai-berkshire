@@ -20,7 +20,7 @@
 
 > 📖 **想读报告，用 [阅读站](https://xbtlin.github.io/ai-berkshire/)**：成品报告按公司、专题、时间整理，电脑和手机都好读，可搜索、记住阅读进度。
 >
-> 📊 全部 2674 份报告（含底稿）· 435 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
+> 📊 全部 2694 份报告（含底稿）· 455 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
 
 <!-- REPORTS-BANNER:END -->
 
@@ -703,18 +703,18 @@ REM 可选：安装 Codex slash prompts
 
 <!-- REPORTS-INDEX:START 由 tools/reports_index.py 自动更新，勿手改 -->
 
-**📊 [全部研究索引 →](reports/README.md)** ｜ 2674 份报告 · 435 家公司 · 29 个专题 · 更新至 2026-12-22
+**📊 [全部研究索引 →](reports/README.md)** ｜ 2694 份报告 · 455 家公司 · 29 个专题 · 更新至 2026-12-22
 
 最近更新：
 
 | 日期 | 报告 | 归属 |
 |------|------|------|
-| 2026-12-22 | [Travel Food Services — Buffett Pre-Purchase Checklist](reports/Travel-Food-Services/Travel-Food-Services-checklist-20261222.md) | Travel-Food-Services |
-| 2026-12-22 | [The South Indian Bank — Buffett Pre-Purchase Checklist](reports/The-South-Indian-Bank/The-South-Indian-Bank-checklist-20261222.md) | The-South-Indian-Bank |
-| 2026-12-22 | [Shreeji Shipping Global — Buffett Pre-Purchase Checklist](reports/Shreeji-Shipping-Global/Shreeji-Shipping-Global-checklist-20261222.md) | Shreeji-Shipping-Global |
-| 2026-12-22 | [Shaily Engineering Plastics — Buffett Pre-Purchase Checklist](reports/Shaily-Engineering-Plastics/Shaily-Engineering-Plastics-checklist-20261222.md) | Shaily-Engineering-Plastics |
-| 2026-12-22 | [Ratnamani Metals & Tubes — Buffett Pre-Purchase Checklist](reports/Ratnamani-Metals-and-Tubes/Ratnamani-Metals-and-Tubes-checklist-20261222.md) | Ratnamani-Metals-and-Tubes |
-| 2026-12-22 | [Quality Power Electrical Equipments — Buffett Pre-Purchase Checklist](reports/Quality-Power-Electrical-Equipments/Quality-Power-Electrical-Equipments-checklist-20261222.md) | Quality-Power-Electrical-Equipments |
+| 2026-12-22 | [Vinati Organics — Buffett Pre-Purchase Checklist](reports/Vinati-Organics/Vinati-Organics-checklist-20261222.md) | Vinati-Organics |
+| 2026-12-22 | [Ventive Hospitality — Buffett Pre-Purchase Checklist](reports/Ventive-Hospitality/Ventive-Hospitality-checklist-20261222.md) | Ventive-Hospitality |
+| 2026-12-22 | [Vedant Fashions (Manyavar) — Buffett Pre-Purchase Checklist](reports/Vedant-Fashions/Vedant-Fashions-checklist-20261222.md) | Vedant-Fashions |
+| 2026-12-22 | [Varroc Engineering — Buffett Pre-Purchase Checklist](reports/Varroc-Engineering/Varroc-Engineering-checklist-20261222.md) | Varroc-Engineering |
+| 2026-12-22 | [VA Tech Wabag — Buffett Pre-Purchase Checklist](reports/VA-Tech-Wabag/VA-Tech-Wabag-checklist-20261222.md) | VA-Tech-Wabag |
+| 2026-12-22 | [V-Guard Industries — Buffett Pre-Purchase Checklist](reports/V-Guard-Industries/V-Guard-Industries-checklist-20261222.md) | V-Guard-Industries |
 
 <!-- REPORTS-INDEX:END -->
 
