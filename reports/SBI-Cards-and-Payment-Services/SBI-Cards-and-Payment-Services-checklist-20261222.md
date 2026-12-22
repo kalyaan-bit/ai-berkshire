@@ -28,6 +28,7 @@ Base-case EPS growth 8.0%/yr; cap 16.8% (lower of 5-yr EPS CAGR 16.8% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: Jun-26 SHP: promoter (State Bank of India group) 68.86%; pledge, NDU and other encumbrance all answered No; Sep-25 SHP also No |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 annual opinion unmodified (CAG-appointed joint auditors V.K. Dhingra & Co., S.P. Chopra & Co.); emphasis on ₹220 Cr ECL overlay and ₹76.57 Cr GST reversal, opinion not modified; per press summaries, filing PDF not read |
+| Lender quality | core capital 21.2% (min 10%); gross bad loans 2.85% -> 1.9%, net 0.77%; coverage 59.8%; write-offs + sales 12m 7.24%; 5-yr ROA 4.38%: Q2 FY27 investor presentation: Tier 1 21.2% (RBI NBFC-ML min 10%), CRAR 26.47%; GNPA 1.90% (Sep-25 2.85%), NNPA 0.77%, PCR 59.8%; gross write-offs Q3 FY26-Q2 FY27 Rs 4,227 Cr / receivables Rs 58,376 Cr = 7.24% (calc), no ARC sales found; ROAA FY22-26 5.4/5.6/4.6/3.1/3.2 = 4.38% avg (calc) (company decks; PSU Connect, PSU Watch) |
 <!-- /render -->
 
 <!-- render:stars -->

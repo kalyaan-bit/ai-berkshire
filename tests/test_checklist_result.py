@@ -589,5 +589,34 @@ class TestEnforcementAndBaseEffect(Base):
         self.assertEqual(got["veto"]["status"], "contested")
 
 
+class TestFinancialTrack(Base):
+    """F1-F6 (22 Dec 2026): lender and insurer facts on the financial track."""
+
+    L = dict(cet1=14.0, cet1_min=8.0, gnpa=1.4, gnpa_1y_ago=1.6, nnpa=0.5, pcr=70.0, writeoff_sale_ttm=0.3, roa_5y=1.5,
+             detail="x")
+
+    def v(self, **kw):
+        return C.compute_verdict(dict(C.EXAMPLE_FACTS, lender=dict(self.L, **kw)), 1287.0, "financial")
+
+    def test_clean_lender_passes(self):
+        self.assertEqual(self.v()["verdict"], "PASS")
+
+    def test_each_lender_check(self):
+        self.assertEqual(self.v(cet1=9.0)["veto"]["rule"], C.RULE_CAPITAL)                          # F1
+        self.assertEqual((self.v(nnpa=2.5)["verdict"], self.v(nnpa=4.5)["verdict"]), ("GREY", "FAIL"))  # F2
+        self.assertEqual(self.v(pcr=50.0, gnpa=2.5, gnpa_1y_ago=2.6)["veto"]["rule"], C.RULE_COVERAGE)  # F3
+        self.assertEqual(self.v(gnpa=1.43, gnpa_1y_ago=2.67, writeoff_sale_ttm=0.9)["veto"]["rule"], C.RULE_CLEANUP)  # F4
+        self.assertIsNone(self.v(gnpa=1.43, gnpa_1y_ago=2.67, writeoff_sale_ttm=0.3)["veto"])      # fall from recoveries
+        self.assertEqual(self.v(roa_5y=0.8)["verdict"], "GREY")                                     # F5
+        self.assertEqual(self.v(roa_5y=None)["verdict"], "GREY")
+
+    def test_insurer_and_standard_track(self):
+        f = dict(C.EXAMPLE_FACTS, insurer=dict(combined_ratios=[101, 103, 99, 104, 98], detail="x"))
+        self.assertEqual(C.compute_verdict(f, 1287.0, "financial")["verdict"], "GREY")             # F6
+        f = dict(C.EXAMPLE_FACTS, insurer=dict(combined_ratios=[97, 103, 99, 98, 98], detail="x"))
+        self.assertEqual(C.compute_verdict(f, 1287.0, "financial")["verdict"], "PASS")
+        self.assertIsNone(C.compute_verdict(dict(C.EXAMPLE_FACTS, lender=dict(self.L, nnpa=5)), 1287.0, "standard")["veto"])
+
+
 if __name__ == "__main__":
     unittest.main()

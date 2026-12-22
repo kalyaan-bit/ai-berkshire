@@ -29,6 +29,7 @@ Base-case EPS growth 11.0%/yr; cap 18.9% (lower of 5-yr EPS CAGR 18.9% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: Canara Bank 29.99%, 0 shares pledged or locked (Arthneeti Sep-2026 SHP, Trendlyne holding history); filing not read directly |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 joint auditors Rao & Emmar and V.K. Ladha & Associates: unmodified opinion (24 Apr 2026); EoM on Note 5.1 (DSA commission / loan fee amortisation, +₹5.01 Cr profit) and Other Matter on reliance on 172 branch auditors (39.6% of advances) |
+| Lender quality | core capital n/a (min 10%); gross bad loans 0.94% -> 0.9%, net 0.43%; coverage 52.82%; write-offs + sales 12m n/a; 5-yr ROA 2.26%: Q2 FY27 Reg 52(4) ratios and investor presentation: CRAR 23.34% (Tier 1 split not disclosed; RBI HFC min Tier 1 10%), GNPA 0.90% (Sep-25 0.94%), NNPA 0.43%, Stage 3 PCR 52.82% (68% with overlay); RoAA FY22-26 2.01/2.17/2.28/2.24/2.58 = 2.26% avg (calc) (company decks; Kotak Neo, Trendlyne) |
 <!-- /render -->
 
 <!-- render:stars -->

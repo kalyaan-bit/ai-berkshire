@@ -94,7 +94,7 @@ FACT_KEYS = ("price", "dividend_yield", "eps_reported", "eps_base_3y", "price_no
 FACT_KEYS_V3 = FACT_KEYS + ("exit_pe", "pe_band", "listing", "eps_history")   # schema 3 (22 Dec 2026): the exit multiple is checked
 PE_BAND_SOURCES = ("screener-10y", "sheet-4y", "other")
 SCHEMAS = (2, 3)
-OPTIONAL_FACTS = ("eps_underlying", "enforcement")   # 22 Dec 2026: flat-multiple test takes the lower of reported / underlying
+OPTIONAL_FACTS = ("eps_underlying", "enforcement", "lender", "insurer")   # 22 Dec 2026: flat-multiple test takes the lower of reported / underlying
 COMPUTED_KEYS = ("base_return", "flat_return", "ceiling", "reasons")
 RULE_ENCUMBRANCE = "Promoter pledge/encumbrance >25%"
 RULE_RECEIVABLES = "Receivables outgrowing revenue"
@@ -102,6 +102,17 @@ RULE_AUDITOR = "Auditor opinion"
 RULE_CASH = "Cash conversion (5-yr OCF/PAT < 0.5)"
 RULE_PLEDGE_RISING = "Promoter pledge rising"
 RULE_ENFORCEMENT = "Regulatory enforcement"
+# Financial track (22 Dec 2026, F1-F6): banks, NBFCs and HFCs record facts.lender; general insurers facts.insurer.
+RULE_CAPITAL = "Thin capital buffer"
+RULE_NNPA = "Net bad loans"
+RULE_COVERAGE = "Low provision coverage"
+RULE_CLEANUP = "Bad-loan clean-up by write-off or sale"
+CAPITAL_BUFFER = 1.5        # F1: core capital within 1.5 points of the RBI minimum => contested
+NNPA_CONTESTED, NNPA_FIRED = 2.0, 4.0   # F2: net bad loans (% of net advances) > 2 contested, > 4 fired
+COVERAGE_MIN, COVERAGE_GNPA = 60.0, 2.0  # F3: provision coverage < 60% while gross bad loans > 2% => contested
+ROA_ANCHOR = 1.0            # F5: 5-yr average ROA < 1.0% => PASS capped at GREY
+COMBINED_RATIO_LINE, COMBINED_RATIO_YEARS = 100.0, 3   # F6: combined ratio > 100 in 3+ of the last 5 years => cap
+LENDER_KEYS = ("cet1", "cet1_min", "gnpa", "gnpa_1y_ago", "nnpa", "pcr", "writeoff_sale_ttm", "roa_5y", "detail")
 ENFORCEMENT_RECENT_YEARS = 5   # 22 Dec 2026: an open SEBI/ED/SFIO/CBI action fires only when the alleged conduct is
                                # within 5 years of the report or a charge-sheet / conviction exists; else contested
 
@@ -181,8 +192,8 @@ def facts_doc() -> list[str]:
         "and NDUs securing the promoter group's or sponsor's own loans (e.g. Affle 3i, Sagility); `company_funding` = "
         "covenants on the company's own refinance (e.g. NHB NDUs at Aadhar, Home First); `no_loan` = contractual "
         "lock-ins, retention agreements (e.g. 360 ONE).",
-        f"- `receivables`: null (financial track; or not verified), or {{`ocf_pat_5y` (5-yr cumulative OCF / PAT, null if "
-        "unknown), `recv_growth_fy` / `rev_growth_fy` (receivables and revenue growth in the latest audited full year, as "
+        f"- `receivables`: null (financial track; or not verified), or {{`ocf_pat_5y` (5-yr cumulative consolidated OCF / "
+        "consolidated PAT before minority interest, the same scope on both sides; null if unknown), `recv_growth_fy` / `rev_growth_fy` (receivables and revenue growth in the latest audited full year, as "
         "fractions; receivables from the audited balance sheet, not estimated from debtor days unless it is not filed, and "
         "then say so in `detail`), `recv_growth_h1` / `rev_growth_h1` (receivables at the latest half-year end vs the "
         "same date a year earlier, from the half-year statement of assets and liabilities filed with the Q2 / Q4 "
@@ -205,6 +216,19 @@ def facts_doc() -> list[str]:
         "`annual_qualified` (qualified/adverse annual opinion) and `resignation` (mid-term) fire the veto; "
         "`quarterly_only` (Reg 33 / limited-review qualification, annual clean) and `comparatives_only` (an annual "
         "qualification that only carries an earlier year's point into the comparatives) are contested.",
+        "- `lender` (financial track, banks / NBFCs / HFCs; leave out otherwise): {`cet1` (core capital: CET1 for "
+        "banks, Tier 1 for NBFCs/HFCs, %), `cet1_min` (the RBI minimum for that ratio incl. buffers, %), `gnpa`, "
+        "`gnpa_1y_ago` (gross bad loans, % of gross advances, latest quarter and a year earlier), `nnpa` (net, %), "
+        "`pcr` (provision coverage excluding technical write-offs, %), `writeoff_sale_ttm` (write-offs plus loans sold "
+        "to ARCs over the last 12 months, % of gross advances), `roa_5y` (5-yr average ROA, %), `detail`}; null for "
+        "a figure not found. Percentages are plain numbers (1.43 for 1.43%). The code: core capital within "
+        f"{CAPITAL_BUFFER:g} points of the minimum, net bad loans over {NNPA_CONTESTED:g}% (fired over "
+        f"{NNPA_FIRED:g}%), coverage under {COVERAGE_MIN:g}% with gross bad loans over {COVERAGE_GNPA:g}%, or a fall in "
+        "gross bad loans of over a third in a year that write-offs and sales explain more than half of => contested; "
+        f"a 5-yr average ROA under {ROA_ANCHOR:g}%, or `cet1` / `nnpa` / `roa_5y` null => a PASS is capped at GREY.",
+        "- `insurer` (financial track, general insurers only): {`combined_ratios` (last 5 years, %, oldest first), "
+        f"`detail`}}. Above {COMBINED_RATIO_LINE:g}% in {COMBINED_RATIO_YEARS} or more of the 5 years, or fewer than 5 "
+        "years recorded => a PASS is capped at GREY.",
         "- `enforcement` (optional): open SEBI, ED, SFIO or CBI actions against the company (or entities merged into "
         "it) or its promoters for fraud, fund diversion, insider trading or price manipulation, as [{`agency`, "
         "`against`, `conduct_to` (year the alleged conduct ended, an integer), `charge_sheet` (true if a charge-sheet "
@@ -275,7 +299,50 @@ def _vetoes(f: dict, track: str | None = None, as_of: int | None = None) -> list
             f"alleged conduct to {c['conduct_to']}, {'within' if recent else 'over'} {ENFORCEMENT_RECENT_YEARS} years, no charge-sheet"
         out.append(dict(rule=RULE_ENFORCEMENT, status=status,
                         detail=f"{c['agency']} vs {c['against']} ({why}): {c['detail']}"))
+    out += _lender_vetoes(f.get("lender")) if track == "financial" else []
     out += [dict(rule=v["rule"], detail=v["detail"], status=v["status"]) for v in f.get("other_vetoes") or []]
+    return out
+
+
+def _lender_vetoes(L: dict | None) -> list[dict]:
+    """F1-F4 from facts.lender (percentages as numbers, e.g. 1.43 for 1.43%). A null figure skips its check."""
+    if not L:
+        return []
+    out, n = [], lambda k: L.get(k) if isinstance(L.get(k), (int, float)) and not isinstance(L.get(k), bool) else None
+    if n("cet1") is not None and n("cet1_min") is not None and round(n("cet1") - n("cet1_min"), 2) < CAPITAL_BUFFER:
+        out.append(dict(rule=RULE_CAPITAL, status="contested",
+                        detail=f"core capital {n('cet1'):g}% vs RBI minimum {n('cet1_min'):g}%: under {CAPITAL_BUFFER:g} points of buffer"))
+    if n("nnpa") is not None and n("nnpa") > NNPA_CONTESTED:
+        out.append(dict(rule=RULE_NNPA, status="fired" if n("nnpa") > NNPA_FIRED else "contested",
+                        detail=f"net bad loans {n('nnpa'):g}% of net advances (lines {NNPA_CONTESTED:g}% / {NNPA_FIRED:g}%)"))
+    if n("pcr") is not None and n("gnpa") is not None and n("pcr") < COVERAGE_MIN and n("gnpa") > COVERAGE_GNPA:
+        out.append(dict(rule=RULE_COVERAGE, status="contested",
+                        detail=f"provision coverage {n('pcr'):g}% with gross bad loans {n('gnpa'):g}%"))
+    g0, g1, w = n("gnpa_1y_ago"), n("gnpa"), n("writeoff_sale_ttm")
+    if g0 and g1 is not None and w is not None and round(g0 - g1, 2) > round(g0 / 3, 2) and round(w, 2) > round((g0 - g1) / 2, 2):
+        out.append(dict(rule=RULE_CLEANUP, status="contested",
+                        detail=f"gross bad loans {g0:g}% -> {g1:g}% in a year; write-offs and loan sales {w:g}% of loans "
+                               "explain over half of the fall"))
+    return out
+
+
+def financial_caps(f: dict) -> list[str]:
+    """F5 / F6 reasons that cap a PASS at GREY on the financial track; also any lender key fact left null."""
+    out = []
+    L, I = f.get("lender"), f.get("insurer")
+    if L:
+        missing = [k for k in ("cet1", "nnpa", "roa_5y") if L.get(k) is None]
+        if missing:
+            out.append(f"lender facts not verified ({', '.join(missing)})")
+        elif L["roa_5y"] < ROA_ANCHOR:
+            out.append(f"5-yr average ROA {L['roa_5y']:g}% < {ROA_ANCHOR:g}%")
+    if I:
+        cr = I.get("combined_ratios") or []
+        bad = sum(1 for x in cr if x > COMBINED_RATIO_LINE)
+        if len(cr) < 5:
+            out.append("insurer combined ratios not verified (need 5 years)")
+        elif bad >= COMBINED_RATIO_YEARS:
+            out.append(f"combined ratio above {COMBINED_RATIO_LINE:g}% in {bad} of the last 5 years")
     return out
 
 
@@ -392,6 +459,10 @@ def compute_verdict(facts: dict, target_base, track: str | None = None, as_of: i
     if "eps_history" in f and ceiling == "PASS" and growth_cap(f)[0] is None:
         ceiling = "GREY"
         reasons.append(f"growth not anchored ({growth_cap(f)[1]}): PASS capped at GREY")
+    if track == "financial" and ceiling == "PASS":
+        for why in financial_caps(f):
+            ceiling = "GREY"
+            reasons.append(f"{why}: PASS capped at GREY")
     if ceiling == "PASS" and unverified:
         ceiling = "GREY"
         reasons.append(f"not verified: {', '.join(unverified)}: PASS capped at GREY")
@@ -508,6 +579,17 @@ def render_block(name: str, d: dict) -> str:
                            + f"; 5-yr OCF/PAT {'n/a' if r.get('ocf_pat_5y') is None else f'{r['ocf_pat_5y']:.2f}x'}: {r['detail']}",
                  "n/a (financial track)" if d.get("track") == "financial" else "not verified"),
              row("Auditor", f.get("auditor"), lambda a: f"{a['finding']}: {a['detail']}")]
+        pc = lambda x: "n/a" if x is None else f"{x:g}%"  # noqa: E731
+        if f.get("lender"):
+            x = f["lender"]
+            L.append(f"| Lender quality | core capital {pc(x['cet1'])} (min {pc(x['cet1_min'])}); gross bad loans "
+                     f"{pc(x['gnpa_1y_ago'])} -> {pc(x['gnpa'])}, net {pc(x['nnpa'])}; coverage {pc(x['pcr'])}; "
+                     f"write-offs + sales 12m {pc(x['writeoff_sale_ttm'])}; 5-yr ROA {pc(x['roa_5y'])}: {x['detail']} |")
+        if f.get("insurer"):
+            L.append(f"| Combined ratio | {', '.join(f'{c:g}%' for c in f['insurer']['combined_ratios'])}: "
+                     f"{f['insurer']['detail']} |")
+        L += [f"| {v['rule']} | {v['status']}: {v['detail']} |"
+              for v in _lender_vetoes(f.get("lender"))]
         L += [f"| {v['rule']} | {v['status']}: {v['detail']} |" for v in f.get("other_vetoes") or []]
         dg = f.get("downgrade")
         if dg:
@@ -592,6 +674,14 @@ def _facts_problems(f: object, schema: int = 2) -> list[str]:
     a = f.get("auditor")
     if a is not None and not (isinstance(a, dict) and a.get("finding") in AUDITOR_FINDINGS and isinstance(a.get("detail"), str)):
         p.append(f"facts.auditor must be null or {{finding: {'|'.join(AUDITOR_FINDINGS)}, detail}}")
+    L = f.get("lender")
+    if L is not None and not (isinstance(L, dict) and set(L) == set(LENDER_KEYS) and isinstance(L["detail"], str)
+                              and all(L[k] is None or isnum(L[k]) for k in LENDER_KEYS if k != "detail")):
+        p.append(f"facts.lender must be null or {{{', '.join(LENDER_KEYS)}}} (percent figures as numbers, null if unknown)")
+    I = f.get("insurer")
+    if I is not None and not (isinstance(I, dict) and set(I) == {"combined_ratios", "detail"} and isinstance(I["detail"], str)
+                              and isinstance(I["combined_ratios"], list) and all(isnum(x) for x in I["combined_ratios"])):
+        p.append("facts.insurer must be null or {combined_ratios: [last 5 years, %], detail}")
     en = f.get("enforcement")
     if en is not None and not (isinstance(en, list) and all(
             isinstance(c, dict) and set(c) == {"agency", "against", "conduct_to", "charge_sheet", "detail"}
