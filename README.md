@@ -20,7 +20,7 @@
 
 > 📖 **想读报告，用 [阅读站](https://xbtlin.github.io/ai-berkshire/)**：成品报告按公司、专题、时间整理，电脑和手机都好读，可搜索、记住阅读进度。
 >
-> 📊 全部 2694 份报告（含底稿）· 455 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
+> 📊 全部 2714 份报告（含底稿）· 475 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
 
 <!-- REPORTS-BANNER:END -->
 
@@ -703,18 +703,18 @@ REM 可选：安装 Codex slash prompts
 
 <!-- REPORTS-INDEX:START 由 tools/reports_index.py 自动更新，勿手改 -->
 
-**📊 [全部研究索引 →](reports/README.md)** ｜ 2694 份报告 · 455 家公司 · 29 个专题 · 更新至 2026-12-22
+**📊 [全部研究索引 →](reports/README.md)** ｜ 2714 份报告 · 475 家公司 · 29 个专题 · 更新至 2026-12-22
 
 最近更新：
 
 | 日期 | 报告 | 归属 |
 |------|------|------|
-| 2026-12-22 | [Vinati Organics — Buffett Pre-Purchase Checklist](reports/Vinati-Organics/Vinati-Organics-checklist-20261222.md) | Vinati-Organics |
-| 2026-12-22 | [Ventive Hospitality — Buffett Pre-Purchase Checklist](reports/Ventive-Hospitality/Ventive-Hospitality-checklist-20261222.md) | Ventive-Hospitality |
-| 2026-12-22 | [Vedant Fashions (Manyavar) — Buffett Pre-Purchase Checklist](reports/Vedant-Fashions/Vedant-Fashions-checklist-20261222.md) | Vedant-Fashions |
-| 2026-12-22 | [Varroc Engineering — Buffett Pre-Purchase Checklist](reports/Varroc-Engineering/Varroc-Engineering-checklist-20261222.md) | Varroc-Engineering |
-| 2026-12-22 | [VA Tech Wabag — Buffett Pre-Purchase Checklist](reports/VA-Tech-Wabag/VA-Tech-Wabag-checklist-20261222.md) | VA-Tech-Wabag |
-| 2026-12-22 | [V-Guard Industries — Buffett Pre-Purchase Checklist](reports/V-Guard-Industries/V-Guard-Industries-checklist-20261222.md) | V-Guard-Industries |
+| 2026-12-22 | [Tourism Finance Corporation of India — Buffett Pre-Purchase Checklist](reports/Tourism-Finance-Corporation-of-India/Tourism-Finance-Corporation-of-India-checklist-20261222.md) | Tourism-Finance-Corporation-of-India |
+| 2026-12-22 | [Tips Music — Buffett Pre-Purchase Checklist](reports/Tips-Music/Tips-Music-checklist-20261222.md) | Tips-Music |
+| 2026-12-22 | [Thyrocare Technologies — Buffett Pre-Purchase Checklist](reports/Thyrocare-Technologies/Thyrocare-Technologies-checklist-20261222.md) | Thyrocare-Technologies |
+| 2026-12-22 | [Sanofi Consumer Healthcare India — Buffett Pre-Purchase Checklist](reports/Sanofi-Consumer-Healthcare-India/Sanofi-Consumer-Healthcare-India-checklist-20261222.md) | Sanofi-Consumer-Healthcare-India |
+| 2026-12-22 | [Safari Industries (India) — Buffett Pre-Purchase Checklist](reports/Safari-Industries-India/Safari-Industries-India-checklist-20261222.md) | Safari-Industries-India |
+| 2026-12-22 | [SBFC Finance — Buffett Pre-Purchase Checklist](reports/SBFC-Finance/SBFC-Finance-checklist-20261222.md) | SBFC-Finance |
 
 <!-- REPORTS-INDEX:END -->
 
