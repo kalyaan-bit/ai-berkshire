@@ -5,13 +5,16 @@ Data cut-off: NSE close 21 Dec 2026 (₹694.80). Latest filed results: Q2 FY27 (
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ✅ Pass** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
-- Base-case return 14.0%/yr · flat-multiple return 13.8%/yr · price ceiling PASS
+- Base-case return 14.0%/yr · flat-multiple return 13.8%/yr · price ceiling GREY
 - base-case return 14.0%/yr >= 12%
 - flat-multiple return 13.8%/yr >= 12%
+- base-case EPS growth 12.0%/yr above the 3-yr EPS CAGR 9.1%: PASS capped at GREY
 - Veto: none
 <!-- /render -->
+
+> **Back-fill note (23 Dec 2026):** under the 23 Dec 2026 rulings, base-case EPS growth (12%/yr) above the 3-year EPS CAGR (9.1%, FY23–FY26) caps a Pass at Grey; the bank is now recorded as a lender (`financial_type`). The verdict block above is now Grey; the Pass wording in the prose below predates the ruling.
 
 <!-- render:price -->
 | Price | Regular yield | PE (basis) | Entry (basis) | Bear (3y) | Base (3y) | Bull (3y) |
@@ -29,6 +32,7 @@ Base-case EPS growth 12.0%/yr; cap 14.8% (lower of 5-yr EPS CAGR 14.8% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: No promoter group: widely held bank; Sep-26 SHP FII 6.85% + DII 2.07% + public 91.06% = 100% (Screener); nothing pledged |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 joint statutory central auditors Sundaram & Srinivasan and Chandran & Raman (Chennai): unmodified opinion (FY26 AR); emphasis of matter on the ED/FEMA penalty ₹16.99 Cr fully provided and pre-deposited; FY24-25 not read |
+| Financial business type | lender |
 | Lender quality | core capital 31.36% (min 8%); gross bad loans 1.01% -> 0.61%, net 0.14%; coverage 77.49%; write-offs + sales 12m 0.18%; 5-yr ROA 1.905%: Q2 FY27 (JM Financial table + bank's Q2 call transcript, NSE 29 Oct 2026): Tier I/CET1 31.36%, CRAR 32.39% (min CET1 5.5% + 2.5% CCB); GNPA ₹371.67 Cr / 0.61% (Sep-25 ₹474.45 Cr / 1.01%), NNPA 0.14%, on-book PCR 77.49% (96.61% incl. technical write-offs); write-offs TTM ₹110.20 Cr = 0.18% of gross advances ₹60,691 Cr (calc): Q3 FY26 0, Q4 FY26 ₹83.67 Cr, Q1 FY27 0, Q2 FY27 ₹26.53 Cr (Q1 FY27 investor presentation GNPA movement table, NSE 27 Jul 2026; JM Financial Q2 FY27); no ARC sales disclosed; GNPA amount fell 22% while advances grew 29%, so most of the ratio fall is denominator growth; ROA FY23-26 1.97/1.84/1.88/1.93 = 1.905% (4-yr, calc); Q2 FY27 ROA 2.18% |
 <!-- /render -->
 

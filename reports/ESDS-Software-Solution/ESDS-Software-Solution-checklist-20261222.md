@@ -17,7 +17,7 @@ Data cut-off: NSE close 21 Dec 2026 (₹1,044.70). Latest filed results: Q2 FY27
 |---|---|---|---|---|---|---|
 | ₹1,044.70 | 0.0% | 91.8x (reported) | ₹553 (price-only) | ₹320 (-69%) | ₹777 (-26%) | ₹1,536 (+47%) |
 
-Exit PE 40x × base-case EPS ₹19.42 = base target; cap IPO PE 41.8x / listed-peer median n/ax (recent listing)
+Exit PE 40x × base-case EPS ₹19.42 = base target; cap IPO PE 41.8x / listed-peer median n/ax (recent listing; peers with PE 0-150x)
 
 Base-case EPS growth 19.5%/yr; cap 20.0% (lower of 5-yr EPS CAGR 88.8% and 20%)
 <!-- /render -->

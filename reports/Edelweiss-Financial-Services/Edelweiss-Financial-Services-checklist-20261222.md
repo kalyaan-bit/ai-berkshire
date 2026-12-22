@@ -28,6 +28,7 @@ Base-case EPS growth 12.0%/yr; cap 15.3% (lower of 5-yr EPS CAGR 15.3% and 20%)
 | Promoter pledge / encumbrance | 10.18% of promoter shares, secures promoter_borrowing, rising 1 quarters: Trendlyne SHP: pledged 8.90% (Mar-26), 6.68% (Jun-26), 10.18% (Sep-26) of promoter holding, all by individuals/HUF; nil Dec-23 to Dec-25; purpose not disclosed (est. promoter borrowing, e.g. Feb-26 ₹236 Cr share purchase) |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 consolidated/standalone opinion unmodified, Nangia & Co. LLP (per aggregator summaries of 30 Apr 2026 results; report text not read) |
+| Financial business type | holdco |
 | Lender quality | core capital n/a (min n/a); gross bad loans n/a -> n/a, net n/a; coverage n/a; write-offs + sales 12m n/a; 5-yr ROA 1.11%: Holdco; NBFC CRAR 23%, ARC CRAR 37% (Q2 FY27 update via investywise); ROA = consolidated PAT pre-MI / total assets, FY22-26 average (Screener), est. |
 <!-- /render -->
 

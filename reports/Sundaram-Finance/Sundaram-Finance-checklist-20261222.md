@@ -29,6 +29,7 @@ Base-case EPS growth 12.0%/yr; cap 12.1% (lower of 5-yr EPS CAGR 12.1% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged/encumbered Dec-24 to Sep-26 (Trendlyne SHP history); NDUs not separately checked |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 standalone opinion unmodified, joint auditors Brahmayya & Co. and R.G.N. Price & Co., report dated 25 May 2026 (indiainfoline); May 2026 results filing states unmodified opinion on standalone and consolidated FY26 results (NSE filing, via search snippet) |
+| Financial business type | lender |
 | Lender quality | core capital 17% (min 10%); gross bad loans 2.03% -> 1.84%, net 0.91%; coverage 51%; write-offs + sales 12m n/a; 5-yr ROA 2.88%: Standalone 30 Sep 2026 (Q2 FY27 release via investywise / dtnext): Tier I 17.0% (RBI NBFC min 10%), GS3 1.84% (Sep-25 2.03%), NS3 0.91%, PCR 51%; ROA FY22-26 2.5/2.84/3.18/2.85/3.03 = 2.88% avg (calc); FY26 write-offs Rs 322 Cr = 0.56% of gross loans, no stressed-loan transfers (FY26 AR) |
 <!-- /render -->
 

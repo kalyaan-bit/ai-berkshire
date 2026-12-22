@@ -29,6 +29,7 @@ Base-case EPS growth 13.5%/yr; cap 13.5% (lower of 5-yr EPS CAGR 13.5% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0% pledged (MarketsMojo SHP Dec-26); promoters' Reg 31(4) declaration of no encumbrance for FY26 (2 Apr 2026) |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 joint auditors MSKA & Associates LLP and Mukund M Chitale & Co.; AGM 5 Sep 2026: no adverse remark or qualification |
+| Financial business type | lender |
 | Lender quality | core capital 16.8% (min 6%); gross bad loans 2.41% -> 1.99%, net 0.81%; coverage 59.66%; write-offs + sales 12m n/a; 5-yr ROA 1.68%: Q2 FY27: Tier I = CET1 16.8% (no AT1; Jun-26 Pillar 3 CET1 = Tier I 17.14%), SFB minimum CET1 6.0% per the bank's Pillar 3; GNPA 1.99% (Sep-25 2.41%), NNPA 0.81%, PCR ex-technical write-offs 59.66% (83% incl.); ROA FY22-26 1.9/1.8/1.6/1.5/1.6 = 1.68% avg (calc) (Q2 FY27 call transcript, Q2 FY26 press release, Pillar 3, Equitybulls, PSU Connect) |
 <!-- /render -->
 

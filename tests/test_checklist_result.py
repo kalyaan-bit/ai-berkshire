@@ -224,11 +224,14 @@ class TestVerdict(unittest.TestCase):
         self.assertEqual(C.apply_verdict(d)["verdict"], "PASS")
 
 
+# A financial-track company with no lender checks (23 Dec 2026: the financial track needs a business type).
+FIN = dict(C.EXAMPLE_FACTS, financial_type="holdco")
+
 # The schema-3 lender used by the numeric tests: price 740, yield 2%, EPS 86 -> 117, exit 11x, band 13.4x -> 1287.
 LENDER = C.apply_verdict(dict(
     {k: v for k, v in C.EXAMPLE_V1.items() if k not in ("verdict", "veto", "audit")},
     schema=3, track="financial", verdict=None, veto=None, computed=None,
-    facts=dict(C.EXAMPLE_FACTS, exit_pe=11.0, pe_band=dict(median=13.4, source="screener-10y", years=10), listing=None,
+    facts=dict(FIN, exit_pe=11.0, pe_band=dict(median=13.4, source="screener-10y", years=10), listing=None,
                eps_history=[dict(period=f"FY{y}", eps=e) for y, e in zip(range(21, 27), (45, 52, 60, 68, 76, 84))])))
 
 MARKERS = "".join(f"<!-- render:{b} --><!-- /render -->\n" for b in C.RENDER_BLOCKS)
@@ -429,9 +432,9 @@ class TestTrack(Base):
             self.assertTrue(any("cash conversion" in x for x in got["computed"]["reasons"]))
 
     def test_financial_track_ignores_ocf_pat(self):
-        low = dict(C.EXAMPLE_FACTS, receivables=dict(outgrow_revenue=False, ocf_pat_5y=0.2, detail="loan growth"))
+        low = dict(FIN, receivables=dict(outgrow_revenue=False, ocf_pat_5y=0.2, detail="loan growth"))
         self.assertEqual(C.compute_verdict(low, 1287.0, "financial")["verdict"], "PASS")
-        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS), 1287.0, "financial")["verdict"], "PASS")
+        self.assertEqual(C.compute_verdict(dict(FIN), 1287.0, "financial")["verdict"], "PASS")
         self.assertEqual(C.compute_verdict(low, 1287.0, "standard")["verdict"], "FAIL")
 
     def test_schema3_requires_track(self):
@@ -554,11 +557,11 @@ class TestReceivablesAndGrowth(Base):
         self.assertTrue(any("above the cap 3.1%" in p for p in self.check(d)))
 
     def test_unanchored_growth_caps_a_pass(self):
-        f = dict(C.EXAMPLE_FACTS, eps_history=None)
+        f = dict(FIN, eps_history=None)
         got = C.compute_verdict(f, 1287.0, "financial")
         self.assertEqual(got["verdict"], "GREY")
         self.assertTrue(any("growth not anchored" in r for r in got["computed"]["reasons"]))
-        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS), 1287.0, "financial")["verdict"], "PASS")  # schema 2
+        self.assertEqual(C.compute_verdict(dict(FIN), 1287.0, "financial")["verdict"], "PASS")  # schema 2
 
 
 class TestEnforcementAndBaseEffect(Base):
@@ -569,7 +572,7 @@ class TestEnforcementAndBaseEffect(Base):
         return dict(agency="CBI", against="X", conduct_to=year, charge_sheet=sheet, detail="d")
 
     def test_old_case_is_contested_recent_or_charged_fires(self):
-        f = dict(C.EXAMPLE_FACTS)
+        f = dict(FIN)
         self.assertEqual(C.compute_verdict(dict(f, enforcement=[self.case(2013)]), 1287.0, "financial", 2026)["veto"]["status"], "contested")
         self.assertEqual(C.compute_verdict(dict(f, enforcement=[self.case(2021)]), 1287.0, "financial", 2026)["veto"]["status"], "fired")
         self.assertEqual(C.compute_verdict(dict(f, enforcement=[self.case(2013, True)]), 1287.0, "financial", 2026)["veto"]["status"], "fired")
@@ -616,6 +619,101 @@ class TestFinancialTrack(Base):
         f = dict(C.EXAMPLE_FACTS, insurer=dict(combined_ratios=[97, 103, 99, 98, 98], detail="x"))
         self.assertEqual(C.compute_verdict(f, 1287.0, "financial")["verdict"], "PASS")
         self.assertIsNone(C.compute_verdict(dict(C.EXAMPLE_FACTS, lender=dict(self.L, nnpa=5)), 1287.0, "standard")["veto"])
+
+
+class TestRulings23Dec(Base):
+    """23 Dec 2026, after batch 4 wave 2: half-year receivables, financial business types, renamed symbols and peer
+    outliers, the 3-yr growth cap, benign auditor resignations and lenders with high normal write-offs."""
+
+    def rec(self, fy, rev, h1, rh1, y3=None, ry3=None, ocf=1.13):
+        return dict(ocf_pat_5y=ocf, recv_growth_fy=fy, rev_growth_fy=rev, recv_growth_h1=h1, rev_growth_h1=rh1,
+                    recv_growth_3y=y3, rev_growth_3y=ry3, detail="x")
+
+    def test_half_year_receivables_only_contest(self):
+        manyavar = self.rec(0.053, 0.035, 0.123, 0.048, 0.377, 0.059)
+        self.assertEqual(C.receivables_trend(manyavar), "halfyear")
+        got = C.compute_verdict(dict(C.EXAMPLE_FACTS, receivables=manyavar), 1287.0, "standard")
+        self.assertEqual((got["verdict"], got["veto"]["status"]), ("GREY", "contested"))
+        atlanta = self.rec(0.206, 0.489, 0.766, 0.354, ocf=0.83)                 # weak cash confirms
+        self.assertEqual(C.receivables_trend(atlanta), "halfyear")
+        self.assertIsNone(C.receivables_trend(self.rec(0.206, 0.489, 0.766, 0.354, ocf=1.2)))   # nothing confirms
+        self.assertIsNone(C.receivables_trend(self.rec(0.05, 0.035, 0.08, 0.05, 0.4, 0.06)))     # half-year gap 3pp
+        self.assertEqual(C.receivables_trend(self.rec(0.30, 0.10, 0.30, 0.10, ocf=0.8)), "outgrows")  # unchanged
+
+    def test_financial_types(self):
+        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS), 1287.0, "financial")["verdict"], "GREY")   # no type
+        self.assertEqual(C.compute_verdict(dict(FIN), 1287.0, "financial")["verdict"], "PASS")                # holdco
+        fee = dict(C.EXAMPLE_FACTS, financial_type="fee")
+        self.assertEqual(C.compute_verdict(fee, 1287.0, "financial")["verdict"], "GREY")    # cash not verified
+        weak = dict(fee, receivables=self.rec(0.05, 0.05, 0.05, 0.05, ocf=0.4))
+        self.assertEqual(C.compute_verdict(weak, 1287.0, "financial")["veto"]["rule"], C.RULE_CASH)
+        ok = dict(fee, receivables=self.rec(0.05, 0.05, 0.05, 0.05, ocf=0.98))
+        self.assertEqual(C.compute_verdict(ok, 1287.0, "financial")["verdict"], "PASS")
+        bad_lender = dict(cet1=None, cet1_min=None, gnpa=None, gnpa_1y_ago=None, nnpa=5.0, pcr=None,
+                          writeoff_sale_ttm=None, roa_5y=1.1, detail="holdco")
+        hold = dict(FIN, lender=bad_lender)                    # a holdco's lender block is not checked
+        self.assertEqual(C.compute_verdict(hold, 1287.0, "financial")["verdict"], "PASS")
+        lender = dict(C.EXAMPLE_FACTS, financial_type="lender")
+        self.assertIn("lender facts not verified (facts.lender)",
+                      " ".join(C.compute_verdict(lender, 1287.0, "financial")["computed"]["reasons"]))
+        d = copy.deepcopy(LENDER)
+        d["track"] = "standard"
+        self.assertTrue(any("financial track only" in x for x in C.validate(d, history_days=4000)))
+        d["track"], d["facts"]["financial_type"] = "financial", "bank"
+        self.assertTrue(any("financial_type must be one of" in x for x in C.validate(d, history_days=4000)))
+
+    def test_peer_median_drops_outliers(self):
+        li = dict(ipo_pe=39.88, peer_median_pe=473.3,
+                  peers=[dict(name=n, pe=pe) for n, pe in (("A", 47.3), ("B", 1302.3), ("C", 2565.2), ("D", 473.3),
+                                                           ("E", 40.0), ("F", None))])
+        self.assertEqual(C.peer_median(li), 43.65)
+        self.assertIsNone(C.peer_median(dict(li, peers=[dict(name="A", pe=47.3), dict(name="B", pe=900.0)])))
+        self.assertEqual(C.peer_median(dict(li, peers=[])), 473.3)            # an older result: the recorded median
+        cap, _ = C.exit_cap(dict(listing=dict(li, peers=[dict(name="A", pe=-5)])), 100)
+        self.assertEqual(cap, 39.88)                                          # no usable peer: the IPO PE alone
+
+    def test_symbol_aliases(self):
+        self.assertEqual(C.SYMBOL_ALIASES["TSFINV"], ("SUNDARMHLD",))
+
+    def test_three_year_growth_cap_and_scope_break(self):
+        h = [dict(period=f"FY{y}", eps=e) for y, e in zip(range(21, 27), (42.91, 161.08, 156.16, 126.86, 106.38, 104.26))]
+        self.assertIsNotNone(C.trend_gap(dict(eps_history=h, eps_reported=130.0, eps_base_3y=195.0)))  # BLUEDART
+        pas = dict(C.EXAMPLE_FACTS, financial_type="holdco", eps_history=h, eps_base_3y=117.0)
+        got = C.compute_verdict(pas, 1287.0, "financial")
+        self.assertEqual(got["verdict"], "GREY")
+        self.assertTrue(any("above the 3-yr EPS CAGR" in r for r in got["computed"]["reasons"]))
+        smooth = [dict(period=f"FY{y}", eps=e) for y, e in zip(range(21, 27), (10, 11, 12, 13, 14, 15))]
+        self.assertEqual(C.growth_cap(dict(eps_history=smooth))[0], C.eps_cagr(smooth, 5))
+        self.assertIsNone(C.trend_gap(dict(eps_history=smooth, eps_reported=15.0, eps_base_3y=17.0)))   # 4.3% < 7.7%
+        self.assertIn("above the 3-yr EPS CAGR",
+                      C.trend_gap(dict(eps_history=smooth, eps_reported=15.0, eps_base_3y=20.0)))          # 10.1% > 7.7%
+        self.assertLess(C.growth_cap(dict(eps_history=smooth, eps_underlying=13.0))[0],
+                        C.growth_cap(dict(eps_history=smooth))[0])                # lower underlying tightens
+        self.assertEqual(C.growth_cap(dict(eps_history=smooth, eps_underlying=20.0))[0],
+                         C.growth_cap(dict(eps_history=smooth))[0])               # higher underlying ignored
+        self.assertIsNone(C.growth_cap(dict(eps_history=smooth, eps_scope_break="FY24"))[0])
+        self.assertIsNotNone(C.growth_cap(dict(eps_history=smooth, eps_scope_break="FY21"))[0])  # outside the window
+
+    def test_benign_resignation_contested_only_with_all_three(self):
+        a = dict(finding="resignation", detail="joint auditor, workload")
+        clear = dict(a, concerns_stated=False, audit_continues=True, next_annual_clean=True)
+        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS, auditor=clear), 1287.0)["veto"]["status"], "contested")
+        for k in C.RESIGNATION_CLEAR:
+            part = {x: y for x, y in clear.items() if x != k}
+            self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS, auditor=part), 1287.0)["veto"]["status"], "fired")
+        self.assertEqual(C.compute_verdict(dict(C.EXAMPLE_FACTS, auditor=dict(clear, concerns_stated=True)),
+                                           1287.0)["veto"]["status"], "fired")
+        bad = dict(C.EXAMPLE_FACTS, auditor=dict(clear, audit_continues="yes"))
+        self.assertTrue(any("facts.auditor" in x for x in C._facts_problems(bad)))
+
+    def test_cleanup_counts_only_excess_write_offs(self):
+        L = dict(TestFinancialTrack.L, gnpa_1y_ago=2.9, gnpa=1.8, writeoff_sale_ttm=7.2)
+        f = lambda **kw: dict(C.EXAMPLE_FACTS, lender=dict(L, **kw))  # noqa: E731
+        self.assertEqual(C.compute_verdict(f(), 1287.0, "financial")["veto"]["rule"], C.RULE_CLEANUP)
+        self.assertIsNone(C.compute_verdict(f(writeoff_sale_5y_avg=7.0), 1287.0, "financial")["veto"])  # card lender
+        self.assertEqual(C.compute_verdict(f(writeoff_sale_5y_avg=5.0), 1287.0, "financial")["veto"]["rule"],
+                         C.RULE_CLEANUP)
+        self.assertEqual(C._facts_problems(dict(f(writeoff_sale_5y_avg=7.0), **{})), [])
 
 
 if __name__ == "__main__":

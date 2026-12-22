@@ -18,7 +18,7 @@ Data cut-off: 22 Dec 2026 (NSE close 21 Dec 2026). Fiscal year ends **31 Decembe
 |---|---|---|---|---|---|---|
 | ₹721.20 | 0.0% | 44.3x (reported) | ₹617 (price-only) | ₹391 (-46%) | ₹867 (+20%) | ₹1,139 (+58%) |
 
-Exit PE 40x × base-case EPS ₹21.67 = base target; cap IPO PE 46.32x / listed-peer median 55.7x (recent listing)
+Exit PE 40x × base-case EPS ₹21.67 = base target; cap IPO PE 46.32x / listed-peer median 55.7x (recent listing; peers with PE 0-150x)
 
 Base-case EPS growth 10.0%/yr; cap 10.9% (lower of 5-yr EPS CAGR 10.9% and 20%)
 <!-- /render -->

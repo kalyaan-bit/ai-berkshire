@@ -29,6 +29,7 @@ Base-case EPS growth 11.6%/yr; cap 20.0% (lower of 5-yr EPS CAGR 134.8% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: No promoter: promoter holding 0.00% in every SHP Mar-25 to Dec-26 (Screener) after the Ujjivan Financial Services merger; nothing to pledge |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 joint auditors Deloitte Haskins & Sells and Abarna & Ananthan, unmodified opinion dated 8 May 2026, KAMs on NPA provisioning and IT; FY25 opinion not modified (audit-trail remark under Rule 11); source goodreturns reproduction |
+| Financial business type | lender |
 | Lender quality | core capital 19.16% (min 6%); gross bad loans 2.45% -> 2.1%, net 0.31%; coverage 84.66%; write-offs + sales 12m n/a; 5-yr ROA 1.68%: CET1 = Tier 1 19.16% Jun-26 vs 6% SFB minimum (Pillar 3 Jun-26); CRAR 20.69% Sep-26 (press); GNPA 2.10% Sep-26 vs 2.45% Sep-25, NNPA 0.31% (Screener; Pillar 3 Jun-26 2.16%/0.34%); PCR 84.66% Jun-26 incl floating (70.6% specific); ROA FY22-26 avg 1.68% (est., Screener PAT / avg total assets, incl FY22 loss) |
 <!-- /render -->
 

@@ -20,7 +20,7 @@ Data cut-off: NSE close 21 Dec 2026 (report date 22 Dec 2026). Latest filed resu
 |---|---|---|---|---|---|---|
 | ₹1,070.40 | 1.0% | 26.8x (reported) | ₹1,070 (price-only) | ₹757 (-29%) | ₹1,503 (+40%) | ₹2,227 (+108%) |
 
-Exit PE 30x × base-case EPS ₹50.11 = base target; cap IPO PE 39.88x / listed-peer median 473.3x (recent listing)
+Exit PE 30x × base-case EPS ₹50.11 = base target; cap IPO PE 39.88x / listed-peer median 47.3x (recent listing; peers with PE 0-150x)
 
 Base-case EPS growth 12.0%/yr; cap none (facts.eps_history lacks six positive-ended years)
 <!-- /render -->

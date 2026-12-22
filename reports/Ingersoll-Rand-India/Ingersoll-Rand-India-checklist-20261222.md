@@ -9,7 +9,8 @@ Data cut-off: NSE close 21 Dec 2026 (₹4,173.90). Latest filed results: Q2 FY27
 
 - Base-case return 6.2%/yr · flat-multiple return 13.0%/yr · price ceiling FAIL
 - base-case return 6.2%/yr < 8%
-- Veto: none
+- contested veto: Receivables outgrowing revenue => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 0.94x; full year receivables -0.6% vs revenue +4.2%; latest half-year +29.2% vs +22.0%: FY26 receivables ₹298.7 Cr vs ₹300.5 Cr (AR FY26 balance sheet) on sales +4.2% (Screener); H1 FY27 receivables +29.2% YoY (stockanalysis) vs H1 sales +22.0%; FY22-26 OCF ₹975 Cr vs PAT ₹1,039 Cr (Screener)
 <!-- /render -->
 
 <!-- render:price -->
@@ -26,7 +27,7 @@ Base-case EPS growth 12.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 28.8% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: No promoter shares pledged or encumbered (Jun-26 SHP filing); promoter group 75.00% Dec-23 to Sep-26 (Screener); Ingersoll-Rand Industrial U.S. Inc. 74.0% |
-| Receivables vs revenue | not outgrowing revenue (full year receivables -0.6% vs revenue +4.2%; latest half-year +29.2% vs +22.0%); 5-yr OCF/PAT 0.94x: FY26 receivables ₹298.7 Cr vs ₹300.5 Cr (AR FY26 balance sheet) on sales +4.2% (Screener); H1 FY27 receivables +29.2% YoY (stockanalysis) vs H1 sales +22.0%; FY22-26 OCF ₹975 Cr vs PAT ₹1,039 Cr (Screener) |
+| Receivables vs revenue | half-year outgrowing (full year under the margin) revenue (full year receivables -0.6% vs revenue +4.2%; latest half-year +29.2% vs +22.0%); 5-yr OCF/PAT 0.94x: FY26 receivables ₹298.7 Cr vs ₹300.5 Cr (AR FY26 balance sheet) on sales +4.2% (Screener); H1 FY27 receivables +29.2% YoY (stockanalysis) vs H1 sales +22.0%; FY22-26 OCF ₹975 Cr vs PAT ₹1,039 Cr (Screener) |
 | Auditor | clean: Deloitte Haskins & Sells (FRN 008072S), FY26 opinion unmodified, no qualification/adverse remark (AR 2025-26 p.143 and directors' report); term to 2027 AGM; KAM on revenue recognition / receivables cut-off |
 <!-- /render -->
 

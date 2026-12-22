@@ -9,9 +9,9 @@ Data cut-off: NSE close 21 Dec 2026 (₹588.45). Latest filed results: Q2 FY27 (
 
 - Base-case return -1.6%/yr · flat-multiple return 20.0%/yr · price ceiling FAIL
 - base-case return -1.6%/yr < 8%
-- fired veto: Auditor opinion => FAIL
 - contested veto: Receivables outgrowing revenue => GREY at most
-- Veto (fired): Auditor opinion: resignation: Deloitte Haskins & Sells resigned mid-term (NSE filing 12 Nov 2025; CARO xviii) to align with merging subsidiary's auditor; S.R. Batliboi appointed, FY26 opinion unmodified (21 May 2026)
+- contested veto: Auditor opinion => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 3.12x; full year receivables +31.0% vs revenue +21.6%; half-year n/a: FY26 debtor days 28 vs 26 (Screener) on sales +21.6% => receivables +31% (est.); FY22-26 OCF ₹1,619 Cr vs PAT ₹519 Cr (incl. minorities), inflated by Ind AS 116 lease accounting
 <!-- /render -->
 
 <!-- render:price -->
@@ -19,7 +19,7 @@ Data cut-off: NSE close 21 Dec 2026 (₹588.45). Latest filed results: Q2 FY27 (
 |---|---|---|---|---|---|---|
 | ₹588.45 | 0.0% | 108.8x (reported) | ₹399 (price-only) | ₹288 (-51%) | ₹560 (-5%) | ₹845 (+44%) |
 
-Exit PE 60x × base-case EPS ₹9.34 = base target; cap IPO PE 133.6x / listed-peer median 63.9x (recent listing)
+Exit PE 60x × base-case EPS ₹9.34 = base target; cap IPO PE 133.6x / listed-peer median 63.9x (recent listing; peers with PE 0-150x)
 
 Base-case EPS growth 20.0%/yr; cap none (facts.eps_history lacks six positive-ended years)
 <!-- /render -->

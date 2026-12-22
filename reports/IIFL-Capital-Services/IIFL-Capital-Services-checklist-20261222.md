@@ -8,7 +8,9 @@ Data cut-off: NSE close 21 Dec 2026 (₹331.15). Latest filed results: Q2 FY27 (
 
 - Base-case return -2.3%/yr · flat-multiple return 15.9%/yr · price ceiling FAIL
 - base-case return -2.3%/yr < 8%
-- Veto: none
+- fired veto: Cash conversion (5-yr OCF/PAT < 0.5) => FAIL
+- contested veto: Receivables outgrowing revenue => GREY at most
+- Veto (fired): Cash conversion (5-yr OCF/PAT < 0.5): 5-yr OCF/PAT -0.13x
 <!-- /render -->
 <!-- render:price -->
 | Price | Regular yield | PE (basis) | Entry (basis) | Bear (3y) | Base (3y) | Bull (3y) |
@@ -23,8 +25,9 @@ Base-case EPS growth 15.0%/yr; cap 19.9% (lower of 5-yr EPS CAGR 19.9% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged / locked / encumbered in all 8 quarters Mar-25 to Nov-26 (Trendlyne SHP; company FY26 no-encumbrance declaration). FIH Mauritius became promoter 19 Nov 2026; its 14.18 Cr shares carry the statutory preferential-issue lock-in only |
-| Receivables vs revenue | n/a (financial track) |
+| Receivables vs revenue | full year outgrowing, half-year reverses revenue (full year receivables +37.2% vs revenue +0.6%; latest half-year -8.9% vs +13.2%; 3 years +181.0% vs +79.0%); 5-yr OCF/PAT -0.13x: Consolidated. Trade receivables ₹22.2 Cr Mar-23, ₹45.4 Cr Mar-25, ₹62.3 Cr Mar-26, ₹75.1 Cr Sep-25, ₹68.4 Cr Sep-26 (results filings; MTF loans, ₹2,009 Cr Sep-26, excluded). Revenue from operations ₹1,352 Cr FY23, ₹2,405 Cr FY25, ₹2,420 Cr FY26; H1 ₹1,189 -> ₹1,346 Cr. FY22-26 OCF -₹314 Cr vs PAT ₹2,345 Cr (FY24 from Screener/Equitymaster): OCF is driven by client money and margin-funding growth, not fee collection. |
 | Auditor | clean: V. Sankar Aiyar & Co.: unmodified opinion on FY26 standalone and consolidated results (Reg 33 declaration, May 2026); annual-report text not read |
+| Financial business type | fee |
 <!-- /render -->
 <!-- render:stars -->
 Competence ★★★★☆ · Business ★★★★☆ · Moat ★★☆☆☆ · Management ★★★☆☆ · Safety ★☆☆☆☆

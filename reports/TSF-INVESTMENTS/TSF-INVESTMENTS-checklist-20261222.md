@@ -18,7 +18,7 @@ Data cut-off: NSE close 21 Dec 2026 (₹448.15). Latest filed results: Q2 FY27 (
 |---|---|---|---|---|---|---|
 | ₹448.15 | 2.5% | 18.6x (reported) | ₹289 (price-only) | ₹237 (-47%) | ₹406 (-9%) | ₹608 (+36%) |
 
-Exit PE 13x × base-case EPS ₹31.26 = base target; cap IPO PE n/ax / listed-peer median 13.7x (recent listing)
+Exit PE 13x × base-case EPS ₹31.26 = base target; cap IPO PE n/ax / listed-peer median 13.7x (recent listing; peers with PE 0-150x)
 
 Base-case EPS growth 9.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 40.1% and 20%)
 <!-- /render -->
@@ -29,6 +29,7 @@ Base-case EPS growth 9.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 40.1% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0% promoter shares pledged, Sep-26 (Finology/HDFC Sky aggregators); Sundaram Finance (promoter) Reg 31(4) letter 2 Apr 2026: no encumbrance FY26 or earlier. Separately, the company pledged its 62.98% Axles India stake for Forge 2000's ₹210 Cr acquisition loan (company funding, not promoter shares) |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: R.G.N. Price & Co., FY26 standalone and consolidated opinions unmodified (AR 2025-26, 19 May 2026); KAM: valuation of unquoted investments; AR states unqualified statements since inception |
+| Financial business type | holdco |
 | Related parties and group money | contested: Board (11 Nov 2026) and postal ballot (18 Dec 2026) approved up to ₹1,500 Cr in debt instruments of group companies, a material RPT = 21.6% of FY26 standalone net worth ₹6,944 Cr; issuers not named, not yet deployed; issuers not verified |
 <!-- /render -->
 

@@ -28,6 +28,7 @@ Base-case EPS growth 17.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 33.0% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged, Dec-24 to Sep-26 SHPs (Trendlyne, NSE data); 0.46% shown as locked-in (not a loan); NDUs not shown on the page |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 consolidated opinion unmodified; joint auditors Price Waterhouse LLP and Kirtane & Pandit LLP, signed 29 Apr 2026; KAMs incl. ECL impairment; no emphasis of matter found |
+| Financial business type | lender |
 | Lender quality | core capital 19.43% (min 10%); gross bad loans 1.24% -> 1.06%, net 0.42%; coverage 60%; write-offs + sales 12m n/a; 5-yr ROA 4.69%: Q2 FY27 consolidated: Tier 1 19.43% (RBI NBFC-UL min 10%), GNPA 1.06% (Sep-25 1.24%), NNPA 0.42%, Stage 3 PCR 60%; ROAA FY22-26 4.2/5.3/5.1/4.57/4.3 = 4.69% avg (calc) (JM Financial, multibagg.ai; filing not opened) |
 <!-- /render -->
 

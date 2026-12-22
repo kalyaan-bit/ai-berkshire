@@ -9,7 +9,8 @@ Data cut-off: NSE close 21 Dec 2026 (₹482.45). Latest filed results: Q2 FY27 (
 
 - Base-case return 6.2%/yr · flat-multiple return 6.6%/yr · price ceiling FAIL
 - base-case return 6.2%/yr < 8%
-- Veto: none
+- contested veto: Receivables outgrowing revenue => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 1.13x; full year receivables +5.3% vs revenue +3.5%; latest half-year +12.3% vs +4.8%; 3 years +37.7% vs +5.9%: stockanalysis balance sheet: receivables ₹620.1 Cr Mar-25, ₹652.8 Cr Mar-26, ₹643.4 Cr Sep-25, ₹722.6 Cr Sep-26, ₹474.2 Cr Mar-23; FY22-26 OCF ₹2,174 Cr vs PAT ₹1,922 Cr (lease principal in financing)
 <!-- /render -->
 
 <!-- render:price -->
@@ -26,7 +27,7 @@ Base-case EPS growth 5.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 23.0% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.0% pledged/encumbered Dec-23 to Sep-26 SHPs (Trendlyne); Reg 31(4) FY26 declaration of no encumbrance |
-| Receivables vs revenue | not outgrowing revenue (full year receivables +5.3% vs revenue +3.5%; latest half-year +12.3% vs +4.8%; 3 years +37.7% vs +5.9%); 5-yr OCF/PAT 1.13x: stockanalysis balance sheet: receivables ₹620.1 Cr Mar-25, ₹652.8 Cr Mar-26, ₹643.4 Cr Sep-25, ₹722.6 Cr Sep-26, ₹474.2 Cr Mar-23; FY22-26 OCF ₹2,174 Cr vs PAT ₹1,922 Cr (lease principal in financing) |
+| Receivables vs revenue | half-year outgrowing (full year under the margin) revenue (full year receivables +5.3% vs revenue +3.5%; latest half-year +12.3% vs +4.8%; 3 years +37.7% vs +5.9%); 5-yr OCF/PAT 1.13x: stockanalysis balance sheet: receivables ₹620.1 Cr Mar-25, ₹652.8 Cr Mar-26, ₹643.4 Cr Sep-25, ₹722.6 Cr Sep-26, ₹474.2 Cr Mar-23; FY22-26 OCF ₹2,174 Cr vs PAT ₹1,922 Cr (lease principal in financing) |
 | Auditor | clean: BSR & Co. LLP; FY26 results carry a declaration of unmodified opinion (NSE filing 8 May 2026, secondary coverage); annual report text not read |
 <!-- /render -->
 

@@ -29,6 +29,7 @@ Base-case EPS growth 12.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 83.1% and 20%)
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: No promoter group: widely held bank; Sep-26 SHP FII 25.57% + DII 16.78% + public 57.65% = 100% (Screener); nothing pledged |
 | Receivables vs revenue | n/a (financial track) |
 | Auditor | clean: FY26 joint statutory central auditors M.P. Chitale & Co. and Borkar & Muzumdar: unmodified opinion on standalone and consolidated results (NSE filing 6 May 2026); FY25 unmodified (K Venkatachalam Aiyer & Co. and M.P. Chitale & Co.); FY24 not read |
+| Financial business type | lender |
 | Lender quality | core capital 18.71% (min 8%); gross bad loans 2.93% -> 1.24%, net 0.09%; coverage 92.42%; write-offs + sales 12m 0.99%; 5-yr ROA 0.75%: Q2 FY27 investor presentation and call (BSE, 15-16 Oct 2026): CET1 18.71% (min 5.5% + 2.5% CCB), GNPA 1.24% (Sep-25 2.93%), NNPA 0.09%, PCR ex-write-offs 92.42%; technical write-offs Q4 FY26 Rs 1,048 Cr + Q2 FY27 Rs 34 Cr = 0.99% of gross advances Rs 1,09,517 Cr (calc, lower bound); Q4 FY26 GNPA fall 2.67% -> 1.43% was mostly the Rs 1,048 Cr technical write-off (CFO, Q4 FY26 call); ROA FY22-26 0.04/0.72/0.91/1.05/1.03 = 0.75% avg (calc); Screener and Kotak Neo agree on GNPA/NNPA |
 | Bad-loan clean-up by write-off or sale | contested: gross bad loans 2.93% -> 1.24% in a year; write-offs and loan sales 0.99% of loans explain over half of the fall |
 <!-- /render -->

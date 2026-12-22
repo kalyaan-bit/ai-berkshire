@@ -5,13 +5,16 @@ Data cut-off: 22 Dec 2026 (NSE close 21 Dec 2026). Latest filed results: Q2 FY27
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ✅ Pass** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
-- Base-case return 12.6%/yr · flat-multiple return 12.5%/yr · price ceiling PASS
+- Base-case return 12.6%/yr · flat-multiple return 12.5%/yr · price ceiling GREY
 - base-case return 12.6%/yr >= 12%
 - flat-multiple return 12.5%/yr >= 12%
+- base-case EPS growth 12.0%/yr above the 3-yr EPS CAGR 5.1%: PASS capped at GREY
 - Veto: none
 <!-- /render -->
+
+> **Back-fill note (23 Dec 2026):** under the 23 Dec 2026 rulings, base-case EPS growth (12%/yr) above the 3-year EPS CAGR (5.1%, FY23–FY26) caps a Pass at Grey. The verdict block above is now Grey; the Pass wording in the prose below predates the ruling.
 
 <!-- render:price -->
 | Price | Regular yield | PE (basis) | Entry (basis) | Bear (3y) | Base (3y) | Bull (3y) |

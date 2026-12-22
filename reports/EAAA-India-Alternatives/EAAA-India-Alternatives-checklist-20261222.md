@@ -5,20 +5,24 @@ Data cut-off: NSE close 21 Dec 2026 (₹1,865.70); latest filed results Q2 FY27 
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❌ Fail** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 8.0%/yr · flat-multiple return 15.4%/yr · price ceiling GREY
 - base-case return 8.0%/yr: 8% to <12% caps at GREY
+- fired veto: Cash conversion (5-yr OCF/PAT < 0.5) => FAIL
+- fired veto: Receivables outgrowing revenue => FAIL
 - contested veto: Management integrity (promoter group) => GREY at most
-- Veto (contested): Management integrity (promoter group): RBI order on Edelweiss group lenders (ECL Finance, Edelweiss ARC) found group entities acting in concert used connected AIFs in structured transactions to evergreen stressed exposures (per search summary; date, current status and whether the AIFs were EAAA-managed not verified). Separately two Edelweiss AIF entities settled SEBI AIF-rule proceedings (₹61.4 lakh, Oct 2025). No open SEBI/ED/SFIO/CBI fraud action found against EAAA.
+- Veto (fired): Cash conversion (5-yr OCF/PAT < 0.5): 5-yr OCF/PAT 0.02x
 <!-- /render -->
+
+> **Back-fill note (23 Dec 2026):** under the 23 Dec 2026 rulings, asset managers are fee businesses and take the standard cash checks. Back-filled 5-yr OCF/PAT is 0.02x (FY22–26 OCF ₹23.8 Cr vs PAT ₹1,041 Cr; most profit is unrealised carry at fair value), which fires the cash-conversion veto. The verdict is now Fail.
 
 <!-- render:price -->
 | Price | Regular yield | PE (basis) | Entry (basis) | Bear (3y) | Base (3y) | Bull (3y) |
 |---|---|---|---|---|---|---|
 | ₹1,865.70 | 0.4% | 39.1x (reported) | ₹1,655 (price-only) | ₹1,051 (-44%) | ₹2,325 (+25%) | ₹3,137 (+68%) |
 
-Exit PE 32x × base-case EPS ₹72.65 = base target; cap IPO PE 40.59x / listed-peer median 38.12x (recent listing)
+Exit PE 32x × base-case EPS ₹72.65 = base target; cap IPO PE 40.59x / listed-peer median 38.12x (recent listing; peers with PE 0-150x)
 
 Base-case EPS growth 15.0%/yr; cap none (facts.eps_history lacks six positive-ended years)
 <!-- /render -->
@@ -27,8 +31,9 @@ Base-case EPS growth 15.0%/yr; cap none (facts.eps_history lacks six positive-en
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | not verified |
-| Receivables vs revenue | n/a (financial track) |
+| Receivables vs revenue | outgrowing revenue (full year receivables +38.9% vs revenue +29.7%; half-year n/a; 3 years +247.4% vs +33.2%); 5-yr OCF/PAT 0.02x: Consolidated (FY22 standalone). Trade (management-fee) receivables ₹48.0 Cr Mar-23, ₹120.2 Cr Mar-25, ₹166.9 Cr Mar-26, ₹155.9 Cr Sep-26 (DRHP/RHP restated balance sheets; Q2 FY27 Reg 33); Sep-25 not disclosed (pre-listing). Revenue from operations ₹670.3 Cr FY25 -> ₹869.5 Cr FY26; H1 ₹413.6 -> ₹527.0 Cr; 3y on est. like-for-like FY23 ₹652.6 Cr. FY22-26 OCF ₹23.8 Cr vs PAT ₹1,041.3 Cr (RHP): 45-86% of PBT in FY24-26 is unrealised VAR (carry) booked at fair value; realised VAR cash ₹430.7 Cr in FY26. |
 | Auditor | not verified |
+| Financial business type | fee |
 | Management integrity (promoter group) | contested: RBI order on Edelweiss group lenders (ECL Finance, Edelweiss ARC) found group entities acting in concert used connected AIFs in structured transactions to evergreen stressed exposures (per search summary; date, current status and whether the AIFs were EAAA-managed not verified). Separately two Edelweiss AIF entities settled SEBI AIF-rule proceedings (₹61.4 lakh, Oct 2025). No open SEBI/ED/SFIO/CBI fraud action found against EAAA. |
 <!-- /render -->
 

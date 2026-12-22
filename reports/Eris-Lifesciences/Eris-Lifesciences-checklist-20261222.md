@@ -7,20 +7,22 @@ Data cut-off: NSE close 21 Dec 2026 (₹1,301.10). Latest filed results: Q2 FY27
 <!-- render:verdict -->
 **Verdict: ❌ Fail** (computed by `tools/checklist_result.py` from the recorded facts)
 
-- Base-case return 2.3%/yr · flat-multiple return 1.5%/yr · price ceiling FAIL
-- base-case return 2.3%/yr < 8%
+- Base-case return 1.0%/yr · flat-multiple return 0.2%/yr · price ceiling FAIL
+- base-case return 1.0%/yr < 8%
 - contested veto: Receivables outgrowing revenue => GREY at most
 - Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 1.25x; full year receivables +48.3% vs revenue +8.1%; latest half-year -2.1% vs +12.8%: receivables ₹6,803 mn Mar-26 vs ₹4,586 mn Mar-25 (stockanalysis), debtor days 58 -> 79 (Screener); Sep-26 ₹6,319 mn vs Sep-25 ₹6,454 mn on H1 revenue +12.8%; FY22-26 OCF ₹2,759 Cr vs PAT ₹2,200 Cr
 <!-- /render -->
 
+> **Back-fill note (23 Dec 2026):** under the 23 Dec 2026 rulings, the 5-year EPS CAGR is measured to underlying EPS when that is lower (₹39.56 vs ₹44.72 reported for FY26), giving a cap of 8.6%/yr. Base-case EPS three years out is lowered to ₹50.67 (was ₹52.65); the generated blocks above use it. The verdict is unchanged (Fail).
+
 <!-- render:price -->
 | Price | Regular yield | PE (basis) | Entry (basis) | Bear (3y) | Base (3y) | Bull (3y) |
 |---|---|---|---|---|---|---|
-| ₹1,301.10 | 0.5% | 25.4x (reported) | ₹974 (price-only) | ₹916 (-30%) | ₹1,369 (+5%) | ₹1,876 (+44%) |
+| ₹1,301.10 | 0.5% | 25.4x (reported) | ₹974 (price-only) | ₹916 (-30%) | ₹1,317 (+1%) | ₹1,876 (+44%) |
 
-Exit PE 26x × base-case EPS ₹52.65 = base target; cap PE-band median 29.0x (screener-10y, 9 yrs)
+Exit PE 26x × base-case EPS ₹50.67 = base target; cap PE-band median 29.0x (screener-10y, 9 yrs)
 
-Base-case EPS growth 10.0%/yr; cap 11.3% (lower of 5-yr EPS CAGR 11.3% and 20%)
+Base-case EPS growth 8.6%/yr; cap 8.6% (lower of 5-yr EPS CAGR 8.6% and 20% (latest year on underlying EPS))
 <!-- /render -->
 
 <!-- render:redflags -->

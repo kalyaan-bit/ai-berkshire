@@ -9,9 +9,9 @@ Data cut-off: NSE close 21 Dec 2026 (₹200.15). Latest filed results: Q2 FY27 (
 
 - Base-case return 6.1%/yr · flat-multiple return 14.8%/yr · price ceiling FAIL
 - base-case return 6.1%/yr < 8%
-- fired veto: Auditor opinion => FAIL
 - contested veto: Receivables outgrowing revenue => GREY at most
-- Veto (fired): Auditor opinion: resignation: Khandelwal Jain & Co., joint statutory auditor appointed at the 34th AGM (27 Sep 2024) for five years, resigned 12 Aug 2025 citing resources to cover 23-24 plants; no concerns stated (NSE outcome 13 Aug 2025). Raman S. Shah & Co. appointed; KPMR & Co. continues. FY26 annual opinion reported unmodified (second-hand)
+- contested veto: Auditor opinion => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 1.08x; full year receivables +25.0% vs revenue +11.9%; latest half-year +24.5% vs +28.7%; 3 years +54.0% vs +42.3%: Trade receivables ₹1,162 Cr (Mar-25) -> ₹1,453 Cr (Mar-26), ₹1,225 Cr (Sep-25) -> ₹1,525 Cr (Sep-26), ₹943 Cr (Mar-23) (stockanalysis.com balance sheet; Screener debtor days 78 -> 87 agree). H1 revenue ₹2,864 Cr -> ₹3,687 Cr (Screener quarters). FY22-26 OCF ₹1,731 Cr vs PAT ₹1,603 Cr (Screener consolidated)
 <!-- /render -->
 
 <!-- render:price -->

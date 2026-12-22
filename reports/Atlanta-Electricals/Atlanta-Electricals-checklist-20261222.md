@@ -9,7 +9,8 @@ Data cut-off: NSE close 21 Dec 2026 (₹1,324.20). Latest filed results: Q2 FY27
 
 - Base-case return 1.1%/yr · flat-multiple return 18.0%/yr · price ceiling FAIL
 - base-case return 1.1%/yr < 8%
-- Veto: none
+- contested veto: Receivables outgrowing revenue => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 0.83x; full year receivables +20.6% vs revenue +48.9%; latest half-year +76.6% vs +35.4%: FY22-26 consolidated CFO ₹408 Cr vs PAT ₹489 Cr (Screener). Trade receivables Mar-26 ₹424.0 Cr (NSE iXBRL audited FY26) vs Mar-25 ₹351.7 Cr (stockanalysis); FY26 includes Atlanta Trafo acquired Aug 2025. H1: Sep-26 ₹372 Cr vs Sep-25 ₹211 Cr (stockanalysis), revenue H1 FY27 ₹856 Cr vs ₹632 Cr (Screener quarters)
 <!-- /render -->
 
 <!-- render:price -->
@@ -17,7 +18,7 @@ Data cut-off: NSE close 21 Dec 2026 (₹1,324.20). Latest filed results: Q2 FY27
 |---|---|---|---|---|---|---|
 | ₹1,324.20 | 0.0% | 45.5x (reported) | ₹974 (price-only) | ₹674 (-49%) | ₹1,369 (+3%) | ₹2,014 (+52%) |
 
-Exit PE 28.6x × base-case EPS ₹47.86 = base target; cap IPO PE 48.8x / listed-peer median 28.6x (recent listing)
+Exit PE 28.6x × base-case EPS ₹47.86 = base target; cap IPO PE 48.8x / listed-peer median 28.6x (recent listing; peers with PE 0-150x)
 
 Base-case EPS growth 18.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 95.9% and 20%)
 <!-- /render -->
@@ -26,7 +27,7 @@ Base-case EPS growth 18.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 95.9% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0% of promoter shares pledged per Arthneeti (Sep-26 SHP) and Trendlyne (Sep-25); promoter holding 87.28% flat since listing (Screener); ICDR post-IPO lock-in excluded |
-| Receivables vs revenue | not outgrowing revenue (full year receivables +20.6% vs revenue +48.9%; latest half-year +76.6% vs +35.4%); 5-yr OCF/PAT 0.83x: FY22-26 consolidated CFO ₹408 Cr vs PAT ₹489 Cr (Screener). Trade receivables Mar-26 ₹424.0 Cr (NSE iXBRL audited FY26) vs Mar-25 ₹351.7 Cr (stockanalysis); FY26 includes Atlanta Trafo acquired Aug 2025. H1: Sep-26 ₹372 Cr vs Sep-25 ₹211 Cr (stockanalysis), revenue H1 FY27 ₹856 Cr vs ₹632 Cr (Screener quarters) |
+| Receivables vs revenue | half-year outgrowing (full year under the margin) revenue (full year receivables +20.6% vs revenue +48.9%; latest half-year +76.6% vs +35.4%); 5-yr OCF/PAT 0.83x: FY22-26 consolidated CFO ₹408 Cr vs PAT ₹489 Cr (Screener). Trade receivables Mar-26 ₹424.0 Cr (NSE iXBRL audited FY26) vs Mar-25 ₹351.7 Cr (stockanalysis); FY26 includes Atlanta Trafo acquired Aug 2025. H1: Sep-26 ₹372 Cr vs Sep-25 ₹211 Cr (stockanalysis), revenue H1 FY27 ₹856 Cr vs ₹632 Cr (Screener quarters) |
 | Auditor | clean: Parikh Shah Chotalia & Associates; FY26 audited results (9 May 2026) carry the Reg 33(3)(d) declaration of unmodified opinion; full auditor's report not read |
 <!-- /render -->
 

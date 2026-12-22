@@ -5,13 +5,16 @@ Data cut-off: NSE close 21 Dec 2026 (₹2,928.30). Latest filed results: Q2 FY27
 ## Verdict
 
 <!-- render:verdict -->
-**Verdict: ✅ Pass** (computed by `tools/checklist_result.py` from the recorded facts)
+**Verdict: ❓ Grey** (computed by `tools/checklist_result.py` from the recorded facts)
 
 - Base-case return 12.0%/yr · flat-multiple return 15.1%/yr · price ceiling PASS
 - base-case return 12.0%/yr >= 12%
 - flat-multiple return 15.1%/yr >= 12%
-- Veto: none
+- contested veto: Receivables outgrowing revenue => GREY at most
+- Veto (contested): Receivables outgrowing revenue: 5-yr OCF/PAT 0.98x; full year receivables +30.5% vs revenue +19.4%; latest half-year +10.5% vs +20.0%; 3 years +75.8% vs +115.5%: Consolidated. Trade receivables ₹103.3 Cr Mar-23, ₹139.2 Cr Mar-25, ₹181.6 Cr Mar-26, ₹167.0 Cr Sep-25, ₹184.6 Cr Sep-26 (stockanalysis, matches Screener debtor days; filing not read). Revenue from operations ₹611.3 Cr FY23, ₹1,103.6 Cr FY25, ₹1,317.3 Cr FY26; H1 ₹613.6 -> ₹736.4 Cr. FY22-26 OCF ₹740 Cr vs PAT ₹754 Cr (stockanalysis, Screener).
 <!-- /render -->
+
+> **Back-fill note (23 Dec 2026):** under the 23 Dec 2026 rulings, distributors are fee businesses and take the standard cash and receivables checks. Back-filled facts: FY26 receivables +30.5% vs revenue +19.4%, reversed in the latest half-year (+10.5% vs +20.0%), so the receivables finding is contested; 5-yr OCF/PAT 0.98x. The verdict is now Grey; the PASS wording in the prose below predates the ruling.
 
 <!-- render:price -->
 | Price | Regular yield | PE (basis) | Entry (basis) | Bear (3y) | Base (3y) | Bull (3y) |
@@ -27,8 +30,9 @@ Base-case EPS growth 15.0%/yr; cap 20.0% (lower of 5-yr EPS CAGR 37.4% and 20%)
 | Check | Finding |
 |---|---|
 | Promoter pledge / encumbrance | 0% of promoter shares, secures no_loan: 0.00% pledged, Sep-26 SHP (Trendlyne, Finology, Arthneeti); 0% pledged Dec-23 to Sep-26; 35.9% 'locked' to Mar-25 was the ICDR IPO lock-in; promoters = Sanjay Shah family 55.31% |
-| Receivables vs revenue | n/a (financial track) |
+| Receivables vs revenue | full year outgrowing, half-year reverses revenue (full year receivables +30.5% vs revenue +19.4%; latest half-year +10.5% vs +20.0%; 3 years +75.8% vs +115.5%); 5-yr OCF/PAT 0.98x: Consolidated. Trade receivables ₹103.3 Cr Mar-23, ₹139.2 Cr Mar-25, ₹181.6 Cr Mar-26, ₹167.0 Cr Sep-25, ₹184.6 Cr Sep-26 (stockanalysis, matches Screener debtor days; filing not read). Revenue from operations ₹611.3 Cr FY23, ₹1,103.6 Cr FY25, ₹1,317.3 Cr FY26; H1 ₹613.6 -> ₹736.4 Cr. FY22-26 OCF ₹740 Cr vs PAT ₹754 Cr (stockanalysis, Screener). |
 | Auditor | clean: Deloitte Haskins & Sells (FRN 117365W); FY26 standalone opinion unmodified, no KAMs, no EoM (signed 7 May 2026, IIFL copy); CARO: delays in statutory dues, MTF loans ~₹202 Cr without repayment schedule, audit-trail gap in one system; FY24-25 not read |
+| Financial business type | fee |
 <!-- /render -->
 
 <!-- render:stars -->

@@ -37,7 +37,8 @@ rising_quarters. target_base is computed (exit_pe x eps_base_3y), and validate r
 (the band median, or for a recent listing the lower of the IPO PE and the listed-peer median: exit_cap()).
 The code also fires the cash-conversion veto (5-yr OCF/PAT < 0.5) and the contested rising-pledge veto itself.
 A schema-3 result names its screen track (standard | financial, copied from the batch): on the standard track a missing
-5-yr OCF/PAT caps a PASS at GREY; on the financial track OCF/PAT plays no part (22 Dec 2026).
+5-yr OCF/PAT caps a PASS at GREY; on the financial track OCF/PAT plays no part (22 Dec 2026), except for fee businesses
+(facts.financial_type "fee": distributors, brokers, asset managers), which take the standard cash checks (23 Dec 2026).
 
 Invalid vs stale: a result is invalid when its facts are malformed or its stored verdict, veto (rule and status),
 target or computed figures differ from a fresh computation. It is stale (still valid and loaded) when only wording
@@ -79,13 +80,29 @@ RECEIVABLES_MATERIAL = 0.05  # schema 3: the full year "outgrows" only when rece
 # Schema 3 (22 Dec 2026): "outgrowing" is computed from the latest audited full year's receivables vs revenue growth,
 # confirmed by the latest half-year (year on year); a half-year that reverses it makes the finding contested.
 GROWTH_CAP_MAX = 0.20      # schema 3: base-case EPS growth <= lower of the 5-yr EPS CAGR and 20%/yr (22 Dec 2026);
-                           # no positive 5-yr CAGR (loss year, decline, short history) => growth not anchored: PASS capped
+                           # no positive 5-yr CAGR (loss year, decline, short history) or a scope break inside the 5
+                           # years (facts.eps_scope_break) => growth not anchored: PASS capped at GREY. The latest year's
+                           # EPS is replaced by eps_underlying when that is lower (23 Dec 2026). Soft cap (23 Dec 2026):
+                           # base-case growth above the 3-yr EPS CAGR caps a PASS at GREY (growth above the recent trend).
 RECEIVABLES_V3 = ("ocf_pat_5y", "recv_growth_fy", "rev_growth_fy", "recv_growth_h1", "rev_growth_h1", "detail")
 RECEIVABLES_V3_OPTIONAL = ("recv_growth_3y", "rev_growth_3y")   # 22 Dec 2026: 3 audited years, base-effect check
 RETURN_DP = 3              # returns compared at 0.1 percentage point, as reports print them (22 Dec 2026)
 # A PASS needs encumbrance and auditor verified (non-null); null caps it at GREY (22 Dec 2026). On the standard track
 # 5-yr OCF/PAT must be verified too; on the financial track it is ignored (22 Dec 2026).
 TRACKS = ("standard", "financial")
+# 23 Dec 2026: the financial track splits by business. lender (banks, NBFCs, HFCs: F1-F5), insurer (F6), fee
+# (distributors, brokers, asset managers: the standard cash and receivables checks, no lender checks) and holdco
+# (holding companies: no cash or lender checks). Inferred as lender / insurer from facts.lender / facts.insurer when
+# not recorded; a financial-track result with none of these caps a PASS at GREY.
+FIN_TYPES = ("lender", "insurer", "fee", "holdco")
+PEER_PE_MAX, PEER_MIN = 150.0, 2   # 23 Dec 2026: the listed-peer median is computed from peers with 0 < PE <= 150x;
+                                   # fewer than 2 such peers => no peer anchor (the IPO PE alone caps the exit PE)
+# 23 Dec 2026: a renamed company's earlier NSE symbols, joined to its price history before the recent-listing test.
+SYMBOL_ALIASES = {"IIFLCAPS": ("IIFLSEC",), "TSFINV": ("SUNDARMHLD",), "ALIVUS": ("GLS",)}
+# 23 Dec 2026: a mid-term auditor resignation is contested, not fired, only when all three are recorded true / false
+# as named: no concerns stated by the auditor, the audit continues (joint or successor auditor in place), and the next
+# annual opinion is clean. Any of them missing => fired.
+RESIGNATION_CLEAR = {"concerns_stated": False, "audit_continues": True, "next_annual_clean": True}
 
 SECURES = ("promoter_borrowing", "company_funding", "no_loan")
 AUDITOR_FINDINGS = ("clean", "annual_qualified", "resignation", "quarterly_only", "comparatives_only")
@@ -94,7 +111,7 @@ FACT_KEYS = ("price", "dividend_yield", "eps_reported", "eps_base_3y", "price_no
 FACT_KEYS_V3 = FACT_KEYS + ("exit_pe", "pe_band", "listing", "eps_history")   # schema 3 (22 Dec 2026): the exit multiple is checked
 PE_BAND_SOURCES = ("screener-10y", "sheet-4y", "other")
 SCHEMAS = (2, 3)
-OPTIONAL_FACTS = ("eps_underlying", "enforcement", "lender", "insurer")   # 22 Dec 2026: flat-multiple test takes the lower of reported / underlying
+OPTIONAL_FACTS = ("eps_underlying", "enforcement", "lender", "insurer", "financial_type", "eps_scope_break")   # 22 Dec 2026: flat-multiple test takes the lower of reported / underlying
 COMPUTED_KEYS = ("base_return", "flat_return", "ceiling", "reasons")
 RULE_ENCUMBRANCE = "Promoter pledge/encumbrance >25%"
 RULE_RECEIVABLES = "Receivables outgrowing revenue"
@@ -113,6 +130,7 @@ COVERAGE_MIN, COVERAGE_GNPA = 60.0, 2.0  # F3: provision coverage < 60% while gr
 ROA_ANCHOR = 1.0            # F5: 5-yr average ROA < 1.0% => PASS capped at GREY
 COMBINED_RATIO_LINE, COMBINED_RATIO_YEARS = 100.0, 3   # F6: combined ratio > 100 in 3+ of the last 5 years => cap
 LENDER_KEYS = ("cet1", "cet1_min", "gnpa", "gnpa_1y_ago", "nnpa", "pcr", "writeoff_sale_ttm", "roa_5y", "detail")
+LENDER_OPTIONAL = ("writeoff_sale_5y_avg",)   # 23 Dec 2026: F4 counts only write-offs above the lender's normal rate
 ENFORCEMENT_RECENT_YEARS = 5   # 22 Dec 2026: an open SEBI/ED/SFIO/CBI action fires only when the alleged conduct is
                                # within 5 years of the report or a charge-sheet / conviction exists; else contested
 
@@ -168,7 +186,12 @@ def facts_doc() -> list[str]:
     return [
         f"- `track` (top level, beside `facts`): {q(TRACKS)}, copied from your task prompt (`stage2.py status` rejects "
         "a mismatch). Standard: a null `receivables` or `ocf_pat_5y` caps a PASS at GREY (cash conversion not "
-        "verified). Financial (lenders, insurers): OCF/PAT plays no part; record `receivables` null.",
+        "verified). Financial: record `financial_type` in `facts`, one of "
+        f"{q(FIN_TYPES)} (none recorded and no `lender` / `insurer` block => a PASS is capped at GREY). `lender` (banks, "
+        "NBFCs, HFCs) and `insurer`: OCF/PAT plays no part, record `receivables` null and fill `lender` / `insurer`. "
+        "`fee` (distributors, brokers, asset and alternatives managers, exchanges): record `receivables` as on the "
+        "standard track; the cash-conversion and receivables checks apply and no lender checks run. `holdco` (holding "
+        "companies): no cash or lender checks; leave `lender` out.",
         "- `price`: today's close used in the report. `dividend_yield`: **regular** dividends only, as a fraction "
         "(0.012 = 1.2%); mention specials in the report but leave them out. `eps_reported`: trailing EPS **as reported** "
         "(no one-offs removed; may be ≤0). Optional `eps_underlying`: trailing EPS without one-offs (est.), when they are "
@@ -182,8 +205,10 @@ def facts_doc() -> list[str]:
         "`india_data.py pe-band` with Screener's EPS; `sheet-4y` = the numbers sheet's band. `validate` rejects an "
         "`exit_pe` above the median: lower the exit multiple, never edit the median.",
         f"- `listing`: null for seasoned companies; under {RECENT_LISTING_DAYS} days of trading, {{`ipo_pe`, "
-        "`peer_median_pe` (at least one a number), `peers`: [{`name`, `pe`}]}: `exit_pe` is then capped at the lower "
-        "of the two, and `validate` decides \"recent\" itself from the price history.",
+        "`peer_median_pe`, `peers`: [{`name`, `pe`}] (every listed peer you found, `pe` null for a loss maker)}: "
+        "`exit_pe` is then capped at the lower of the IPO PE and the median the code takes from `peers` with a PE of "
+        f"0-{PEER_PE_MAX:g}x (fewer than {PEER_MIN} such peers: the IPO PE alone). `validate` decides \"recent\" itself "
+        "from the price history, joining a renamed company's earlier symbols.",
         f"- `encumbrance`: null (not verified; caps a PASS at GREY), or {{`pct_promoter` (% of promoter shares pledged "
         f"or under a non-disposal undertaking), `secures`: {q(SECURES)}, `detail`, `rising_quarters` (consecutive latest "
         f"quarters the pledged % has risen; 0 if not)}}. Record it even when ≤{ENCUMBRANCE_LINE:g}%. Over "
@@ -206,21 +231,31 @@ def facts_doc() -> list[str]:
         "half-year confirms (any outgrowth) "
         f"(or is null) => fired below {RECEIVABLES_OCF_PAT:g}x OCF/PAT, contested at or above; the full year outgrows but "
         "the half-year reverses it, or the 3-year growth does not outgrow by the same margin (a low base) => contested; "
-        "otherwise no finding.",
+        f"the full year under the margin but the half-year outgrowing by it, with the 3 years outgrowing by it too or "
+        f"OCF/PAT below {RECEIVABLES_OCF_PAT:g}x => contested; otherwise no finding.",
         f"- `eps_history`: [{{`period`, `eps`}}, ...] oldest first, the last entry the latest full year, at least six "
         "years (Screener's annual EPS on today's share basis); null only when there is no history. The code takes the "
-        f"5-yr EPS CAGR and caps the base case's EPS growth at the lower of it and {GROWTH_CAP_MAX:.0%}/yr: `validate` "
-        "rejects a higher `eps_base_3y` (growth measured from `eps_underlying` when recorded, else `eps_reported`). No "
-        "positive 5-yr CAGR (loss year, decline, under six years) => growth not anchored: a PASS is capped at GREY.",
+        f"5-yr EPS CAGR and caps the base case's EPS growth at the lower of it and {GROWTH_CAP_MAX:.0%}/yr (the latest "
+        "year taken at `eps_underlying` when that is lower): `validate` rejects a higher `eps_base_3y` (growth measured "
+        "from `eps_underlying` when recorded, else `eps_reported`). No positive 5-yr CAGR (loss year, decline, under "
+        "six years) => growth not anchored: a PASS is capped at GREY. Base-case growth above the 3-yr EPS CAGR also "
+        "caps a PASS at GREY (growth above the recent trend). Optional "
+        "`eps_scope_break`: the first period of `eps_history` on a new scope (an acquisition, merger or demerger that "
+        "makes earlier EPS not comparable); inside the last five years it leaves growth not anchored.",
         f"- `auditor`: null (not verified; caps a PASS at GREY), or {{`finding`: {q(AUDITOR_FINDINGS)}, `detail`}}. "
-        "`annual_qualified` (qualified/adverse annual opinion) and `resignation` (mid-term) fire the veto; "
+        "`annual_qualified` (qualified/adverse annual opinion) and `resignation` (mid-term) fire the veto. A "
+        "resignation is contested instead when you record all three of `concerns_stated`: false (the auditor's letter "
+        "and the company state no concerns), `audit_continues`: true (a joint or successor auditor is in place) and "
+        "`next_annual_clean`: true (the next annual opinion is unmodified); leave them out when not verified. "
         "`quarterly_only` (Reg 33 / limited-review qualification, annual clean) and `comparatives_only` (an annual "
         "qualification that only carries an earlier year's point into the comparatives) are contested.",
         "- `lender` (financial track, banks / NBFCs / HFCs; leave out otherwise): {`cet1` (core capital: CET1 for "
         "banks, Tier 1 for NBFCs/HFCs, %), `cet1_min` (the RBI minimum for that ratio incl. buffers, %), `gnpa`, "
         "`gnpa_1y_ago` (gross bad loans, % of gross advances, latest quarter and a year earlier), `nnpa` (net, %), "
         "`pcr` (provision coverage excluding technical write-offs, %), `writeoff_sale_ttm` (write-offs plus loans sold "
-        "to ARCs over the last 12 months, % of gross advances), `roa_5y` (5-yr average ROA, %), `detail`}; null for "
+        "to ARCs over the last 12 months, % of gross advances), `roa_5y` (5-yr average ROA, %), `detail`, optional "
+        "`writeoff_sale_5y_avg` (the 5-yr average of the same yearly ratio, for lenders whose normal write-offs are "
+        "high, e.g. card issuers: the clean-up check then counts only write-offs above it)}; null for "
         "a figure not found. Percentages are plain numbers (1.43 for 1.43%). The code: core capital within "
         f"{CAPITAL_BUFFER:g} points of the minimum, net bad loans over {NNPA_CONTESTED:g}% (fired over "
         f"{NNPA_FIRED:g}%), coverage under {COVERAGE_MIN:g}% with gross bad loans over {COVERAGE_GNPA:g}%, or a fall in "
@@ -260,6 +295,19 @@ def _ret(end, start, yld) -> float | None:
     return round((end / start) ** (1 / HORIZON_YEARS) - 1 + yld, RETURN_DP)
 
 
+def fin_type(f: dict, track: str | None) -> str | None:
+    """The financial-track business type: facts.financial_type, else lender / insurer inferred from facts.lender /
+    facts.insurer, else None. None off the financial track."""
+    if track != "financial":
+        return None
+    return f.get("financial_type") or ("lender" if f.get("lender") else "insurer" if f.get("insurer") else None)
+
+
+def cash_checked(f: dict, track: str | None) -> bool:
+    """Whether the cash-conversion checks apply: the standard track, and fee businesses on the financial track."""
+    return track == "standard" or fin_type(f, track) == "fee"
+
+
 def _vetoes(f: dict, track: str | None = None, as_of: int | None = None) -> list[dict]:
     """Veto findings ({rule, detail, status}) from the facts; rulings decide fired vs contested. The cash-conversion
     veto does not apply on the financial track."""
@@ -275,7 +323,7 @@ def _vetoes(f: dict, track: str | None = None, as_of: int | None = None) -> list
                         detail=f"pledged share rising {e['rising_quarters']} consecutive quarters to {e['pct_promoter']:g}%"))
     r = f.get("receivables")
     ocf5 = (r or {}).get("ocf_pat_5y")
-    if track != "financial" and isinstance(ocf5, (int, float)) and not isinstance(ocf5, bool) \
+    if (track is None or cash_checked(f, track)) and isinstance(ocf5, (int, float)) and not isinstance(ocf5, bool) \
             and round(ocf5, 2) < CASH_CONVERSION_LINE:
         out.append(dict(rule=RULE_CASH, status="fired", detail=f"5-yr OCF/PAT {ocf5:.2f}x"))
     trend = receivables_trend(r)
@@ -289,8 +337,11 @@ def _vetoes(f: dict, track: str | None = None, as_of: int | None = None) -> list
                         detail="; ".join(x for x in (ocf_txt, why) if x) + (f": {r['detail']}" if r.get("detail") else "")))
     a = f.get("auditor")
     if a and a.get("finding") in ("annual_qualified", "resignation", "quarterly_only", "comparatives_only"):
-        status = "contested" if a["finding"] in ("quarterly_only", "comparatives_only") else "fired"
-        out.append(dict(rule=RULE_AUDITOR, status=status, detail=f"{a['finding']}: {a.get('detail', '')}".rstrip(": ")))
+        cleared = a["finding"] == "resignation" and all(a.get(k) is v for k, v in RESIGNATION_CLEAR.items())
+        status = "contested" if a["finding"] in ("quarterly_only", "comparatives_only") or cleared else "fired"
+        note = " (no concerns stated, audit continues, next annual opinion clean)" if cleared else ""
+        out.append(dict(rule=RULE_AUDITOR, status=status,
+                        detail=f"{a['finding']}{note}: {a.get('detail', '')}".rstrip(": ")))
     year = as_of or _today_year()
     for c in f.get("enforcement") or []:
         recent = year - c["conduct_to"] <= ENFORCEMENT_RECENT_YEARS
@@ -299,7 +350,7 @@ def _vetoes(f: dict, track: str | None = None, as_of: int | None = None) -> list
             f"alleged conduct to {c['conduct_to']}, {'within' if recent else 'over'} {ENFORCEMENT_RECENT_YEARS} years, no charge-sheet"
         out.append(dict(rule=RULE_ENFORCEMENT, status=status,
                         detail=f"{c['agency']} vs {c['against']} ({why}): {c['detail']}"))
-    out += _lender_vetoes(f.get("lender")) if track == "financial" else []
+    out += _lender_vetoes(f.get("lender")) if fin_type(f, track) == "lender" else []
     out += [dict(rule=v["rule"], detail=v["detail"], status=v["status"]) for v in f.get("other_vetoes") or []]
     return out
 
@@ -318,18 +369,29 @@ def _lender_vetoes(L: dict | None) -> list[dict]:
     if n("pcr") is not None and n("gnpa") is not None and n("pcr") < COVERAGE_MIN and n("gnpa") > COVERAGE_GNPA:
         out.append(dict(rule=RULE_COVERAGE, status="contested",
                         detail=f"provision coverage {n('pcr'):g}% with gross bad loans {n('gnpa'):g}%"))
-    g0, g1, w = n("gnpa_1y_ago"), n("gnpa"), n("writeoff_sale_ttm")
-    if g0 and g1 is not None and w is not None and round(g0 - g1, 2) > round(g0 / 3, 2) and round(w, 2) > round((g0 - g1) / 2, 2):
+    g0, g1, w, w5 = n("gnpa_1y_ago"), n("gnpa"), n("writeoff_sale_ttm"), n("writeoff_sale_5y_avg")
+    excess = None if w is None else max(w - w5, 0) if w5 is not None else w
+    if g0 and g1 is not None and excess is not None and round(g0 - g1, 2) > round(g0 / 3, 2) \
+            and round(excess, 2) > round((g0 - g1) / 2, 2):
+        base = f" ({excess:g} points above its 5-yr average {w5:g}%)" if w5 is not None else ""
         out.append(dict(rule=RULE_CLEANUP, status="contested",
-                        detail=f"gross bad loans {g0:g}% -> {g1:g}% in a year; write-offs and loan sales {w:g}% of loans "
-                               "explain over half of the fall"))
+                        detail=f"gross bad loans {g0:g}% -> {g1:g}% in a year; write-offs and loan sales {w:g}% of loans"
+                               f"{base} explain over half of the fall"))
     return out
 
 
-def financial_caps(f: dict) -> list[str]:
-    """F5 / F6 reasons that cap a PASS at GREY on the financial track; also any lender key fact left null."""
+def financial_caps(f: dict, track: str | None = "financial") -> list[str]:
+    """F5 / F6 reasons that cap a PASS at GREY on the financial track; also any lender key fact left null, and a
+    business type not recorded. Holding companies and fee businesses skip the lender and insurer caps."""
+    t = fin_type(f, track)
+    if t is None:
+        return [f"financial business type not recorded (facts.financial_type: {' | '.join(FIN_TYPES)})"]
     out = []
-    L, I = f.get("lender"), f.get("insurer")
+    L, I = (f.get("lender") if t == "lender" else None), (f.get("insurer") if t == "insurer" else None)
+    if t == "lender" and not L:
+        out.append("lender facts not verified (facts.lender)")
+    if t == "insurer" and not I:
+        out.append("insurer facts not verified (facts.insurer)")
     if L:
         missing = [k for k in ("cet1", "nnpa", "roa_5y") if L.get(k) is None]
         if missing:
@@ -348,18 +410,25 @@ def financial_caps(f: dict) -> list[str]:
 
 def receivables_trend(r: dict | None) -> str | None:
     """'outgrows', 'conflict' (full year outgrows, latest half-year reverses it), 'base' (full year outgrows but the
-    last 3 audited years do not: a low base) or None. Schema 2 records the call
+    last 3 audited years do not: a low base), 'halfyear' (full year under the margin, the half-year outgrows by it and
+    the 3 years or weak cash conversion confirm) or None. Schema 2 records the call
     itself (outgrow_revenue); schema 3 records the growth rates and the code makes the call."""
     if not r:
         return None
     if "recv_growth_fy" not in r:
         return "outgrows" if r.get("outgrow_revenue") is True else None
-    if round(r["recv_growth_fy"] - r["rev_growth_fy"], 3) < RECEIVABLES_MATERIAL:
-        return None
     h1, rh1 = r.get("recv_growth_h1"), r.get("rev_growth_h1")
+    g3, rg3 = r.get("recv_growth_3y"), r.get("rev_growth_3y")
+    if round(r["recv_growth_fy"] - r["rev_growth_fy"], 3) < RECEIVABLES_MATERIAL:
+        # 23 Dec 2026: the half-year alone can only contest: it outgrows by the margin and either the 3 years do too
+        # or 5-yr OCF/PAT is below RECEIVABLES_OCF_PAT
+        ocf = r.get("ocf_pat_5y")
+        h1_out = h1 is not None and rh1 is not None and round(h1 - rh1, 3) >= RECEIVABLES_MATERIAL
+        y3_out = g3 is not None and rg3 is not None and round(g3 - rg3, 3) >= RECEIVABLES_MATERIAL
+        weak = isinstance(ocf, (int, float)) and not isinstance(ocf, bool) and round(ocf, 2) < RECEIVABLES_OCF_PAT
+        return "halfyear" if h1_out and (y3_out or weak) else None
     if h1 is not None and rh1 is not None and round(h1, 3) <= round(rh1, 3):
         return "conflict"
-    g3, rg3 = r.get("recv_growth_3y"), r.get("rev_growth_3y")
     if g3 is not None and rg3 is not None and round(g3 - rg3, 3) < RECEIVABLES_MATERIAL:
         return "base"
     return "outgrows"
@@ -376,15 +445,20 @@ def _growth_text(r: dict) -> str:
     return out
 
 
-def eps_cagr_5y(history) -> float | None:
-    """5-yr EPS CAGR from facts.eps_history (oldest first; last = latest full year): None when there are fewer than
-    six years or either end is not positive."""
-    if not isinstance(history, list) or len(history) < 6:
+def eps_cagr(history, years: int = 5, end: float | None = None) -> float | None:
+    """EPS CAGR over the last `years` from facts.eps_history (oldest first; last = latest full year), ending at `end`
+    when given (else the latest year): None when the history is too short or either end is not positive."""
+    if not isinstance(history, list) or len(history) < years + 1:
         return None
-    a, b = history[-6].get("eps"), history[-1].get("eps")
+    a, b = history[-years - 1].get("eps"), history[-1].get("eps") if end is None else end
     if not (_num(a) and _num(b)):
         return None
-    return round((b / a) ** (1 / 5) - 1, RETURN_DP)
+    return round((b / a) ** (1 / years) - 1, RETURN_DP)
+
+
+def eps_cagr_5y(history) -> float | None:
+    """5-yr EPS CAGR from facts.eps_history: None with fewer than six years or a non-positive end."""
+    return eps_cagr(history, 5)
 
 
 def implied_growth(f: dict) -> float | None:
@@ -394,14 +468,41 @@ def implied_growth(f: dict) -> float | None:
         if _num(f.get("eps_base_3y")) and _num(start) else None
 
 
+def _cagr_end(f: dict) -> float | None:
+    """eps_underlying when it is below the latest year's EPS (one-offs only tighten the growth tests), else None."""
+    h = f.get("eps_history")
+    last = h[-1].get("eps") if isinstance(h, list) and h and isinstance(h[-1], dict) else None
+    u = f.get("eps_underlying")
+    return u if _num(u) and _num(last) and u < last else None
+
+
+def trend_gap(f: dict) -> str | None:
+    """Soft cap (23 Dec 2026): the reason a PASS is capped at GREY when the base case's EPS growth is above the 3-yr
+    EPS CAGR (growth above the recent trend), else None."""
+    g, c3 = implied_growth(f), eps_cagr(f.get("eps_history"), 3, _cagr_end(f))
+    if g is None or not isinstance(f.get("eps_history"), list) or len(f["eps_history"]) < 4:
+        return None
+    if c3 is None or g > c3:
+        return f"base-case EPS growth {g:.1%}/yr above the 3-yr EPS CAGR {'n/a' if c3 is None else f'{c3:.1%}'}"
+    return None
+
+
 def growth_cap(f: dict) -> tuple[float | None, str]:
-    """(cap, why): the lower of the 5-yr EPS CAGR and GROWTH_CAP_MAX, or (None, reason) when not anchored."""
-    cagr = eps_cagr_5y(f.get("eps_history"))
-    if cagr is None:
+    """(cap, why): the lower of the 5-yr EPS CAGR and GROWTH_CAP_MAX, or (None, reason) when not anchored. The latest
+    year's EPS is replaced by eps_underlying when that is lower (one-offs only tighten the cap); a scope break
+    (facts.eps_scope_break, a period inside the last five years) leaves growth not anchored."""
+    h = f.get("eps_history")
+    brk = f.get("eps_scope_break")
+    if brk and isinstance(h, list) and brk in [y.get("period") for y in h[-5:]]:
+        return None, f"scope break in {brk} inside the 5-yr window"
+    end = _cagr_end(f)
+    c5 = eps_cagr(h, 5, end)
+    if c5 is None:
         return None, "facts.eps_history lacks six positive-ended years"
-    if cagr <= 0:
-        return None, f"5-yr EPS CAGR {cagr:.1%} is not positive"
-    return min(cagr, GROWTH_CAP_MAX), f"lower of 5-yr EPS CAGR {cagr:.1%} and {GROWTH_CAP_MAX:.0%}"
+    if c5 <= 0:
+        return None, f"5-yr EPS CAGR {c5:.1%} is not positive"
+    tail = " (latest year on underlying EPS)" if end is not None else ""
+    return min(c5, GROWTH_CAP_MAX), f"lower of 5-yr EPS CAGR {c5:.1%} and {GROWTH_CAP_MAX:.0%}{tail}"
 
 
 def _today_year() -> int:
@@ -454,13 +555,16 @@ def compute_verdict(facts: dict, target_base, track: str | None = None, as_of: i
         else:
             reasons.append(f"flat-multiple return {flat:.1%}/yr >= {FLAT_PASS_FROM:.0%}")
     unverified = [k for k in ("encumbrance", "auditor") if f.get(k) is None]
-    if track == "standard" and (f.get("receivables") or {}).get("ocf_pat_5y") is None:
+    if cash_checked(f, track) and (f.get("receivables") or {}).get("ocf_pat_5y") is None:
         unverified.append("cash conversion (receivables.ocf_pat_5y)")
     if "eps_history" in f and ceiling == "PASS" and growth_cap(f)[0] is None:
         ceiling = "GREY"
         reasons.append(f"growth not anchored ({growth_cap(f)[1]}): PASS capped at GREY")
+    if "eps_history" in f and ceiling == "PASS" and (gap := trend_gap(f)):
+        ceiling = "GREY"
+        reasons.append(f"{gap}: PASS capped at GREY")
     if track == "financial" and ceiling == "PASS":
-        for why in financial_caps(f):
+        for why in financial_caps(f, track):
             ceiling = "GREY"
             reasons.append(f"{why}: PASS capped at GREY")
     if ceiling == "PASS" and unverified:
@@ -574,12 +678,14 @@ def render_block(name: str, d: dict) -> str:
                  lambda e: f"{e['pct_promoter']:g}% of promoter shares, secures {e['secures']}"
                            + (f", rising {e['rising_quarters']} quarters" if e.get("rising_quarters") else "") + f": {e['detail']}"),
              row("Receivables vs revenue", f.get("receivables"),
-                 lambda r: f"{ {'outgrows': 'outgrowing', 'conflict': 'full year outgrowing, half-year reverses', 'base': 'full year outgrowing, 3 years not (low base)', None: 'not outgrowing'}[receivables_trend(r)]} revenue"
+                 lambda r: f"{ {'outgrows': 'outgrowing', 'conflict': 'full year outgrowing, half-year reverses', 'base': 'full year outgrowing, 3 years not (low base)', 'halfyear': 'half-year outgrowing (full year under the margin)', None: 'not outgrowing'}[receivables_trend(r)]} revenue"
                            + (f" ({_growth_text(r)})" if "recv_growth_fy" in r else "")
                            + f"; 5-yr OCF/PAT {'n/a' if r.get('ocf_pat_5y') is None else f'{r['ocf_pat_5y']:.2f}x'}: {r['detail']}",
-                 "n/a (financial track)" if d.get("track") == "financial" else "not verified"),
+                 "n/a (financial track)" if d.get("track") == "financial" and not cash_checked(f, "financial") else "not verified"),
              row("Auditor", f.get("auditor"), lambda a: f"{a['finding']}: {a['detail']}")]
         pc = lambda x: "n/a" if x is None else f"{x:g}%"  # noqa: E731
+        if f.get("financial_type"):
+            L.append(f"| Financial business type | {f['financial_type']} |")
         if f.get("lender"):
             x = f["lender"]
             L.append(f"| Lender quality | core capital {pc(x['cet1'])} (min {pc(x['cet1_min'])}); gross bad loans "
@@ -589,7 +695,7 @@ def render_block(name: str, d: dict) -> str:
             L.append(f"| Combined ratio | {', '.join(f'{c:g}%' for c in f['insurer']['combined_ratios'])}: "
                      f"{f['insurer']['detail']} |")
         L += [f"| {v['rule']} | {v['status']}: {v['detail']} |"
-              for v in _lender_vetoes(f.get("lender"))]
+              for v in (_lender_vetoes(f.get("lender")) if fin_type(f, d.get("track")) == "lender" else [])]
         L += [f"| {v['rule']} | {v['status']}: {v['detail']} |" for v in f.get("other_vetoes") or []]
         dg = f.get("downgrade")
         if dg:
@@ -604,8 +710,9 @@ def render_block(name: str, d: dict) -> str:
 def _cap_text(f: dict) -> str:
     li, b = f.get("listing"), f.get("pe_band")
     if li:
+        pm = peer_median(li)
         return (f"IPO PE {li['ipo_pe'] if li['ipo_pe'] else 'n/a'}x / listed-peer median "
-                f"{li['peer_median_pe'] if li['peer_median_pe'] else 'n/a'}x (recent listing)")
+                f"{pm if pm else 'n/a'}x (recent listing; peers with PE 0-{PEER_PE_MAX:g}x)")
     return f"PE-band median {b['median']:.1f}x ({b['source']}, {b['years']} yrs)" if b else "n/a"
 
 
@@ -672,11 +779,22 @@ def _facts_problems(f: object, schema: int = 2) -> list[str]:
                                 and isinstance(r.get("detail"), str)):
         p.append("facts.receivables must be null or {outgrow_revenue: bool, ocf_pat_5y: number|null, detail}")
     a = f.get("auditor")
-    if a is not None and not (isinstance(a, dict) and a.get("finding") in AUDITOR_FINDINGS and isinstance(a.get("detail"), str)):
-        p.append(f"facts.auditor must be null or {{finding: {'|'.join(AUDITOR_FINDINGS)}, detail}}")
+    if a is not None and not (isinstance(a, dict) and a.get("finding") in AUDITOR_FINDINGS and isinstance(a.get("detail"), str)
+                              and set(a) <= {"finding", "detail", *RESIGNATION_CLEAR}
+                              and all(isinstance(a[k], bool) for k in RESIGNATION_CLEAR if k in a)):
+        p.append(f"facts.auditor must be null or {{finding: {'|'.join(AUDITOR_FINDINGS)}, detail}}, a resignation "
+                 f"optionally with {', '.join(RESIGNATION_CLEAR)} (booleans)")
+    ft = f.get("financial_type")
+    if ft is not None and ft not in FIN_TYPES:
+        p.append(f"facts.financial_type must be one of {FIN_TYPES} (financial track) or left out")
+    sb = f.get("eps_scope_break")
+    if sb is not None and not (isinstance(sb, str) and sb in [y.get("period") for y in f.get("eps_history") or []
+                                                              if isinstance(y, dict)]):
+        p.append("facts.eps_scope_break must be a period in facts.eps_history (the first year on the new scope)")
     L = f.get("lender")
-    if L is not None and not (isinstance(L, dict) and set(L) == set(LENDER_KEYS) and isinstance(L["detail"], str)
-                              and all(L[k] is None or isnum(L[k]) for k in LENDER_KEYS if k != "detail")):
+    if L is not None and not (isinstance(L, dict) and set(LENDER_KEYS) <= set(L) <= set(LENDER_KEYS + LENDER_OPTIONAL)
+                              and isinstance(L["detail"], str)
+                              and all(L[k] is None or isnum(L[k]) for k in L if k != "detail")):
         p.append(f"facts.lender must be null or {{{', '.join(LENDER_KEYS)}}} (percent figures as numbers, null if unknown)")
     I = f.get("insurer")
     if I is not None and not (isinstance(I, dict) and set(I) == {"combined_ratios", "detail"} and isinstance(I["detail"], str)
@@ -718,11 +836,27 @@ def _exit_problems(f: dict) -> list[str]:
     li = f.get("listing")
     if li is not None and not (isinstance(li, dict) and set(li) == {"ipo_pe", "peer_median_pe", "peers"}
                                and all(li[k] is None or _num(li[k]) for k in ("ipo_pe", "peer_median_pe"))
-                               and (li["ipo_pe"] or li["peer_median_pe"])
+                               and (li["ipo_pe"] or li["peer_median_pe"] or li["peers"])
                                and isinstance(li["peers"], list)
                                and all(isinstance(q, dict) and set(q) == {"name", "pe"} for q in li["peers"])):
         p.append("facts.listing must be null or {ipo_pe, peer_median_pe (at least one a number), peers: [{name, pe}]}")
     return p
+
+
+def peer_median(li: dict | None) -> float | None:
+    """The listed-peer median PE the code uses: the median of facts.listing.peers with 0 < PE <= PEER_PE_MAX (loss
+    makers and trough-earnings outliers left out); None with fewer than PEER_MIN such peers. When no peer carries a
+    PE, the recorded peer_median_pe is used (an older result)."""
+    if not li:
+        return None
+    pes = [q["pe"] for q in li.get("peers") or [] if isinstance(q, dict) and _num(q.get("pe"))]
+    if not pes:
+        return li.get("peer_median_pe") if not li.get("peers") else None
+    ok = sorted(x for x in pes if x <= PEER_PE_MAX)
+    if len(ok) < PEER_MIN:
+        return None
+    m = len(ok) // 2
+    return round(ok[m] if len(ok) % 2 else (ok[m - 1] + ok[m]) / 2, 2)
 
 
 def exit_cap(facts: dict, history_days: int | None) -> tuple[float | None, str]:
@@ -732,9 +866,10 @@ def exit_cap(facts: dict, history_days: int | None) -> tuple[float | None, str]:
     li, b = facts.get("listing"), facts.get("pe_band")
     recent = history_days is not None and history_days < RECENT_LISTING_DAYS
     if recent or (history_days is None and li):
-        caps = [v for v in ((li or {}).get("ipo_pe"), (li or {}).get("peer_median_pe")) if _num(v)]
+        caps = [v for v in ((li or {}).get("ipo_pe"), peer_median(li)) if _num(v)]
         if not caps:
-            return None, "listed under 2 years: facts.listing (IPO PE, listed-peer median PE) is required"
+            return None, (f"listed under 2 years: facts.listing needs an IPO PE or at least {PEER_MIN} listed peers "
+                          f"with a PE of 0-{PEER_PE_MAX:g}x")
         return min(caps), "lower of IPO PE and listed-peer median (recent listing)"
     if not b:
         return None, "facts.pe_band (the company's PE-band median) is required"
@@ -877,6 +1012,8 @@ def validate(d: object, *, history_days: int | None, filename: str | None = None
 
     if v2 and d["schema"] == 3 and d.get("track") not in TRACKS:
         p.append(f"track must be one of {TRACKS} (the batch's screen track), got {d.get('track')!r}")
+    if v2 and isinstance(d.get("facts"), dict) and d["facts"].get("financial_type") and d.get("track") != "financial":
+        p.append("facts.financial_type is for the financial track only")
     if v2 and "facts" in d:
         fp = _facts_problems(d["facts"], d["schema"])
         if not fp and d["schema"] == 3:
@@ -941,7 +1078,7 @@ EXAMPLE = apply_verdict(dict(   # a standard-track company (lenders and insurers
                other_vetoes=[], downgrade=None,
                exit_pe=50.0, pe_band=dict(median=81.7, source="sheet-4y", years=4), listing=None,
                eps_history=[dict(period=f"FY{y}", eps=e) for y, e in
-                            zip(range(21, 27), (2.57, 7.79, 13.30, 15.17, 12.88, 15.09))])))
+                            zip(range(21, 27), (6.02, 7.79, 9.50, 11.03, 13.10, 15.09))])))   # illustrative, smoothed
 
 
 def audit(d: dict, source: str, when: str) -> dict:
@@ -991,18 +1128,23 @@ def load_dir(folder: Path, repo: Path = REPO, history: dict[str, int] | None = N
 
 
 def trading_days(symbols: list[str]) -> dict[str, int]:
-    """Days of trading history in the NSE price store, read once for all symbols (missing ones are left out)."""
+    """Days of trading history in the NSE price store, read once for all symbols (missing ones are left out). A renamed
+    company's history starts at its earliest symbol in SYMBOL_ALIASES (23 Dec 2026)."""
     try:
         sys.path.insert(0, str(REPO / "tools"))
         import india_prices
-        prices = india_prices.load_prices(symbols)
+        old = [a for s in symbols for a in SYMBOL_ALIASES.get(s, ())]
+        prices = india_prices.load_prices(list(symbols) + old)
     except Exception:
         return {}
     out = {}
     for s in symbols:
         px = prices.get(s)
-        if px is not None and not px.empty:
-            out[s] = int((px["date"].iloc[-1] - px["date"].iloc[0]).days)
+        if px is None or px.empty:
+            continue
+        olds = [prices.get(a) for a in SYMBOL_ALIASES.get(s, ())]
+        first = min([px["date"].iloc[0]] + [o["date"].iloc[0] for o in olds if o is not None and not o.empty])
+        out[s] = int((px["date"].iloc[-1] - first).days)
     return out
 
 
