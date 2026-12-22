@@ -20,7 +20,7 @@
 
 > 📖 **想读报告，用 [阅读站](https://xbtlin.github.io/ai-berkshire/)**：成品报告按公司、专题、时间整理，电脑和手机都好读，可搜索、记住阅读进度。
 >
-> 📊 全部 2734 份报告（含底稿）· 495 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
+> 📊 全部 2754 份报告（含底稿）· 515 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
 
 <!-- REPORTS-BANNER:END -->
 
@@ -703,18 +703,18 @@ REM 可选：安装 Codex slash prompts
 
 <!-- REPORTS-INDEX:START 由 tools/reports_index.py 自动更新，勿手改 -->
 
-**📊 [全部研究索引 →](reports/README.md)** ｜ 2734 份报告 · 495 家公司 · 29 个专题 · 更新至 2026-12-22
+**📊 [全部研究索引 →](reports/README.md)** ｜ 2754 份报告 · 515 家公司 · 29 个专题 · 更新至 2026-12-22
 
 最近更新：
 
 | 日期 | 报告 | 归属 |
 |------|------|------|
-| 2026-12-22 | [Waaree Renewable Technologies — Buffett Pre-Purchase Checklist](reports/Waaree-Renewable-Technologies/Waaree-Renewable-Technologies-checklist-20261222.md) | Waaree-Renewable-Technologies |
-| 2026-12-22 | [Tanla Platforms — Buffett Pre-Purchase Checklist](reports/Tanla-Platforms/Tanla-Platforms-checklist-20261222.md) | Tanla-Platforms |
-| 2026-12-22 | [Steel Strips Wheels — Buffett Pre-Purchase Checklist](reports/Steel-Strips-Wheels/Steel-Strips-Wheels-checklist-20261222.md) | Steel-Strips-Wheels |
-| 2026-12-22 | [Sanofi India — Buffett Pre-Purchase Checklist](reports/Sanofi-India/Sanofi-India-checklist-20261222.md) | Sanofi-India |
-| 2026-12-22 | [Sandur Manganese & Iron Ores (NSE: SANDUMA) — Buffett Pre-Purchase Checklist](reports/Sandur-Manganese-and-Iron-Ores/Sandur-Manganese-and-Iron-Ores-checklist-20261222.md) | Sandur-Manganese-and-Iron-Ores |
-| 2026-12-22 | [SKF India — Buffett Pre-Purchase Checklist](reports/SKF-India/SKF-India-checklist-20261222.md) | SKF-India |
+| 2026-12-22 | [Waterways Leisure Tourism (Cordelia Cruises) — Buffett Pre-Purchase Checklist](reports/Waterways-Leisure-Tourism/Waterways-Leisure-Tourism-checklist-20261222.md) | Waterways-Leisure-Tourism |
+| 2026-12-22 | [TTK Prestige — Buffett Pre-Purchase Checklist](reports/TTK-Prestige/TTK-Prestige-checklist-20261222.md) | TTK-Prestige |
+| 2026-12-22 | [Suprajit Engineering — Buffett Pre-Purchase Checklist](reports/Suprajit-Engineering/Suprajit-Engineering-checklist-20261222.md) | Suprajit-Engineering |
+| 2026-12-22 | [Sonata Software — Buffett Pre-Purchase Checklist](reports/Sonata-Software/Sonata-Software-checklist-20261222.md) | Sonata-Software |
+| 2026-12-22 | [Skipper Limited — Buffett Pre-Purchase Checklist](reports/Skipper/Skipper-checklist-20261222.md) | Skipper |
+| 2026-12-22 | [Sahajanand Medical Technologies — Buffett Pre-Purchase Checklist](reports/Sahajanand-Medical-Technologies/Sahajanand-Medical-Technologies-checklist-20261222.md) | Sahajanand-Medical-Technologies |
 
 <!-- REPORTS-INDEX:END -->
 
