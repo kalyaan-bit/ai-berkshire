@@ -20,7 +20,7 @@
 
 > 📖 **想读报告，用 [阅读站](https://xbtlin.github.io/ai-berkshire/)**：成品报告按公司、专题、时间整理，电脑和手机都好读，可搜索、记住阅读进度。
 >
-> 📊 全部 2754 份报告（含底稿）· 515 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
+> 📊 全部 2774 份报告（含底稿）· 535 家公司 · 29 个专题，GitHub 上的完整目录见 [研究报告索引](reports/README.md)，更新至 2026-12-22。
 
 <!-- REPORTS-BANNER:END -->
 
@@ -703,18 +703,18 @@ REM 可选：安装 Codex slash prompts
 
 <!-- REPORTS-INDEX:START 由 tools/reports_index.py 自动更新，勿手改 -->
 
-**📊 [全部研究索引 →](reports/README.md)** ｜ 2754 份报告 · 515 家公司 · 29 个专题 · 更新至 2026-12-22
+**📊 [全部研究索引 →](reports/README.md)** ｜ 2774 份报告 · 535 家公司 · 29 个专题 · 更新至 2026-12-22
 
 最近更新：
 
 | 日期 | 报告 | 归属 |
 |------|------|------|
-| 2026-12-22 | [Waterways Leisure Tourism (Cordelia Cruises) — Buffett Pre-Purchase Checklist](reports/Waterways-Leisure-Tourism/Waterways-Leisure-Tourism-checklist-20261222.md) | Waterways-Leisure-Tourism |
-| 2026-12-22 | [TTK Prestige — Buffett Pre-Purchase Checklist](reports/TTK-Prestige/TTK-Prestige-checklist-20261222.md) | TTK-Prestige |
-| 2026-12-22 | [Suprajit Engineering — Buffett Pre-Purchase Checklist](reports/Suprajit-Engineering/Suprajit-Engineering-checklist-20261222.md) | Suprajit-Engineering |
-| 2026-12-22 | [Sonata Software — Buffett Pre-Purchase Checklist](reports/Sonata-Software/Sonata-Software-checklist-20261222.md) | Sonata-Software |
-| 2026-12-22 | [Skipper Limited — Buffett Pre-Purchase Checklist](reports/Skipper/Skipper-checklist-20261222.md) | Skipper |
-| 2026-12-22 | [Sahajanand Medical Technologies — Buffett Pre-Purchase Checklist](reports/Sahajanand-Medical-Technologies/Sahajanand-Medical-Technologies-checklist-20261222.md) | Sahajanand-Medical-Technologies |
+| 2026-12-22 | [VRL Logistics — Buffett Pre-Purchase Checklist](reports/VRL-Logistics/VRL-Logistics-checklist-20261222.md) | VRL-Logistics |
+| 2026-12-22 | [Transrail Lighting — Buffett Pre-Purchase Checklist](reports/Transrail-Lighting/Transrail-Lighting-checklist-20261222.md) | Transrail-Lighting |
+| 2026-12-22 | [Stylam Industries — Buffett Pre-Purchase Checklist](reports/Stylam-Industries/Stylam-Industries-checklist-20261222.md) | Stylam-Industries |
+| 2026-12-22 | [Sharda Cropchem — Buffett Pre-Purchase Checklist](reports/Sharda-Cropchem/Sharda-Cropchem-checklist-20261222.md) | Sharda-Cropchem |
+| 2026-12-22 | [SIS Limited — Buffett Pre-Purchase Checklist](reports/SIS/SIS-checklist-20261222.md) | SIS |
+| 2026-12-22 | [Rolex Rings — Buffett Pre-Purchase Checklist](reports/Rolex-Rings/Rolex-Rings-checklist-20261222.md) | Rolex-Rings |
 
 <!-- REPORTS-INDEX:END -->
 
